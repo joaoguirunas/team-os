@@ -96,8 +96,19 @@ check("sala_listening depois do batimento", copilot.sala_listening())
 
 # ---- Copiloto: pergunta x conclusão x erro ----
 for t, exp in [("Revisei o capítulo 3. Quer que eu siga para o 4?", True), ("Fiz as 3 versões. Qual você prefere: A, B ou C?", True),
-               ("Terminei o deploy do site.", False), ("Pronto, tudo certo por aqui.", False)]:
+               ("Terminei o deploy do site.", False), ("Pronto, tudo certo por aqui.", False),
+               ("A pauta está no painel. Preciso de 1 decisão: quantos posts por dia? - ★ **2 Reels** nas 2 primeiras semanas. "
+                "- **3 Reels** desde já. Depois disso a VERA vai precisar de mais 3 respostas.", True),
+               ("Pronto: o formulário envia o e-mail. Testei com 3 envios e todos chegaram.", False)]:
     check(f"pergunta={exp}: {t[:36]}", copilot.needs_reply(t) == exp)
+
+# ---- memória: a última fala do Copiloto vira o assunto de uma resposta curta ----
+_now = time.time()
+_ctx = ganga.notices_context([{"spoken": True, "line": "O Livro quer saber se pode fechar o PDF?", "speak_at": _now - 20, "session": "Livro", "project": "X | Livro"},
+                              {"spoken": True, "line": "A Baeta terminou.", "speak_at": _now - 900, "session": "Baeta", "project": "Baeta"}], now=_now)
+check("contexto: marca a última fala recente", "A ÚLTIMA COISA QUE VOCÊ FALOU" in _ctx and "PDF" in _ctx.split("AVISOS QUE")[0], _ctx[:200])
+_old = ganga.notices_context([{"spoken": True, "line": "A Baeta terminou.", "speak_at": _now - 900, "session": "Baeta"}], now=_now)
+check("contexto: aviso de 15 min atrás não vira 'última fala'", "A ÚLTIMA COISA" not in _old and "A Baeta terminou" in _old)
 
 # ---- arquivos: achar, ler, recusar ----
 proj = os.path.join(TMP, "proj")
@@ -154,6 +165,17 @@ check("publicar nunca é continuação automática", len(c3.said) == 1 and not a
 c4 = cop(lambda s, g, t: {"tipo": "decisao", "resposta": "", "pergunta": "Quer revisar?"})
 c4.feed(sess("busy", "x", "s4")); c4.feed(sess("idle", "Pronto: o PDF está em docs/builds e passou no QA.", "s4")); settle(c4)
 check("terminou sem perguntar: silêncio", not c4.said and not c4.notices)
+c4b = cop(lambda s, g, t: {"tipo": "nada", "resposta": "", "pergunta": ""})
+c4b.feed(sess("busy", "x", "s4b")); c4b.prev["s:s4b"]["busy_since"] = time.time() - 300   # trabalhou 5 min
+c4b.feed(sess("idle", "Pronto: o PDF está em docs/builds e passou no QA.", "s4b")); settle(c4b)
+check("terminou trabalho longo: avisa no chat, sem gastar voz", not c4b.said and len(c4b.notices) == 1 and c4b.notices[0]["kind"] == "done" and not c4b.todo)
+c4c = cop(lambda s, g, t: {"tipo": "nada", "resposta": "", "pergunta": ""}, notify={"done": False})
+c4c.feed(sess("busy", "x", "s4c")); c4c.prev["s:s4c"]["busy_since"] = time.time() - 300
+c4c.feed(sess("idle", "Pronto: o PDF está em docs/builds.", "s4c")); settle(c4c)
+check("aviso de 'terminou' desligado no ⚙: nada", not c4c.said and not c4c.notices)
+c4d = cop(lambda s, g, t: None)
+c4d.feed(sess("busy", "x", "s4d")); c4d.feed(sess("idle", "A pauta está pronta. Preciso de 1 decisão: quantos posts por dia? - ★ 2 Reels. - 3 Reels. Depois a VERA precisa de mais 3 respostas.", "s4d")); settle(c4d)
+check("sem Gemini: decisão no meio da mensagem chama o usuário", len(c4d.said) == 1)
 c5 = cop(lambda s, g, t: None)
 c5.feed(sess("busy", "x", "s5")); c5.feed(sess("idle", "Terminei, tudo passou sem erro.", "s5")); settle(c5)
 check("sem Gemini: 'sem erro' não é erro", not c5.said and not c5.notices)

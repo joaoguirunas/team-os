@@ -12,7 +12,7 @@ A Sala mora no CT (0 | Centro de Treinamento): rode a partir da raiz do CT. A ra
 é a pasta-mãe do CT. Rodando fora do CT, a rodada funciona mas emite WARN=sala_fora_do_ct.
 
 READ-ONLY em tudo que é de outro projeto. Única escrita: o snapshot da Sala em
-<CT>/docs/smart-memory/sala-de-controle/snapshot.json (fora do git; sobrescrito a cada rodada).
+~/.claude/sala-de-controle/snapshot.json (por usuário, fora do CT e do Dropbox; sobrescrito a cada rodada).
 
 Usage: refresh.py [--root <raiz>] [--days 7] [--turns 6] [--no-write]
   --root default: pai da pasta atual (no CT = pasta-mãe do CT).
@@ -98,7 +98,7 @@ snapshot = {"generated_at": time.strftime("%Y-%m-%d %H:%M"), "root": ROOT, "self
             "summary": org.get("summary", {})}
 
 if WRITE:
-    d = os.path.join(SELF_DIR, "docs", "smart-memory", "sala-de-controle")
+    d = os.environ.get("SALA_STATE_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "sala-de-controle")
     try:
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "snapshot.json"), "w", encoding="utf-8") as f:

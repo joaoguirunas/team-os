@@ -9,7 +9,7 @@ Só fala (voz do Mac, `say`) com a Ganga ligada no modo Copiloto e fora de uma c
 Agrupa avisos próximos, nunca fala mais de uma vez a cada 20 s e nunca repete o mesmo aviso em 10 min.
 
 Pedidos: a Ganga só PREPARA o pedido (rascunho) e, depois do "sim" do usuário, grava na fila
-`docs/smart-memory/sala-de-controle/ganga/pedidos.jsonl` do CT. Quem entrega é a sessão da Sala,
+`~/.claude/sala-de-controle/ganga/pedidos.jsonl` (por usuário, fora do Dropbox). Quem entrega é a sessão da Sala,
 que escuta a fila com `ganga-fila.py --wait` e despacha pelas regras dela. Nada perigoso sai direto:
 envio para fora (WhatsApp, e-mail, cliente, publicar) pede um "sim" falado na Ganga e sai com `ok_por_voz`;
 só o muito sensível (pagar, apagar, push, deploy, produção, senha) fica `ok_no_chat` e a Sala pergunta no chat.
@@ -24,7 +24,9 @@ import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
-QDIR = os.environ.get("GANGA_QDIR") or os.path.join(CT, "docs", "smart-memory", "sala-de-controle", "ganga")
+# Estado da Ganga (fila, batimento, aviso): por usuário e por máquina, em ~/.claude — NUNCA no CT, que o Dropbox sincroniza.
+STATE_DIR = os.environ.get("SALA_STATE_DIR") or os.path.join(os.path.expanduser("~"), ".claude", "sala-de-controle")
+QDIR = os.environ.get("GANGA_QDIR") or os.path.join(STATE_DIR, "ganga")
 QUEUE = os.path.join(QDIR, "pedidos.jsonl")
 HEARTBEAT = os.path.join(QDIR, ".sala-ouvindo")
 
@@ -54,13 +56,21 @@ ASK_RE = re.compile(r"(\?\s*$|quer que eu|posso (seguir|continuar|fazer|mandar|e
                     r"aguardo (sua|seu|voc)|preciso (de|que) voc|sua (resposta|aprova|decis|confirma)|depende de voc)", re.I)
 
 
+DECIDE_RE = re.compile(r"(preciso de (1|uma|\d+|duas|tr[eê]s) (decis|resposta|escolha)|decis[aã]o (sua|do usu)|"
+                       r"qual (voc[eê] )?prefere|o que (voc[eê] )?prefere|escolh(a|e) (entre|uma|um)|★|"
+                       r"(s[oó] )?falta (a sua|sua|voc[eê]) (decidir|aprovar|responder|escolher)|esperando (a )?(sua|voc[eê]))", re.I)
+
+
 def needs_reply(text):
     """A última mensagem da sessão termina pedindo algo do usuário (pergunta, decisão, aprovação)? Olha só o final."""
     tail = (text or "").strip()
     if not tail:
         return False
-    last = re.split(r"(?<=[.!?…])\s+", tail[-400:])[-2:]        # as duas últimas frases
-    return bool(ASK_RE.search(" ".join(last)))
+    # a pergunta nem sempre é a última frase: no formato curto (modo TDAH) vem "Preciso de 1 decisão: …?" e depois
+    # as opções e uma linha final. Olha as 4 últimas frases para "?" e o fim inteiro para um pedido explícito de decisão.
+    end = tail[-700:]
+    last = re.split(r"(?<=[.!?…])\s+", end)[-4:]
+    return bool(ASK_RE.search(" ".join(last[-2:])) or any(x.rstrip(" *_)»\"'").endswith("?") for x in last) or DECIDE_RE.search(end))
 
 
 def has_error(text):
@@ -72,6 +82,8 @@ def short(name):
     name = name or ""
     return name.split("|")[-1].strip() if "|" in name else name.replace("(casa da Sala)", "").strip()
 
+
+DONE_MIN_BUSY = 90        # só avisa "terminou" de trabalho que levou pelo menos isso (segundos)
 
 AUTO_NOTE = ("[Copiloto da Ganga — resposta automática; o usuário NÃO foi consultado] ")
 AUTO_GUARD = (" Limite: siga só com o que o usuário já tinha pedido. Não publique, não envie nada para fora, não apague, "
@@ -123,10 +135,12 @@ class Copilot:
             k = "s:" + s["id"]
             tail = s.get("tail") or next((t.get("text", "") for t in reversed(s.get("turns") or []) if t.get("who") == "agente"), "")
             st = {"status": s.get("status", ""), "state": s.get("state", "")}
-            cur[k] = st
             pv = self.prev.get(k)
+            st["busy_since"] = (pv.get("busy_since") or time.time()) if (st["status"] == "busy" and pv) else (time.time() if st["status"] == "busy" else 0)
+            cur[k] = st
             meta = {"session": sname, "project": proj, "session_id": s["id"], "session_full": s.get("name") or sname,
-                    "project_path": s.get("project") or s.get("cwd") or "", "goal": s.get("goal", ""), "ask": tail[-1200:]}
+                    "project_path": s.get("project") or s.get("cwd") or "", "goal": s.get("goal", ""), "ask": tail[-1200:],
+                    "busy_s": time.time() - pv["busy_since"] if pv and pv.get("busy_since") else 0}
             if pv:
                 if st["state"] == "approval" and pv["state"] != "approval":
                     events.append(("wait", f"A sessão {sname} está pedindo uma permissão sua no app.", meta))
@@ -197,6 +211,9 @@ class Copilot:
             elif tipo == "nada" and p.get("auto_next") and auto_ok and not self._did(meta["session_id"], "proximo"):
                 self._auto(meta, "Se o plano ou o backlog do projeto tem um próximo passo já aprovado, siga para ele. "
                                  "Se não tem, ou se precisar de decisão, responda só com o que falta decidir.", "proximo")
+            elif tipo == "nada" and notify.get("done", True) and meta.get("busy_s", 0) >= DONE_MIN_BUSY:
+                # terminou um trabalho de verdade (não uma resposta rápida): avisa que acabou
+                self.notify("done", f"A sessão {meta['session']} terminou o que estava fazendo.", meta, speak=False)   # só no chat: não gasta voz
             self._pump(p)
         except Exception:
             pass
@@ -286,7 +303,7 @@ class Copilot:
             self.todo = [n for n in self.todo if now - n["epoch"] < 1800]       # aviso com mais de 30 min não é mais falado
             if self.speaking or live or not self.todo or now - self.last_spoken < 6:
                 return
-            self.todo.sort(key=lambda n: {"order": 0, "ask": 0, "wait": 1, "error": 2}.get(n["kind"], 9))
+            self.todo.sort(key=lambda n: {"order": 0, "ask": 0, "wait": 1, "error": 2, "done": 3}.get(n["kind"], 9))
             n = self.todo.pop(0)
             n["mais"] = len(self.todo)
             n["spoken"] = True
@@ -302,8 +319,8 @@ class Copilot:
                 line += f" Depois tenho mais {n['mais']} {'ponto' if n['mais'] == 1 else 'pontos'} para você."
             with self.lock:
                 n["line"] = line
-                # só pedido parado esperando o OK dele abre a voz ao vivo (cara: minutos de Gemini Live); o resto ela fala
-                # pelo Mac e, se ele disser "Ganga" logo depois, a conversa já começa no assunto do aviso
+                # o aviso sai pela voz dela no Mac e vai para o chat; o painel escuta a resposta com o reconhecimento grátis
+                # do Chrome e só abre a voz ao vivo (paga) se ele responder. Pedido parado esperando OK abre a voz direto.
                 n["call"] = time.time() - self.panel_at < 8 and n["kind"] == "order"
             if n["call"]:
                 t0 = time.time()

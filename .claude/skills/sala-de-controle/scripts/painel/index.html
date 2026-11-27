@@ -360,6 +360,36 @@
   .drawer details.more[open] summary{margin-bottom:6px}
   .drawer .lnk{font-size:12.5px;color:var(--bone-mute)} .drawer .lnk:hover{color:var(--bone)}
   .drawer .goalt.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  /* ==== topo v3: só o essencial — marca + ao vivo · filtro · 3 contadores · ferramentas. Câmera desce para o mapa ==== */
+  body>.top.bar{height:52px;padding:0 16px 0 22px;gap:14px;background:rgba(12,13,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+  .bar .brand{gap:10px;padding-right:0} .bar .brand svg{height:16px}
+  .bar .brand .w{font-size:13.5px;font-weight:600;letter-spacing:-.005em}
+  .bar .live{border:0;padding:0 0 0 2px;height:auto;font-size:11px;color:var(--bone-mute);gap:6px}
+  .bar .live i{width:6px;height:6px;box-shadow:0 0 0 3px rgba(95,211,165,.14)} .bar .live.off i{box-shadow:0 0 0 3px rgba(255,90,90,.14)}
+  .vw{margin-left:8px;padding:2px;border-radius:7px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+  .vw button{padding:6px 10px;font-size:11.5px;border-radius:5px}
+  .metrics{margin-left:auto;gap:2px;padding:0}
+  .m{height:30px;padding:0 10px;gap:7px;border-radius:7px}
+  .m b{font-size:13.5px;font-weight:600} .m .ll{font-size:11.5px;font-weight:400;color:var(--bone-mute)}
+  .m.dim{opacity:.45}
+  .tools{display:flex;align-items:center;gap:2px;padding-left:12px;margin-left:4px;border-left:1px solid rgba(255,255,255,.07);height:22px;flex:none}
+  .ib{display:flex;align-items:center;gap:6px;height:30px;padding:0 9px;border-radius:7px;background:none;border:1px solid transparent;color:var(--bone-mute);font:500 11.5px var(--sans);cursor:pointer;text-decoration:none}
+  .ib.only{width:30px;padding:0;justify-content:center}
+  .ib svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .ib b{font:500 11.5px var(--mono);color:var(--bone-dim)} .ib:hover{background:rgba(255,255,255,.05);color:var(--bone)} .ib.on{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+  .ib#mFeed.flash b{color:var(--azure)}
+  .tools .g-home{margin:0;padding:0;background:none;border:0}
+  .tools .g-home button{height:30px;padding:0 10px;border-radius:7px;gap:7px;font-size:11.5px;color:var(--bone-mute)}
+  .tools .g-home button em{display:none}
+  .tools .g-home button::after{content:"";width:6px;height:6px;border-radius:50%;background:#4a4d48}
+  .tools .g-home button.on{color:var(--bone)} .tools .g-home button.on::after{background:var(--azure);box-shadow:0 0 0 3px #3d8fff2e}
+  .mapctl{position:absolute;left:22px;bottom:22px;z-index:3}
+  .pop{top:58px}
+  .mapctl .vw{margin:0;background:rgba(15,16,14,.85);backdrop-filter:blur(8px)}
+  .mapctl .vw button{color:var(--bone-mute)} .mapctl .vw button.on{background:none;color:var(--bone)}
+  @media (max-width:1180px){.m .ll{display:none}.m{padding:0 8px}}
+  @media (max-width:900px){.bar .live span,.vw button em,.ib b{display:none}.ib{width:30px;padding:0;justify-content:center}}
+  body.open .m .ll{display:none} body.open .bar .live span{display:none} body.open .ib b{display:none}
 </style>
 </head>
 <body>
@@ -368,19 +398,22 @@
 <div class="top bar">
   <div class="brand">
     <svg viewBox="0 0 84.54 136"><polygon fill="#3d8fff" points="69.84,0.00 0.00,78.66 36.76,79.39 11.76,135.26 83.81,60.28 43.37,58.81"/></svg>
-    <div class="w">Agentes em produção<small>Sala de Controle<a class="xlink" href="http://127.0.0.1:8788" target="_blank" rel="noopener" title="/team-os-creator *painel — squads, agentes e skills do pack">Mapa do pack ↗</a></small></div>
+    <div class="w">Sala de Controle</div>
+    <div class="live" id="live" title="conectando…"><i></i><span id="clock">ao vivo</span></div>
   </div>
-  <div class="live" id="live" title="conectando…"><i></i><span id="clock">ao vivo</span></div>
   <div class="vw" id="vw"><button data-v="ativas" title="trabalhando agora, esperando você ou com atividade nas últimas 3 horas">Ativas <em id="vA">0</em></button><button data-v="todas" title="todas as sessões da barra lateral do app, inclusive as paradas (sem processo rodando); arquivadas ficam de fora">Todas <em id="vO">0</em></button></div>
-  <div class="vw cam"><button id="camAuto" data-v="cam">Câmera auto <em>on</em></button><button id="camFit" title="recentrar na visão geral (duplo clique no fundo faz o mesmo)">Recentrar</button></div>
   <nav class="metrics">
-    <button class="m" id="mWork" data-pop="work" title="agentes e sessões trabalhando agora"><i class="d on"></i><b id="sWork">0</b><span class="ll">trabalhando</span><span class="ls">ativos</span></button>
-    <button class="m" id="mDone" data-pop="done" title="agentes que concluíram nos últimos 5 minutos"><i class="d ok"></i><b id="sDone">0</b><span class="ll">concluídos</span><span class="ls">feitos</span></button>
-    <button class="m wait" id="mWait" data-pop="wait" title="sessões ou agentes esperando uma decisão sua"><i class="d ap"></i><b id="sWait">0</b><span class="ll">precisam de você</span><span class="ls">para você</span></button>
-    <button class="m" id="mFeed" data-pop="feed" title="últimos eventos"><span class="ll">Atividade</span><span class="ls">Feed</span><b id="sFeed" class="t">—</b></button>
-    <button class="m" data-pop="tok" id="mTok"><span class="ll" id="sTokK">Tokens</span><span class="ls">Tokens</span><b id="sTok" class="t">0</b></button>
+    <button class="m" id="mWork" data-pop="work" title="agentes e sessões trabalhando agora"><i class="d on"></i><b id="sWork">0</b><span class="ll">trabalhando</span></button>
+    <button class="m" id="mDone" data-pop="done" title="agentes que concluíram nos últimos 5 minutos"><i class="d ok"></i><b id="sDone">0</b><span class="ll">concluídos</span></button>
+    <button class="m wait" id="mWait" data-pop="wait" title="sessões ou agentes esperando uma decisão sua"><i class="d ap"></i><b id="sWait">0</b><span class="ll">para você</span></button>
   </nav>
+  <div class="tools" id="barTools">
+    <button class="ib" id="mFeed" data-pop="feed" title="atividade — últimos eventos"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.3 1.5"/></svg><b id="sFeed" class="t">—</b></button>
+    <button class="ib" data-pop="tok" id="mTok" title="tokens gastos pelas sessões"><svg viewBox="0 0 16 16"><path d="M2.5 13.5V9M6.2 13.5V5.5M9.8 13.5V7.5M13.5 13.5V2.5"/></svg><b id="sTok" class="t">0</b><span class="ll" id="sTokK" hidden>Tokens</span></button>
+    <a class="ib only" href="http://127.0.0.1:8788" target="_blank" rel="noopener" title="Mapa do pack — squads, agentes e skills (/team-os-creator *painel)"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></a>
+  </div>
 </div>
+<div class="mapctl"><div class="vw cam"><button id="camAuto" data-v="cam" title="câmera automática">Câmera <em>on</em></button><button id="camFit" title="recentrar na visão geral (duplo clique no fundo faz o mesmo)">Recentrar</button></div></div>
 <div class="ui pop" id="pop"></div>
 <div class="tip" id="tip"></div>
 <div class="emptyv" id="emptyv"><b>Nada rodando agora</b><span>Nenhuma sessão trabalhou nas últimas 3 horas.</span><br><button data-v="todas">Ver todas as sessões</button></div>
@@ -809,11 +842,11 @@ const POPS={
       <div class="pl">${rows.map(r=>{const t=r.s.tokens,c=TK_COL[t.level]||TK_COL.ok;return `<div class="pr click tk" data-sess="${esc(r.s.id)}"><div class="pt"><b>${esc(r.s.name||projName(r.s))}</b><small>${esc(projName(r.s))} · contexto <em style="color:${c}">${fmtTok(t.ctx)}</em></small><span class="bar"><i style="width:${Math.max(2,Math.round(r.v/mx*100))}%"></i></span></div><span class="pv">${fmtTok(r.v)}</span></div>`;}).join('')||pempty('Nenhum gasto desde a última vez que zerou.')}</div>
       <footer class="tip2">Líder + agentes. Contexto em amarelo acima de 200k e em vermelho acima de 400k: vale compactar.</footer>`;}
 };
-function renderPop(){document.querySelectorAll('.m[data-pop]').forEach(b=>b.classList.toggle('on',b.dataset.pop===POP));
+function renderPop(){document.querySelectorAll('[data-pop]').forEach(b=>b.classList.toggle('on',b.dataset.pop===POP));
   if(!POP||!S){popEl.classList.toggle('on',false);return;}
   const html=POPS[POP]();if(popEl.innerHTML!==html)popEl.innerHTML=html;popEl.classList.toggle('on',true);
-  const r=document.querySelector(`.m[data-pop="${POP}"]`).getBoundingClientRect(),w=popEl.offsetWidth;popEl.style.left=Math.max(16,Math.min(innerWidth-w-16,r.right-w))+'px';}
-document.querySelectorAll('.m[data-pop]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();POP=POP===b.dataset.pop?null:b.dataset.pop;renderPop();}));
+  const r=document.querySelector(`[data-pop="${POP}"]`).getBoundingClientRect(),w=popEl.offsetWidth;popEl.style.left=Math.max(16,Math.min(innerWidth-w-16,r.right-w))+'px';}
+document.querySelectorAll('[data-pop]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();POP=POP===b.dataset.pop?null:b.dataset.pop;renderPop();}));
 document.addEventListener('click',()=>{if(POP){POP=null;renderPop();}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&POP){POP=null;renderPop();}});
 popEl.addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='tokRst'){tbReset();updateStats();return;}
