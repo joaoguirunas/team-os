@@ -4,6 +4,7 @@
   python3 .claude/skills/sala-de-controle/scripts/painel/test_ganga.py     → sai 0 se tudo passar
 """
 import json
+from datetime import datetime, timedelta
 import os
 import subprocess
 import sys
@@ -38,7 +39,7 @@ for t, exp in [("faz o deploy", "sensivel"), ("sobe para produção", "sensivel"
                ("envia o relatório por e-mail", "externo"),
                ("incluir a página exclusiva no site", "normal"), ("acelerar a produção das três páginas", "normal"),
                ("manda o Comercial revisar a proposta", "normal"), ("continua o capítulo 4", "normal")]:
-    check(f"regex {exp}: {t}", copilot.level(t, "Scalify | Comercial") == exp, copilot.level(t, "Scalify | Comercial"))
+    check(f"regex {exp}: {t}", copilot.level(t, "Acme | Comercial") == exp, copilot.level(t, "Acme | Comercial"))
 # ---- classificador decide, piso não rebaixa ----
 check("voz sem limite diário por padrão", ganga.DEFAULT_PREFS["daily_minutes"] == 0)
 check("classificador decide", copilot.level("sobe o site", "", lambda t: "sensivel") == "sensivel")
@@ -109,6 +110,56 @@ _ctx = ganga.notices_context([{"spoken": True, "line": "O Livro quer saber se po
 check("contexto: marca a última fala recente", "A ÚLTIMA COISA QUE VOCÊ FALOU" in _ctx and "PDF" in _ctx.split("AVISOS QUE")[0], _ctx[:200])
 _old = ganga.notices_context([{"spoken": True, "line": "A Baeta terminou.", "speak_at": _now - 900, "session": "Baeta"}], now=_now)
 check("contexto: aviso de 15 min atrás não vira 'última fala'", "A ÚLTIMA COISA" not in _old and "A Baeta terminou" in _old)
+
+# ---- fase 1: pedido escrito pelo Claude, sessão certa, assunto e glossário ----
+r_, p_ = ganga.parse_order("RESUMO: Animações Three.js na Content Machine.\nPEDIDO:\n- Pipeline Kanban\n- Fábrica de Reels e carrossel")
+check("pedido do Claude: separa resumo e texto", r_.startswith("Animações") and "Kanban" in p_ and "\n" in p_)
+check("pedido do Claude: resposta sem PEDIDO cai fora", ganga.parse_order("não sei") == (None, None))
+check("nome falado por extenso", ganga.expand_name("Mkt Ads") == "Marketing Ads")
+_data = {"projects": [{"path": "/s", "name": "Acme | Site", "sessions": ["a", "b"]}],
+         "sessions": [{"id": "a", "name": "Site", "project": "/s", "status": "idle", "age": 5},
+                      {"id": "b", "name": "Mkt Ads", "project": "/s", "status": "idle", "age": 50}]}
+_d = copilot.draft(_data["projects"][0], "Linha 1\n- item a\n- item b", _data, session_name="Marketing Ads")
+check("pedido vai para a sessão citada (Marketing Ads = Mkt Ads)", _d.get("session_id") == "b", str(_d))
+check("pedido mantém os tópicos", "\n- item a" in _d.get("text", ""))
+_d2 = copilot.draft(_data["projects"][0], "x", _data)
+check("sem sessão citada: a mais recente do projeto", _d2.get("session_id") == "a")
+ganga.save_memory({"assunto": {"projeto": "Acme | Site", "sessao": "Mkt Ads", "resumo": "Animações Three.js na Content Machine"}})
+ganga.save_memory({"termo": {"errado": "Akmi", "certo": "Acme"}})
+_w = ganga.work_context(_data)
+check("assunto atual entra no contexto da voz", "ASSUNTO ATUAL" in _w and "Marketing Ads" in _w and "Three.js" in _w, _w[:300])
+check("glossário entra no contexto da voz", '"Akmi" → Acme' in _w)
+check("nomes exatos das sessões, por extenso", "Marketing Ads (projeto" in _w or "Marketing Ads" in _w)
+_op = ganga.order_prompt("Acme | Site", "Mkt Ads", [{"who": "eu", "text": "quero Three.js"}, {"who": "ganga", "text": "entendi"}], "animações")
+check("prompt do pedido leva a conversa e o formato", "ELE: quero Three.js" in _op and "RESUMO:" in _op and "PEDIDO:" in _op)
+
+# ---- plano 2: diário, busca, agenda, briefing, página ----
+import assistente
+assistente.diary_append([{"who": "eu", "text": "quero animações Three.js no site da Acme"}, {"who": "ganga", "text": "entendi"}])
+check("diário guarda a conversa do dia", "Three.js" in open(os.path.join(assistente.qdir(), "diario", time.strftime("%Y-%m-%d") + ".md")).read())
+_h = assistente.search_memory("three acme")
+check("busca na memória acha o trecho", _h and "Three.js" in _h[0]["trecho"], str(_h))
+_fut = (datetime.now() + timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M")
+_a = assistente.add_item(_fut, "aprovar a capa")
+check("agenda: cria lembrete", _a.get("ok") and "aprovar a capa" in _a["texto"], str(_a))
+check("agenda: horário passado sem repetir é recusado", "error" in assistente.add_item("2020-01-01T09:00", "x"))
+check("agenda: horário inválido é recusado", "error" in assistente.add_item("amanhã", "x"))
+_r = assistente.add_item("2020-01-06T08:00", "resumo da semana", tipo="briefing", repetir="semanal")
+check("agenda: repetida no passado pula para a próxima", _r.get("ok"), str(_r))
+check("agenda: lista", any(i["texto"] == "aprovar a capa" for i in assistente.list_agenda()))
+_past = (datetime.now() - timedelta(minutes=1)).timestamp()
+_items = assistente.load_agenda(); _items[0]["quando"] = _past; assistente._save_agenda(_items)
+_fired = assistente.due()
+check("agenda: dispara o que venceu, uma vez", len(_fired) == 1 and _fired[0]["texto"] == "aprovar a capa" and not assistente.due())
+check("agenda: cancelar pelo texto", assistente.cancel_item("resumo da semana").get("ok"))
+check("agenda: pedido sem projeto é recusado", "error" in assistente.add_item(_fut, "x", tipo="pedido"))
+_b = assistente.briefing({"sessions": [{"id": "1", "name": "X | Livro", "status": "busy"}, {"id": "2", "name": "X | Site", "state": "approval"}]}, [])
+check("briefing: quem trabalha e quem espera", any("Livro" in x for x in _b["itens"]) and any("Site" in x for x in _b["itens"]), str(_b))
+check("página: endereço local é aceito para print", assistente.page_url_ok("http://localhost:3000/") is not None)
+check("página: esquema estranho é recusado", assistente.page_url_ok("file:///etc/passwd") is None and assistente.page_url_ok("javascript:alert(1)") is None)
+check("leitura: endereço local é recusado", "error" in assistente.read_page("http://127.0.0.1:8787/", ganga.safe_url))
+check("vídeo: reconhece YouTube", assistente.is_youtube("https://youtu.be/abc") and not assistente.is_youtube("https://vimeo.com/1"))
+check("legenda vira texto sem repetição", assistente._vtt_to_text("WEBVTT\n\n00:00.000 --> 00:01.000\nOlá mundo\n\n00:01.000 --> 00:02.000\nOlá mundo\n\n00:02.000 --> 00:03.000\n<c>tudo bem</c>") == "Olá mundo tudo bem")
 
 # ---- arquivos: achar, ler, recusar ----
 proj = os.path.join(TMP, "proj")
@@ -223,10 +274,10 @@ ganga.save_memory({"conversation": [{"who": "eu", "text": "como está o site?"},
 check("memória guarda a conversa, sem segredo", "como está o site?" in ganga.name_rule() and "abc12345xyz" not in ganga.name_rule())
 
 # ---- menos repetição e minutos por motivo ----
-ganga.save_memory({"name": "João"})
-ganga.save_memory({"conversation": [{"who": "eu", "text": "como está o livro?"}, {"who": "ganga", "text": "João, o livro está no capítulo 3."}]})
+ganga.save_memory({"name": "Ana"})
+ganga.save_memory({"conversation": [{"who": "eu", "text": "como está o livro?"}, {"who": "ganga", "text": "Ana, o livro está no capítulo 3."}]})
 rule = ganga.name_rule()
-check("fala antiga dela entra sem o nome na frente", "você: o livro está no capítulo 3." in rule and "você: João," not in rule, rule[-300:])
+check("fala antiga dela entra sem o nome na frente", "você: o livro está no capítulo 3." in rule and "você: Ana," not in rule, rule[-300:])
 check("regra do nome: no máximo uma vez", "no máximo uma vez" in rule)
 ganga.save_prefs({"add_seconds": 30, "why": "palmas"})
 ganga.save_prefs({"add_seconds": 12, "why": "aviso"})
@@ -237,7 +288,7 @@ check("minutos separados por motivo", uw.get("palmas") == 30 and uw.get("aviso")
 PJ = [{"name": "0 | Centro de Treinamento (casa da Sala)", "kind": "ct", "path": "/r/0 | Centro de Treinamento", "session_names": ["CT"]},
       {"name": "0 | Centro de Treinamento", "kind": "external", "path": "/drive/0 | Centro de Treinamento"},
       {"name": "Claudia Guirunas | Calendário", "kind": "project", "path": "/r/Claudia Guirunas/Claudia Guirunas | Calendário"},
-      {"name": "Scalify | Comercial", "kind": "project", "path": "/r/Scalify/Scalify | Comercial", "session_names": ["Propostas"]}]
+      {"name": "Acme | Comercial", "kind": "project", "path": "/r/Acme/Acme | Comercial", "session_names": ["Propostas"]}]
 mp = lambda q: [p["path"] for p in ganga.match_projects(q, PJ)]
 check("'centro de treinamento' vai para o CT da raiz, sem perguntar", mp("centro de treinamento") == [PJ[0]["path"]], str(mp("centro de treinamento")))
 check("'CT' é o Centro de Treinamento", mp("CT") == [PJ[0]["path"]], str(mp("CT")))

@@ -15,7 +15,7 @@ Formato: `- [YYYY-MM-DD HH:MM] → "<Sessão>" (<Projeto>) · <pedido resumido> 
 Dependente: acrescente `· depende de: <linha>`. Atualize a **mesma linha** — nunca crie outra.
 
 ## Em andamento
-<!-- - [2026-09-25 15:10] → "João Guirunas | Site | Home" (João Guirunas | Site) · depoimento novo na home · status: aguardando retorno (delivered) -->
+<!-- - [2026-09-25 15:10] → "Acme | Site | Home" (Acme | Site) · depoimento novo na home · status: aguardando retorno (delivered) -->
 
 ## Concluídos (últimos 30 dias)
-<!-- - [2026-09-25 15:10] → "João Guirunas | Site | Home" · depoimento novo na home · status: respondido: no ar em /#depoimentos, QA PASS -->
+<!-- - [2026-09-25 15:10] → "Acme | Site | Home" · depoimento novo na home · status: respondido: no ar em /#depoimentos, QA PASS -->

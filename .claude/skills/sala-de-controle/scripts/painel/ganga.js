@@ -62,6 +62,7 @@
       <div class="g-log" id="ggLog" aria-live="polite"></div>
       <form class="g-in" id="ggForm">
         <button type="button" class="g-mic" id="ggMic" title="Falar com a Ganga" aria-label="Falar com a Ganga"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+        <button type="button" class="g-mic g-scr" id="ggScreen" title="Mostrar a sua tela para a Ganga (só enquanto ligado)" aria-label="Mostrar a tela"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
         <input id="ggInput" autocomplete="off" placeholder="Pergunte para a Ganga… ex.: o que está rolando?" maxlength="2000">
         <button id="ggSend">Enviar</button></form>
       <div class="g-hint" id="ggHint">Esc minimiza</div>
@@ -244,7 +245,7 @@
 
   // ---------- panorama, projetos em volta da orb ----------
   let lastState = null;
-  // "Scalify | Comercial | Conexões" → "Scalify · Comercial · Conexões" (o negócio fica: "Site" sozinho é ambíguo)
+  // "Acme | Comercial | Conexões" → "Acme · Comercial · Conexões" (o negócio fica: "Site" sozinho é ambíguo)
   const sessTitle = n => n.replace(/\(casa da Sala\)/, '').replace(/^\d+\s*\|\s*/, '').split('|').map(x => x.trim()).filter(Boolean).join(' · ') || 'Sessão';
   // "garamond2" → "Garamond 2"; "dev-dev-alpha" → "Dev alpha"
   const agentName = n => { const t = String(n || 'agente').replace(/^(\w+)-\1-/, '$1-').replace(/[-_]+/g, ' ').replace(/(\D)(\d+)$/, '$1 $2').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
@@ -598,7 +599,7 @@
     // A voz abre calada (o aviso já foi falado) e com o aviso no contexto; fecha sozinha no silêncio.
     const canSound = soundOK();
     // aviso que espera resposta dele (pergunta, decisão, permissão, pedido, erro): escuta a resposta. "Terminou" não.
-    const quer = ['ask', 'order', 'wait', 'error'].includes(n.kind);
+    const quer = ['ask', 'order', 'wait', 'error', 'resposta', 'pronto'].includes(n.kind);
     if (quer && G.leader && canSound)
       setTimeout(() => { if (!G.live && !connecting) { if (!G.open) open(); listenReply(n, seq); } }, left + 250);
     const b = document.getElementById('gangaBtn'); if (left) { b.classList.add('talk'); setTimeout(() => b.classList.remove('talk'), left); }
@@ -647,7 +648,7 @@
   // Som no microfone (e o que o Gemini transcreve dele) só mantém a conversa aberta até 25 s depois da última
   // participação dela (falou, usou ferramenta, abriu). Música do Spotify, TV ou gente falando ao fundo não tem
   // resposta dela — então param de segurar e a voz dorme no silêncio de sempre. Fala dele que ela responde renova tudo.
-  const EAR_GRACE_MS = 25000;
+  const EAR_GRACE_MS = 90000;   // fala longa dele (explicando algo) não pode ser tomada por barulho — antes eram 25 s e a voz fechava no meio
   function heldByEar() { const now = performance.now(); if (now - lastReal < EAR_GRACE_MS) lastAct = now; }   // uma conversa fecha sozinha em 10 min (é só chamar de novo; a memória continua)
   async function startLive(reconnect = false, first = null, why = null) {
     if ((G.live || connecting) && !reconnect) return;      // um gatilho só por vez (palavra, palmas, atalho, Copiloto)
@@ -715,54 +716,62 @@
     ws.onerror = () => {};
   }
 
-  const GANGA_VER = 'resposta-gratis-3';   // aparece no diagnóstico: diz se a aba está com o código novo
+  const GANGA_VER = 'fases2a5-6';   // aparece no diagnóstico: diz se a aba está com o código novo
   const MIC_OPTS = () => ({audio: {deviceId: G.mic ? {exact: G.mic} : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
   const CAP_CODE = `class C extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('gg-cap',C)`;
   // liga o microfone da voz. No Chrome, logo depois de soltar o microfone da palavra/palmas, a captura às vezes
   // volta com AbortError (o aparelho ainda está sendo liberado): solta tudo, espera e tenta de novo, até 2 vezes.
-  async function micChain(fresh) {
-    let step = 'microfone';
+  // liga o microfone da voz num AudioContext próprio (variável local): se a conversa for fechada no meio, nada fica
+  // pela metade e o erro não vira mensagem para o usuário. Erro de verdade: tenta de novo, até 3 vezes, em silêncio.
+  async function micChain(fresh, gen) {
+    let step = 'microfone', ctx = null;
+    const alive = () => gen === liveGen && G.live;
     try {
       const tr = micStream && micStream.getAudioTracks()[0];
       if (fresh || !tr || tr.readyState === 'ended') {        // caiu entre o pedido e o setup do Gemini (Safari): pede de novo
         if (micStream) micStream.getTracks().forEach(t => t.stop());
         micStream = null; micStream = await navigator.mediaDevices.getUserMedia(MIC_OPTS());
       }
-      step = 'áudio'; inCtx = new AudioContext();
-      if (inCtx.state === 'suspended') inCtx.resume().catch(() => {});
-      const src = inCtx.createMediaStreamSource(micStream);
-      inAn = inCtx.createAnalyser(); inAn.fftSize = 512; src.connect(inAn);
+      if (!alive()) throw Object.assign(new Error('conversa fechada'), {name: 'Cancelado'});
+      step = 'áudio'; ctx = new AudioContext();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const src = ctx.createMediaStreamSource(micStream);
+      const an = ctx.createAnalyser(); an.fftSize = 512; src.connect(an);
       step = 'captura';
+      let node;
       try {
         // carregamento que trava também cai no caminho alternativo (3 s)
-        await Promise.race([inCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([CAP_CODE], {type: 'text/javascript'}))),
+        await Promise.race([ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([CAP_CODE], {type: 'text/javascript'}))),
           new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('módulo demorou'), {name: 'TimeoutError'})), 3000))]);
-        capNode = new AudioWorkletNode(inCtx, 'gg-cap');
-        src.connect(capNode);
+        if (!alive()) throw Object.assign(new Error('conversa fechada'), {name: 'Cancelado'});
+        node = new AudioWorkletNode(ctx, 'gg-cap'); src.connect(node);
       } catch (e) {
-        // o Chrome às vezes recusa carregar o módulo de áudio (AbortError), sobretudo com a aba em segundo plano — que é
-        // quando o Copiloto chama. Caminho alternativo sem módulo: ScriptProcessor entrega os mesmos quadros.
-        const sp = inCtx.createScriptProcessor(2048, 1, 1), mute = inCtx.createGain(); mute.gain.value = 0;
-        const shim = {port: {onmessage: null}};
-        sp.onaudioprocess = ev => { if (shim.port.onmessage) shim.port.onmessage({data: ev.inputBuffer.getChannelData(0).slice(0)}); };
-        src.connect(sp); sp.connect(mute); mute.connect(inCtx.destination);
-        capNode = shim; CL.capAlt = (e && e.name || 'erro') + ' · ' + new Date().toLocaleTimeString();
+        if (e && e.name === 'Cancelado') throw e;
+        // caminho alternativo sem módulo: ScriptProcessor entrega os mesmos quadros
+        const sp = ctx.createScriptProcessor(2048, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
+        node = {port: {onmessage: null}};
+        sp.onaudioprocess = ev => { if (node.port.onmessage) node.port.onmessage({data: ev.inputBuffer.getChannelData(0).slice(0)}); };
+        src.connect(sp); sp.connect(mute); mute.connect(ctx.destination);
+        CL.capAlt = (e && e.name || 'erro') + ' · ' + new Date().toLocaleTimeString();
       }
+      if (!alive()) throw Object.assign(new Error('conversa fechada'), {name: 'Cancelado'});
+      inCtx = ctx; inAn = an; capNode = node;
       return src;
     } catch (e) {
-      try { inCtx && inCtx.close(); } catch {} inCtx = inAn = capNode = null;
+      try { ctx && ctx.close(); } catch {}
       const err = new Error(String(e && e.message || e)); err.name = (e && e.name) || 'Error'; err.step = step; throw err;
     }
   }
   async function startMic() {
     const gen = liveGen;
     for (let tent = 0; ; tent++) {
-      try { await micChain(tent > 0); break; }
+      try { await micChain(tent > 0, gen); break; }
       catch (e) {
-        if (tent >= 2 || !/Abort|NotReadable|TrackStart/.test(e.name) || gen !== liveGen) throw e;
+        if (e.name === 'Cancelado' || gen !== liveGen) throw Object.assign(e, {name: 'Cancelado'});
+        if (tent >= 2 || /NotAllowed|Security|NotFound|Overconstrained/.test(e.name)) throw e;
         stopWake(); if (clapCtx) { try { clapCtx.close(); } catch {} clapStream && clapStream.getTracks().forEach(t => t.stop()); clapCtx = clapStream = null; CL.state = 'parada'; }
         await new Promise(r => setTimeout(r, 400 + 400 * tent));
-        if (gen !== liveGen) throw e;
+        if (gen !== liveGen) throw Object.assign(e, {name: 'Cancelado'});
       }
     }
     const ratio = inCtx.sampleRate / 16000; let acc = [], pos = 0;
@@ -812,7 +821,15 @@
       if (!G.live) {
         G.live = true; $('#ggMic').classList.add('live'); paint(); api('/api/ganga/live', {live: true}).catch(() => {});
         api('/api/ganga/music', {pause: true}).then(r => { if (r && r.errors && Object.keys(r.errors).length) add('ga err', 'Não consegui pausar a música: em Ajustes do Sistema → Privacidade e Segurança → Automação, permita controlar o Spotify.'); }).catch(() => {});
-        try { await startMic(); } catch (e) { const why = String(e && (e.name || e.message) || e).slice(0, 80) + (e && e.step ? ' em ' + e.step : ''); CL.micErr = why + ' · ' + new Date().toLocaleTimeString(); add('ga err', /NotAllowed|Security/.test(why) ? 'Não tenho permissão do microfone. Libera no navegador e toca de novo.' : /NotFound|Overconstrained/.test(why) ? 'Não achei o microfone escolhido. Troca no ⚙ (ou deixa "Padrão do Mac") e toca de novo.' : `Não consegui ligar o microfone (${why}), mesmo tentando 3 vezes. Fecha outro app que esteja usando o microfone e toca de novo.`); stopLive(); return; }
+        // a regra de "dormir no silêncio" contava desde a conversa anterior e fechava a voz enquanto o microfone
+        // ligava — era a origem dos erros AbortError/TypeError "em captura". Conta do zero a partir daqui.
+        lastAct = lastReal = performance.now();
+        try { await startMic(); } catch (e) {
+          if (e && e.name === 'Cancelado') return;              // a conversa foi fechada no meio: nada a avisar
+          const why = String(e && (e.name || e.message) || e).slice(0, 80) + (e && e.step ? ' em ' + e.step : '');
+          CL.micErr = why + ' · ' + new Date().toLocaleTimeString();   // detalhe técnico só no diagnóstico
+          add('ga err', /NotAllowed|Security/.test(why) ? 'Não tenho permissão do microfone. Libera no navegador e toca de novo.' : /NotFound|Overconstrained/.test(why) ? 'Não achei o microfone escolhido. Troca no ⚙ (ou deixa "Padrão do Mac") e toca de novo.' : 'Não consegui abrir o microfone agora. Toca de novo.');
+          stopLive(); return; }
         if (!resumeHandle && !quietStart) wsSend({realtimeInput: {text: firstText || '(O usuário acabou de abrir a conversa por voz. Cumprimente em uma frase curta e pergunte como pode ajudar.)'}});
         if (firstText && !firstText.startsWith('[AVISO DA SALA]')) add('me', firstText); firstText = null;
       }
@@ -853,6 +870,46 @@
   const fresh = () => userSaidAt > untrustedAt;      // o usuário falou depois do último conteúdo de fora
   const stage = {};                                   // id do rascunho → instante em que a Ganga recebeu "pergunte e espere"
 
+  // ---------- ver a tela: só enquanto ele deixar ligado; um quadro a cada 2 s durante a conversa por voz ----------
+  var scrShare = {on: false, stream: null, video: null, timer: null, canvas: document.createElement('canvas')};
+  function sendScreen(force) {
+    if (!scrShare.on || !scrShare.video || (!G.live && !force) || scrShare.video.readyState < 2) return;
+    const v = scrShare.video, w = Math.min(1280, v.videoWidth || 1280), h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
+    scrShare.canvas.width = w; scrShare.canvas.height = h;
+    scrShare.canvas.getContext('2d').drawImage(v, 0, 0, w, h);
+    const data = scrShare.canvas.toDataURL('image/jpeg', 0.6).split(',')[1];
+    if (G.live) wsSend({realtimeInput: {video: {data, mimeType: 'image/jpeg'}}});
+  }
+  function stopScreen() {
+    clearInterval(scrShare.timer); scrShare.timer = null;
+    if (scrShare.stream) scrShare.stream.getTracks().forEach(t => t.stop());
+    scrShare.on = false; scrShare.stream = scrShare.video = null; $('#ggScreen').classList.remove('live');
+  }
+  $('#ggScreen').onclick = async () => {
+    if (scrShare.on) { stopScreen(); add('ga', 'Parei de ver a sua tela.'); return; }
+    try {
+      scrShare.stream = await navigator.mediaDevices.getDisplayMedia({video: {frameRate: 2}, audio: false});
+      scrShare.video = document.createElement('video'); scrShare.video.muted = true; scrShare.video.srcObject = scrShare.stream; await scrShare.video.play();
+      scrShare.on = true; $('#ggScreen').classList.add('live');
+      scrShare.stream.getVideoTracks()[0].addEventListener('ended', stopScreen);
+      scrShare.timer = setInterval(() => sendScreen(false), 2000);
+      add('ga', 'Estou vendo a sua tela. Clica de novo no botão para parar.');
+      if (!G.live) startLive(false, null, 'botao');
+    } catch (e) { if (!/NotAllowed|Abort/.test(e && e.name || '')) add('ga err', 'Não consegui ver a tela agora. Tenta de novo.'); }
+  };
+
+  // a conversa até aqui (falas dele e dela, avisos incluídos) — vai para o Claude escrever o pedido ou opinar
+  const convoLines = () => [...$('#ggLog').querySelectorAll('.g-msg.me, .g-msg.ga:not(.err):not(.auto):not(.card):not(.think):not(.draft)')]
+    .slice(-40).map(d => ({who: d.classList.contains('me') ? 'eu' : 'ganga', text: d.textContent.trim()})).filter(x => x.text);
+  // "pensando": linha no chat (e a orb em modo pensar) enquanto ela consulta — para ele saber que não travou
+  function thinking(label) {
+    const el = add('ga think', ''); el.innerHTML = `<span class="gt-dots"><i></i><i></i><i></i></span>${esc(label)}`;
+    const t0 = performance.now(), tick = setInterval(() => { const sec = Math.round((performance.now() - t0) / 1000); if (sec >= 8) el.lastChild.textContent = `${label} · ${sec} s`; }, 1000);
+    return {done() { clearInterval(tick); el.remove(); }};
+  }
+  // ordem direta: a última fala dele manda fazer algo ("manda", "pede", "envia", "fala pra")
+  const DIRECT_RE = /\b(manda|mande|mandar|pede|pe[cç]a|pedir|envia|envie|enviar|fala (pra|para)|diz (pra|para)|avisa|aprova|pode seguir|segue)\b/i;
+  const lastUserText = () => { const m = [...$('#ggLog').querySelectorAll('.g-msg.me')].pop(); return m ? m.textContent : ''; };
   async function handleTools(calls) {
     pendingTools += calls.length; setOrb('think');
     for (const fc of calls) {
@@ -865,16 +922,21 @@
         else if (n === 'ler_arquivo') { result = JSON.stringify(await api('/api/ganga/read', {project: a.projeto || '', q: a.busca || '', numero: a.numero || 0})); untrustedAt = performance.now(); }
         else if (n === 'ver_projeto') { result = (await api('/api/ganga/context?q=' + encodeURIComponent(a.nome || ''))).text; untrustedAt = performance.now(); }
         else if (n === 'pensar_com_claude') {
-          const r = await api('/api/ganga/ask', {text: a.pergunta || ''});
+          const th = thinking('Pensando com o Claude');
+          const r = await api('/api/ganga/ask', {text: a.pergunta || '', transcript: convoLines()}).finally(() => th.done());
           result = (r.text || ('O Claude não respondeu: ' + (ERR[r.error] || r.error))).replace(/^\s*(PEDIDO|ABRIR|NOME|LEMBRAR|VIDEO|LINK):.*$/gm, '').trim();
           untrustedAt = performance.now();
         } else if (n === 'mandar_para_sessao' || n === 'pedir_a_sessao') {
-          // pedido comum sai direto — a não ser que tenha entrado conteúdo de fora depois da última fala do usuário
-          const r = await api('/api/ganga/order', {project: a.projeto || '', text: a.pedido || '', send: fresh()});
-          result = JSON.stringify(r.error ? r : {id: r.id, enviado: !!r.sent, precisa_sim: !r.sent, nivel: r.nivel, projeto: r.project, sessao: r.session || 'nenhuma aberta — a Sala vai perguntar ao usuário se abre uma nova', status_da_sessao: r.session_status, pedido: r.text, sala_ouvindo: r.sala_ouvindo,
-            ...(r.sent ? {} : {instrucao: r.nivel === 'sensivel' ? 'Ação sensível: diga em 1 frase o que vai acontecer e pergunte "confirma?". Vai precisar de 2 sins.' : 'Diga em 1 frase para quem e o quê, e pergunte "confirma?".'})});
-          if (r.sent) { add('ga', `Mandei para ${shortName(r.project)}: ${r.text}`); loadOrders(); }
-          else if (r.id) stage[r.id] = performance.now();
+          // monta o pedido: o Claude escreve a partir da conversa toda. Só ordem direta (última fala dele manda fazer algo,
+          // sem conteúdo de fora depois) sai sem o "posso mandar?" — a trava é aqui, não no que a voz decidir.
+          const direto = !!a.direto && fresh() && performance.now() - userSaidAt < 30000 && DIRECT_RE.test(lastUserText());
+          const th = thinking(direto ? 'Mandando o pedido' : 'Montando o pedido com o Claude');
+          const r = await api('/api/ganga/order', {project: a.projeto || '', sessao: a.sessao || '', text: a.pedido || '', transcript: convoLines(), direto}).finally(() => th.done());
+          const dest = r.project ? shortName(r.project) + (r.session ? ' · ' + shortName(r.session).replace(/\bMkt\b/i, 'Marketing') : '') : '';
+          result = JSON.stringify(r.error ? r : {id: r.id, enviado: !!r.sent, precisa_sim: !r.sent, nivel: r.nivel, destino: dest || shortName(r.project || ''), sessao: r.session || 'nenhuma aberta — a Sala vai perguntar ao usuário se abre uma nova', resumo: r.resumo, ja_mandado: r.ja_mandado, sala_ouvindo: r.sala_ouvindo,
+            ...(r.sent ? {instrucao: 'Diga em 1 frase para quem foi. Está na fila da Sala; não diga que a sessão já está fazendo.'} : {instrucao: (r.ja_mandado ? `Antes, avise que já mandou um pedido para lá há ${r.ja_mandado.ha_min} min. ` : '') + (r.nivel === 'sensivel' ? 'Ação sensível: diga exatamente o que vai acontecer e pergunte "confirma?". Vai precisar de 2 sins.' : `Leia o destino (${dest}) e o resumo em 1–2 frases e pergunte "posso mandar?". O texto inteiro está no chat.`)})});
+          if (r.sent) { add('ga', `Mandei para ${dest}: ${r.resumo || r.text}`); loadOrders(); }
+          else if (r.id) { stage[r.id] = performance.now(); add('ga draft', `Rascunho para ${dest}${r.escrito_pelo_claude ? ' · escrito pelo Claude' : ''}\n\n${r.text}`); }
         } else if (n === 'confirmar_pedido') {
           const id = a.id || '';
           if (!stage[id] || !(await waitAffirm(stage[id]))) result = JSON.stringify({error: 'o usuário ainda não disse sim a este pedido — pergunte "confirma?" e espere a resposta dele'});
@@ -882,7 +944,7 @@
             const r = await api('/api/ganga/order', {confirm: id});
             result = JSON.stringify(r); loadOrders();
             if (r.precisa_segunda) stage[id] = performance.now();        // o 2º sim tem de vir depois da 2ª pergunta
-            else if (!r.error) { delete stage[id]; add('ga', 'Pedido confirmado e na fila da Sala.'); }
+            else if (!r.error) { delete stage[id]; add('ga', r.duplicado ? 'Esse pedido já estava na fila da Sala.' : 'Mandei. Está na fila da Sala.'); }
           }
         } else if (n === 'abrir_arquivo' || n === 'procurar_arquivos') {
           const r = await api(n === 'abrir_arquivo' ? '/api/ganga/open' : '/api/ganga/files', {project: a.projeto || '', q: a.busca || '', numero: a.numero || 0});
@@ -898,6 +960,52 @@
             const r = await api('/api/ganga/memory', n === 'lembrar_nome' ? {name: a.nome || ''} : n === 'lembrar' ? {fact: a.fato || ''} : {forget: a.palavras || ''});
             result = JSON.stringify(r); if (n === 'lembrar_nome' && r.ok) G.user_name = r.name;
           }
+        } else if (n === 'buscar_memoria') {
+          const th = thinking('Procurando na memória');
+          result = JSON.stringify(await api('/api/ganga/memsearch', {q: a.busca || ''}).finally(() => th.done())); untrustedAt = performance.now();
+        } else if (n === 'agendar') {
+          if (performance.now() - userSaidAt > 60000) result = JSON.stringify({error: 'só agendo o que ele acabou de pedir — pergunte'});
+          else { const r = await api('/api/ganga/agenda', {add: {quando: a.quando || '', texto: a.texto || '', tipo: a.tipo || 'lembrete', repetir: a.repetir || '', projeto: a.projeto || ''}});
+            result = JSON.stringify(r); if (r.ok) add('ga', `Agendado: ${r.quando} — ${r.texto || r.tipo}`); }
+        } else if (n === 'ver_agenda') {
+          result = JSON.stringify(await api('/api/ganga/agenda', {horas: a.horas || 0}));
+        } else if (n === 'cancelar_agenda') {
+          if (performance.now() - userSaidAt > 60000) result = JSON.stringify({error: 'só cancelo quando ele pede'});
+          else { const r = await api('/api/ganga/agenda', {cancel: a.item || ''}); result = JSON.stringify(r); if (r.ok) add('ga', `Cancelei: ${r.cancelado.texto || r.cancelado.tipo}`); }
+        } else if (n === 'olhar_pagina') {
+          if (!fresh()) result = JSON.stringify({error: 'só olho a página que ele pediu — pergunte qual'});
+          else {
+            const th = thinking('Abrindo a página para olhar');
+            const r = await api('/api/ganga/look', {url: a.url || '', inteira: !!a.pagina_inteira}).finally(() => th.done());
+            if (r.ok) {
+              wsSend({realtimeInput: {video: {data: r.image, mimeType: r.mime}}});    // a imagem vai para ela antes da resposta da ferramenta
+              const im = add('ga card', ''); im.innerHTML = `<img class="g-shot" alt="Print de ${esc(r.url)}" src="data:${r.mime};base64,${r.image}">`;
+              result = JSON.stringify({ok: true, url: r.url, instrucao: 'A imagem da página acabou de chegar para você. Descreva o que vê de relevante e dê sua opinião, curto. Não invente o que não aparece.'});
+            } else result = JSON.stringify(r);
+          }
+        } else if (n === 'ver_tela') {
+          if (!scrShare.on) result = JSON.stringify({compartilhando: false, instrucao: 'Peça para ele clicar no botão de tela (ao lado do microfone). O navegador pede permissão, ele escolhe a janela e você passa a ver.'});
+          else { sendScreen(true); result = JSON.stringify({compartilhando: true, instrucao: 'O quadro mais recente da tela dele acabou de chegar. Comente o que ele pediu.'}); }
+        } else if (n === 'ler_pagina') {
+          if (!fresh()) result = JSON.stringify({error: 'só leio a página que ele pediu'});
+          else { const th = thinking('Lendo a página'); result = JSON.stringify(await api('/api/ganga/readurl', {url: a.url || ''}).finally(() => th.done())); untrustedAt = performance.now(); }
+        } else if (n === 'transcrever_video') {
+          if (!fresh()) result = JSON.stringify({error: 'só transcrevo o que ele pediu'});
+          else { const r = await api('/api/ganga/transcribe', {url: a.url || '', projeto: a.projeto || '', busca: a.busca || '', numero: a.numero || 0});
+            result = JSON.stringify(r); if (r.ok) add('ga think', 'Transcrevendo em segundo plano — eu aviso quando terminar.'); }
+        } else if (n === 'ver_transcricao') {
+          result = JSON.stringify(await api('/api/ganga/transcript', {q: a.busca || '', id: a.id || ''})); untrustedAt = performance.now();
+        } else if (n === 'pesquisar') {
+          if (!fresh()) result = JSON.stringify({error: 'só pesquiso o que ele pediu'});
+          else { const r = await api('/api/ganga/research', {text: a.o_que || ''}); result = JSON.stringify(r); if (r.ok) add('ga', `Pedi à sessão da Sala: ${a.o_que}`); loadOrders(); }
+        } else if (n === 'briefing') {
+          const th = thinking('Juntando o resumo');
+          result = JSON.stringify(await api('/api/ganga/briefing', {}).finally(() => th.done())); untrustedAt = performance.now();
+        } else if (n === 'marcar_assunto') {
+          result = JSON.stringify(await api('/api/ganga/memory', {assunto: {projeto: a.projeto || '', sessao: a.sessao || '', resumo: a.resumo || ''}}).then(() => ({ok: true})));
+        } else if (n === 'lembrar_termo') {
+          if (performance.now() - userSaidAt > 60000) result = JSON.stringify({error: 'só guardo um nome quando ele acabou de corrigir — pergunte'});
+          else result = JSON.stringify(await api('/api/ganga/memory', {termo: {errado: a.errado || '', certo: a.certo || ''}}).then(() => ({ok: true})));
         } else if (n === 'aprovar_pedido' || n === 'cancelar_pedido') {
           const id = a.id || '', t0 = Math.max(untrustedAt, stage['ap:' + id] || 0, performance.now() - 30000);
           if (n === 'aprovar_pedido' && !(await waitAffirm(t0))) { stage['ap:' + id] = stage['ap:' + id] || performance.now(); result = JSON.stringify({error: 'falta o sim do usuário para este pedido — diga o que é, pergunte "aprovo?" e espere'}); }
@@ -910,7 +1018,7 @@
         } else result = 'ferramenta desconhecida';
       } catch { result = 'falhou ao consultar a Sala'; }
       const resp = {result: String(result).slice(0, 12000)};
-      if (n === 'pensar_com_claude') resp.scheduling = 'WHEN_IDLE';
+      if (['pensar_com_claude', 'mandar_para_sessao', 'olhar_pagina', 'ler_pagina'].includes(n)) resp.scheduling = 'WHEN_IDLE';
       wsSend({toolResponse: {functionResponses: [{id: fc.id, name: n, response: resp}]}});
       pendingTools = Math.max(0, pendingTools - 1);
     }
@@ -929,7 +1037,7 @@
   }
   let savedMsgs = 0;                                  // só as falas novas desta conversa vão para a memória
   function saveTalk() {
-    const all = [...$('#ggLog').querySelectorAll('.g-msg.me, .g-msg.ga:not(.err):not(.auto):not(.card)')];   // o aviso falado é fala dela: entra na memória da conversa
+    const all = [...$('#ggLog').querySelectorAll('.g-msg.me, .g-msg.ga:not(.err):not(.auto):not(.card):not(.think):not(.draft)')];   // o aviso falado é fala dela: entra na memória da conversa
     const falas = all.slice(savedMsgs).slice(-24)
       .map(d => ({who: d.classList.contains('me') ? 'eu' : 'ganga', text: d.textContent.trim()})).filter(x => x.text && !x.text.startsWith('Fiquei quieta') && !x.text.startsWith('Fechei a voz'));
     if (falas.length >= 2 && falas.some(f => f.who === 'eu')) { savedMsgs = all.length; api('/api/ganga/memory', {conversation: falas}).catch(() => {}); }
@@ -952,6 +1060,7 @@
         : why === 'teto' ? 'Fechei a voz depois de 10 minutos para não gastar à toa. É só me chamar que eu continuo de onde parou.' : 'Fechei a voz. Até já.');
     }
     G.live = false; $('#ggMic').classList.remove('live'); setOrb('sleep'); paint();
+    if (scrShare.on) stopScreen();                            // a tela só fica compartilhada durante a conversa
     api('/api/ganga/live', {live: false}).catch(() => {});
     setTimeout(wakeSync, 800);
   }
@@ -1047,14 +1156,17 @@ const WAKE_START = /^\s*(ganja|gangue|gangá)\b[\s,.!?:-]*(.*)$/i;
   const r=Math.sqrt(s/x.length),zc=z/x.length,pr=Math.min(this.pr||0,this.pr2||0),bg=this.bg,t=this.t;this.pr2=this.pr||0;this.pr=r;
   if(pk>Math.max(.02,bg*6)&&pr<r*.5&&(!this.ons.length||t-this.ons[this.ons.length-1]>.03)){this.ons.push(t);this.ons=this.ons.filter(o=>t-o<3)}
   if(this.pend&&t>=this.pend.due){const p=this.pend;this.pend=null;
-    if(!this.ons.some(o=>o>=p.t1-.8&&o<=p.due&&Math.abs(o-p.t1)>.03&&Math.abs(o-p.t2)>.03)){this.port.postMessage('double');this.hold=t+2}}
+    if(!this.ons.some(o=>o>=p.t1-.8&&o<=p.due&&Math.abs(o-p.t1)>.03&&Math.abs(o-p.t2)>.03)){this.port.postMessage('double');this.hold=t+2}else this.port.postMessage({rej:'outro estalo perto (digitando?)'})}
   if(this.cand){const c=this.cand,a=t-c.t;if(a>.018&&a<.045&&r>c.tail)c.tail=r;
+    if(a>.06&&a<.16&&r<Math.max(c.r*.3,bg*1.6)&&c.tail<=c.r*.2&&!c.rep){c.rep=1;this.port.postMessage({rej:'sem cauda (parece tecla)',pk:c.pk})}
     if(a>.06&&a<.16&&r<Math.max(c.r*.3,bg*1.6)&&c.tail>c.r*.2){this.claps.push({t:c.t,pk:c.pk});this.cand=null;
       this.claps=this.claps.filter(q=>t-q.t<1.2);const n=this.claps.length;
       if(n>=2){const q1=this.claps[n-2],q2=this.claps[n-1],g=q2.t-q1.t;
-        if(g>.15&&g<.85&&t>this.hold&&!this.pend&&Math.max(q1.pk,q2.pk)<2.5*Math.min(q1.pk,q2.pk)){this.pend={t1:q1.t,t2:q2.t,due:q2.t+.6};this.claps=[]}}}
-    else if(a>=.16){this.cand=null}}
+        if(g>.15&&g<.85&&t>this.hold&&!this.pend&&Math.max(q1.pk,q2.pk)<2.5*Math.min(q1.pk,q2.pk)){this.pend={t1:q1.t,t2:q2.t,due:q2.t+.6};this.claps=[]}
+        else this.port.postMessage({rej:g<=.15||g>=.85?'intervalo '+g.toFixed(2)+' s':'palmas com força diferente',pk:q2.pk})}else this.port.postMessage({rej:'1ª palma ok, esperando a 2ª',pk:c.pk})}
+    else if(a>=.16){if(!c.rep)this.port.postMessage({rej:'som não caiu (fala/música?)',pk:c.pk});this.cand=null}}
   else if(pk>Math.max(.06,Math.min(.25,bg*12))&&r>Math.max(.012,Math.min(.06,bg*3))&&pr<r*.5&&zc>.04){this.cand={t,r,pk,tail:0}}
+  else if(pk>.025&&pr<r*.5&&t>(this.rq||0)){this.rq=t+.3;this.port.postMessage({rej:'fraca demais (pico '+pk.toFixed(3)+', precisa '+Math.max(.06,Math.min(.25,bg*12)).toFixed(3)+')',pk})}
   if(!this.cand)this.bg=bg*.995+r*.005;if(pk>(this.mx||0))this.mx=pk;if(t>(this.nx||0)){this.nx=t+1;this.port.postMessage({bg:this.bg,mx:this.mx||0});this.mx=0}return true}}registerProcessor('clap',C)`;
   const CL = window.__gangaClap = {state: 'parada', erro: '', ctx: ''};
   let lastKeyAt = -1e9; document.addEventListener('keydown', () => { lastKeyAt = performance.now(); }, {capture: true});
@@ -1081,7 +1193,8 @@ const WAKE_START = /^\s*(ganja|gangue|gangá)\b[\s,.!?:-]*(.*)$/i;
       await clapCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([CLAP_WORKLET], {type: 'text/javascript'})));
       const node = new AudioWorkletNode(clapCtx, 'clap');
       clapCtx.createMediaStreamSource(clapStream).connect(node);
-      node.port.onmessage = ev => { if (ev.data !== 'double') { CL.bg = +ev.data.bg.toFixed(4); CL.pico = +ev.data.mx.toFixed(3); CL.batida = performance.now(); if (ev.data.mx > 0) CL.somEm = CL.batida; return; } if (G.live || performance.now() - lastKeyAt < 1500) return; CL.ultima = new Date().toLocaleTimeString(); if (!G.open) open(); G.flash && G.flash(); startLive(false, null, 'palmas'); };
+      node.port.onmessage = ev => { if (ev.data && ev.data.rej) { (CL.rej = CL.rej || []).push(ev.data.rej + ' · ' + new Date().toLocaleTimeString()); CL.rej = CL.rej.slice(-8); return; }
+        if (ev.data !== 'double') { CL.bg = +ev.data.bg.toFixed(4); CL.pico = +ev.data.mx.toFixed(3); CL.batida = performance.now(); if (ev.data.mx > 0) CL.somEm = CL.batida; return; } if (G.live || performance.now() - lastKeyAt < 1500) return; CL.ultima = new Date().toLocaleTimeString(); if (!G.open) open(); G.flash && G.flash(); startLive(false, null, 'palmas'); };
       if (clapCtx.state === 'suspended') clapCtx.resume().catch(() => {});
       CL.state = 'ouvindo'; CL.ctx = clapCtx.state; CL.erro = ''; CL.batida = CL.somEm = performance.now();
     } catch (e) { CL.state = 'erro'; CL.erro = String(e && (e.name || e.message) || e).slice(0, 80); if (/NotAllowed|Security|NotFound/.test(CL.erro)) micBlocked = true; clapStream && clapStream.getTracks().forEach(t => t.stop()); clapCtx = clapStream = null; }
@@ -1094,7 +1207,7 @@ const WAKE_START = /^\s*(ganja|gangue|gangá)\b[\s,.!?:-]*(.*)$/i;
   setInterval(() => {
     clapSync();
     api('/api/ganga/diag', {tab: TAB, quer: lockLead, mic: !micBlocked && !wakeErr, nav: /Edg\//.test(navigator.userAgent) ? 'Edge' : /Chrome\//.test(navigator.userAgent) ? 'Chrome' : /Safari\//.test(navigator.userAgent) ? 'Safari' : 'outro', lider: !!G.leader,
-      wake: {state: W.state, erro: W.erro, local: W.local}, ver: GANGA_VER, aviso: CL.aviso, capAlt: CL.capAlt, clap: {state: CL.state, erro: CL.erro, micErr: CL.micErr, ctx: CL.ctx, ultima: CL.ultima, bg: CL.bg, pico: CL.pico, faixa: CL.faixa, refeita: CL.refeita}, visivel: document.visibilityState,
+      wake: {state: W.state, erro: W.erro, local: W.local}, ver: GANGA_VER, aviso: CL.aviso, capAlt: CL.capAlt, clap: {state: CL.state, erro: CL.erro, micErr: CL.micErr, ctx: CL.ctx, ultima: CL.ultima, rej: CL.rej, bg: CL.bg, pico: CL.pico, faixa: CL.faixa, refeita: CL.refeita}, visivel: document.visibilityState,
       ativado: !!(navigator.userActivation && navigator.userActivation.hasBeenActive), on: G.on, live: G.live, aberta: G.open})
       .then(r => { if (typeof r.leader === 'boolean') { srvLead = r.leader; setLead(); } }).catch(() => {});
   }, 4000);

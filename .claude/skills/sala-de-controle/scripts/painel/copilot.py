@@ -155,6 +155,15 @@ class Copilot:
                     events.append(("order", f"Um pedido para {short(r.get('project', ''))} está esperando sua aprovação.",
                                    {"session": short(r.get("project", "")), "project": r.get("project", ""), "order_id": r["id"],
                                     "ask": (r.get("text", "") + (" — " + r["note"] if r.get("note") else ""))[:900]}))
+        # sessão respondeu um pedido que ELE fez pela Ganga → ela conta (pedido automático do Copiloto fica só no painel)
+        for r in queue:
+            if r.get("status") == "respondido" and not r.get("auto"):
+                cur["r:" + r["id"]] = {"status": "respondido", "state": ""}
+                if "r:" + r["id"] not in self.prev and (r.get("note") or "").strip():
+                    who = short(r.get("session") or r.get("project", ""))
+                    events.append(("resposta", f"{who} respondeu: {r['note'][:240]}",
+                                   {"session": who, "project": r.get("project", ""), "order_id": None, "session_id": r.get("session_id"),
+                                    "ask": (r.get("text", "")[:400] + " — resposta: " + r["note"])[:900]}))
         self.prev = cur
         if not self.primed:               # 1ª leitura só aprende o estado, não avisa
             self.primed = True
@@ -165,6 +174,9 @@ class Copilot:
             if kind == "stopped":
                 if active:                # decidir pode chamar o Gemini: fora do laço de coleta
                     threading.Thread(target=self._on_stop, args=(meta, p), daemon=True).start()
+            elif kind == "resposta":
+                if notify.get("done", True):
+                    self.notify(kind, text, meta)
             elif notify.get("wait", True):
                 self.notify(kind, text, meta)
         if active and p.get("auto", True):
@@ -294,16 +306,19 @@ class Copilot:
     def _pump(self, p):
         """Fala o próximo aviso da fila, se ninguém está falando e não há conversa por voz aberta."""
         now = time.time()
-        if not (p.get("on") and p.get("mode") == "copiloto"):
+        if not p.get("on"):
             with self.lock:
                 self.todo.clear()
             return
+        if p.get("mode") != "copiloto":       # silencioso: só o que ELE pediu (lembrete, transcrição pronta, pesquisa) é falado
+            with self.lock:
+                self.todo = [n for n in self.todo if n["kind"] in ("lembrete", "pronto")]
         live = self.live and now - self.live_at < 30
         with self.lock:
             self.todo = [n for n in self.todo if now - n["epoch"] < 1800]       # aviso com mais de 30 min não é mais falado
             if self.speaking or live or not self.todo or now - self.last_spoken < 6:
                 return
-            self.todo.sort(key=lambda n: {"order": 0, "ask": 0, "wait": 1, "error": 2, "done": 3}.get(n["kind"], 9))
+            self.todo.sort(key=lambda n: {"lembrete": 0, "order": 0, "ask": 0, "wait": 1, "error": 2, "resposta": 2, "pronto": 2, "done": 3}.get(n["kind"], 9))
             n = self.todo.pop(0)
             n["mais"] = len(self.todo)
             n["spoken"] = True
@@ -422,12 +437,17 @@ def level(text, project_name="", classify=None):
     return "normal"
 
 
-def draft(project, text, data, classify=None):
-    text = re.sub(r"\s+", " ", (text or "")).strip()[:1500]
+def draft(project, text, data, classify=None, session_name=""):
+    text = re.sub(r"[ \t]+", " ", re.sub(r"\n{3,}", "\n\n", (text or ""))).strip()[:6000]   # pedido escrito pelo Claude vem em tópicos
     if not text:
         return {"error": "pedido vazio"}
     ss = _sessions_of(project, data)
     sess = ss[0] if ss else None
+    if session_name and ss:                 # a sessão que ele citou ("a Marketing Ads"), não só a mais recente do projeto
+        want = _norm_name(session_name)
+        pick = [s for s in ss if want and (want in _norm_name(s.get("name", "")) or _norm_name(s.get("name", "")) in want)]
+        if pick:
+            sess = pick[0]
     did = uuid.uuid4().hex[:8]
     d = {"id": did, "created": time.time(), "project": project["name"], "project_path": project.get("path", ""),
          "session": sess["name"] if sess else None, "session_id": sess["id"] if sess else None,
@@ -438,6 +458,25 @@ def draft(project, text, data, classify=None):
     for k in [k for k, v in DRAFTS.items() if time.time() - v["created"] > 600]:
         DRAFTS.pop(k, None)
     return d
+
+
+def _norm_name(n):
+    import unicodedata
+    n = unicodedata.normalize("NFKD", str(n or "")).encode("ascii", "ignore").decode().lower()
+    n = re.sub(r"\bmkt\b", "marketing", n)
+    return re.sub(r"[^a-z0-9]+", " ", n).strip()
+
+
+def recent_to(project, session_id, minutes=15):
+    """Último pedido da Ganga para a mesma sessão nos últimos minutos (para ela avisar antes de mandar outro)."""
+    for r in reversed(read_queue(40)):
+        if r.get("auto") or r.get("project") != project or (session_id and r.get("session_id") != session_id):
+            continue
+        if r.get("status") in ("cancelado",):
+            continue
+        if time.time() - _epoch(r.get("confirmed")) < minutes * 60:
+            return r
+    return None
 
 
 def confirm(did):
@@ -522,6 +561,29 @@ def set_status(pid, status, note=""):
     append_status(pid, status, note, **({"aprovado_pelo_usuario": True, "aprovado_em": time.strftime("%Y-%m-%dT%H:%M:%S")}
                                         if status == "aprovado" else {}))
     return {"ok": True, "id": pid, "status": status, "ja_estava_com_a_sessao": cur == "entregue", "sala_ouvindo": sala_listening()}
+
+
+def queue_waiting(d, note):
+    """Pedido preparado por uma tarefa agendada: entra na fila PARADO, esperando o OK dele (o Copiloto pergunta)."""
+    os.makedirs(QDIR, exist_ok=True)
+    line = {**d, "status": "aguardando_ok", "note": note[:300], "confirmed": time.strftime("%Y-%m-%dT%H:%M:%S"), "via": "agenda",
+            "ok_por_voz": False, "aprovado_pelo_usuario": False}
+    DRAFTS.pop(d.get("id"), None)
+    with open(QUEUE, "a", encoding="utf-8") as f:
+        f.write(json.dumps(line, ensure_ascii=False) + "\n")
+    return line
+
+
+def research_order(ct_project, text):
+    """Pesquisa que a própria sessão da Sala faz (navegador/WebSearch, só leitura) e devolve como 'respondido'."""
+    os.makedirs(QDIR, exist_ok=True)
+    line = {"id": uuid.uuid4().hex[:8], "created": time.time(), "project": ct_project.get("name", ""),
+            "project_path": ct_project.get("path", ""), "session": None, "session_id": None, "tipo": "pesquisa",
+            "text": "[PESQUISA DA GANGA — só leitura; a própria Sala faz e responde] " + re.sub(r"\s+", " ", text).strip()[:1500],
+            "nivel": "normal", "status": "na_fila", "via": "ganga", "confirmed": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    with open(QUEUE, "a", encoding="utf-8") as f:
+        f.write(json.dumps(line, ensure_ascii=False) + "\n")
+    return line
 
 
 def sala_listening():

@@ -410,3 +410,16 @@ body.has-ganga .feed{bottom:96px}
 .g-wa.more{color:#6b7488;font-style:italic;border-left-color:transparent}
 .g-more{font-size:11.5px;color:#7c8496;padding-top:8px;border-top:1px solid #131a2a}
 @media (prefers-reduced-motion:reduce){.g-wh i{animation:none}}
+
+/* pensando: ela está consultando (Claude, sessão, pedido) — não travou */
+.g-msg.think{display:flex;align-items:center;gap:10px;color:#9fb6da;font-size:12.5px;border-style:dashed;border-color:#2a3a66}
+.gt-dots{display:inline-flex;gap:4px}.gt-dots i{width:5px;height:5px;border-radius:50%;background:#3d8fff;animation:gtDot 1.2s infinite ease-in-out}
+.gt-dots i:nth-child(2){animation-delay:.15s}.gt-dots i:nth-child(3){animation-delay:.3s}
+@keyframes gtDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+/* rascunho do pedido: texto inteiro, para ele ler antes do "posso mandar?" */
+.g-msg.draft{white-space:pre-wrap;border-color:#3d8fff66;background:#0d1426;font-size:12.5px;max-width:94%}
+@media (prefers-reduced-motion:reduce){.gt-dots i{animation:none;opacity:.7}}
+
+/* botão de tela e print da página no chat */
+.g-scr.live{color:#3d8fff;box-shadow:0 0 0 2px #3d8fff55}
+.g-shot{display:block;max-width:100%;border-radius:10px;border:1px solid #232a3c}
