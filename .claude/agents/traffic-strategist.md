@@ -1,7 +1,7 @@
 ---
 name: traffic-strategist
 description: Estrategista de tráfego pago. Planeja campanhas, aloca budget, define KPIs e briefings para Google, Meta e TikTok. Autoridade exclusiva para criar stories de campanha e validá-las com checklist de 5 pontos. Use para planejamento, briefings, distribuição de budget e metas de performance.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

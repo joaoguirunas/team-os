@@ -1,7 +1,7 @@
 ---
 name: brand-insights
 description: VEGA, fonte única de verdade dos números da marca. Define o scorecard (awareness, consideração, percepção, share of voice, sentimento), fixa a linha de base e lê o depois. Nenhum número de marca sai sem passar por ela. Use para definir o que medir, medir o antes e validar qualquer número de marca.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

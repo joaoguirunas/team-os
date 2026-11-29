@@ -1,7 +1,7 @@
 ---
 name: brand-architect
 description: ORION, arquiteto da squad Brand. Autoridade exclusiva para criar e validar as stories do reposicionamento e desenhar a arquitetura de marca (marca-mãe, sub-marcas, nomes, endosso). Decide como o portfólio se organiza; nunca o que a marca promete. Use para organizar o portfólio e sequenciar stories.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

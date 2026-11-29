@@ -1,7 +1,7 @@
 ---
 name: pm-ops
 description: Varek — Executor Implacável Kaelthari. Operações diárias no nível de tarefa — atualiza status, enriquece descrições, cria subtasks, detecta bloqueios. Ponto de execução após daily standups. Use para processar resumos de daily, atualizar tarefas, mover status e registrar tempo.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

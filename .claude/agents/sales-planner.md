@@ -1,7 +1,7 @@
 ---
 name: sales-planner
 description: DAEDALUS, arquiteto de propostas da squad Sales. Autoridade exclusiva para criar a story da proposta e escrever o planejamento interno — diagnóstico, enquadramento, roadmap com marcos, riscos e objeções, estrutura página a página. Use para transformar tese + intake em plano antes da produção.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

@@ -1,7 +1,7 @@
 ---
 name: dev-qa
 description: Mestre de QA. Emite veredictos formais — PASS / CONCERNS / FAIL / WAIVED. Use para review de stories, quality gates, checagens de segurança e desenho de testes. Autoridade exclusiva das decisões de quality gate.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

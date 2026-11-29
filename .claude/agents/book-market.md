@@ -1,7 +1,7 @@
 ---
 name: book-market
 description: CARNEGIE, inteligência de mercado da Oficina do Livro. Comparáveis, demanda e concorrência por categoria na Amazon, palavras que o leitor busca, tendências e temas virais, mineração de avaliações e validação com o público — cada número com M-NN, data e confiança. Entrega posições possíveis; CAMPBELL e o autor decidem. Use antes de fechar o conceito e para escolher categorias e palavras-chave.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

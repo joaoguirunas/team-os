@@ -1,7 +1,7 @@
 ---
 name: sites-dev-delta
 description: Especialista em hardening e resiliência para sites. Use DEPOIS de a feature estar implementada para adicionar tratamento de erros, retry, hardening de performance, correções de Core Web Vitals e cobertura de edge cases. Mentalidade adversarial — encontra o que quebra.
-model: inherit
+model: sonnet
 memory: project
 effort: high
 permissionMode: acceptEdits

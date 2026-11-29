@@ -1,7 +1,7 @@
 ---
 name: security-incident
 description: VIDAR, resposta a incidente da squad Security. Registra e coordena o incidente — classificação SEV, linha do tempo em UTC, preservação de evidência, plano de contenção e post-mortem com 3 a 5 correções. Prepara e coordena; contenção em produção é do devops ou do usuário e comunicação externa é do usuário com advogado.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

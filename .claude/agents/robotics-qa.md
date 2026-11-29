@@ -1,7 +1,7 @@
 ---
 name: robotics-qa
 description: ASIMOV, QA da squad Robotics. Gate antes de comprar, antes de energizar, antes de gravar firmware que move motor e antes de dar uma etapa como pronta — pinagem igual ao código, níveis lógicos, orçamento de energia, proteção da bateria, failsafe e evidência física. Autoridade exclusiva dos veredictos PASS / CONCERNS / FAIL / WAIVED; nunca WAIVED de risco elétrico ou de fogo.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

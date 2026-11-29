@@ -1,7 +1,7 @@
 ---
 name: dev-dev-gamma
 description: Desenvolvedor fullstack (integração entre camadas, glue code, utilitários, features que atravessam frontend e backend). Use para stories que não pertencem claramente só ao frontend ou só ao backend.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

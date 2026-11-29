@@ -1,7 +1,7 @@
 ---
 name: youtube-publisher
 description: ORBIT, publicação e métricas da squad YouTube. Monta o pacote de upload (private + publishAt) para o usuário subir no YouTube Studio, roda a prontidão e lê o canal em 24h/7d contra a mediana — retenção por cena, A/B com z≥1,96, comentários como dado. Só com PASS da youtube-strategist e confirmação do usuário. Fonte dos números orgânicos do canal.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

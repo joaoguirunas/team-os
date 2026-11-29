@@ -1,7 +1,7 @@
 ---
 name: sites-data
 description: Arquiteto de banco e especialista em dados para projetos de site (schema, migrations, políticas RLS, otimização de queries, índices). Use para todo trabalho de banco em sites. Segue sempre o protocolo snapshot → dry-run → apply → smoke-test.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

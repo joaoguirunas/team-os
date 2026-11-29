@@ -1,7 +1,7 @@
 ---
 name: instagram-publisher
 description: "PULSE, publicação e métricas orgânicas da squad Instagram (Instagram, Facebook e Threads via Meta MCP). Só publica com PASS da VERA (instagram-strategist) E confirmação explícita do usuário; nunca impulsiona — boost e gasto são do traffic-meta. Fonte dos números orgânicos. Use para agendar ou publicar peça aprovada e para ler métricas."
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, SendMessage, mcp__meta

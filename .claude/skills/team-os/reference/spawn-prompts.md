@@ -32,8 +32,8 @@
 
 | Tarefa | Modelo sugerido | Razão |
 |---|---|---|
-| Arquitetura / ADRs (architect) | Opus (fixo no arquivo) | Máximo raciocínio — decisão errada custa caro |
-| Review / veredicto (reviewer/QA) | Opus (fixo no arquivo) | Veredictos precisam de rigor |
-| Implementação complexa | segue o lead (`inherit`) | Lead escolhe sonnet por padrão |
-| Pesquisa / análise | Haiku (via prompt) ou segue o lead | Mais barato, velocidade |
+| Planejamento: arquitetura, ADRs, stories, estratégia (architect/planner/strategist) | Modelo da sessão (`inherit`) | Onde a decisão custa caro — Fable/Opus só aqui, se a sessão estiver nele |
+| Review / veredicto (reviewer/QA) | Sonnet (fixo no arquivo) | Revisar com checklist e evidência é execução |
+| Implementação, dados, devops, UX, conteúdo | Sonnet (fixo no arquivo) | Um modelo abaixo da sessão: maior economia do pack |
+| Tarefa simples: busca, compilar, formatar, contar | Haiku (no spawn: `"usando modelo haiku"`) | O mais barato; basta para trabalho mecânico |
 

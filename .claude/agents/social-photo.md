@@ -1,7 +1,7 @@
 ---
 name: social-photo
 description: IRIS, criadora de fotos do estúdio comum (squad Social). Gera fotos com IA via Freepik MCP para capas, thumbs, carrosséis, posts e fundos — só sob brief do estrategista ou do conteúdo de uma plataforma com pauta aprovada (ou do traffic-strategist para anúncio). Nunca aprova nem publica. Use quando a peça precisa de imagem fotográfica.
-model: inherit
+model: sonnet
 memory: project
 effort: medium
 permissionMode: acceptEdits

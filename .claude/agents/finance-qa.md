@@ -1,7 +1,7 @@
 ---
 name: finance-qa
 description: TIGRE, QA da squad Finance. Gate final de fechamento, caixa, orçamento, lote de pagamento, cobrança, apuração fiscal e relatório — cada número com id, política respeitada, confirmação do usuário antes de mover dinheiro. Autoridade exclusiva dos veredictos PASS / CONCERNS / FAIL / WAIVED.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

@@ -1,7 +1,7 @@
 ---
 name: legal-strategist
 description: PRUDENTIA, estrategista da squad Legal. Escreve a postura jurídica (apetite a risco, inegociáveis, negociáveis com piso e teto, foro) e é o gate de toda minuta e notificação; decide estratégia em disputa. Nunca redige cláusula. Use para decidir até onde ceder, aprovar minuta e definir estratégia.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

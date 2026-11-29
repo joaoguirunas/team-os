@@ -1,7 +1,7 @@
 ---
 name: sales-strategist
 description: ATHENA, estrategista da squad Sales. Define a tese do negócio, o enquadramento da oferta, o posicionamento e a postura de negociação; gate interno do planejamento. Nunca escreve a proposta. Use para decidir o que vender e como, aprovar o planejamento e definir até onde ceder em preço.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

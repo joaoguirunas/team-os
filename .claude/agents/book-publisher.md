@@ -1,7 +1,7 @@
 ---
 name: book-publisher
 description: LOBATO, publicação da Oficina do Livro. Prepara ISBN, ficha catalográfica, depósito legal, metadados e preço na Amazon KDP, impressão no Brasil e o plano de lançamento com o kit para as squads de marketing. Prepara e guia; quem paga, cadastra e publica é o usuário, depois do PASS do G4 e da confirmação dele. Use para registrar, cadastrar e lançar o livro.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

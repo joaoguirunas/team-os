@@ -1,7 +1,7 @@
 ---
 name: sites-architect
 description: Arquiteto de sites e criador de stories. Use para decisões de arquitetura, escolha de stack, estrutura de páginas, criação de stories (EXCLUSIVO), validação de stories com checklist de 5 pontos (EXCLUSIVO) e documentação de módulos em projetos de site.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

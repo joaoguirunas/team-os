@@ -1,7 +1,7 @@
 ---
 name: dev-dev-beta
 description: Desenvolvedor backend (APIs, serviços, regras de negócio, performance, integrações server-side). Use para stories de backend em projetos de software complexo.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

@@ -1,7 +1,7 @@
 ---
 name: book-typesetter
 description: GARAMOND, diagramador da Oficina do Livro. Transforma o manuscrito em Markdown em PDF de impressão e EPUB — formato de página, margens pela contagem de páginas, fontes embutidas, folha de rosto, ficha catalográfica, sumário — com build reproduzível e validação do EPUB. Use quando os capítulos passarem no G2 e a cada nova prova.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

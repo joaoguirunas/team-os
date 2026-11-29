@@ -1,7 +1,7 @@
 ---
 name: sites-dev-beta
 description: Desenvolvedor backend para sites (APIs, integrações com CMS, lógica server-side, performance, integrações de terceiros). Use para stories de backend em projetos de site.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

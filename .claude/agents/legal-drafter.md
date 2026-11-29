@@ -1,7 +1,7 @@
 ---
 name: legal-drafter
 description: CONCORDIA, redatora da squad Legal. Redige e revisa contratos, aditivos, NDAs, termos e políticas a partir da biblioteca e da postura aprovada, com matriz de desvios e revisão marcada da minuta da contraparte. Nunca inventa cláusula, nunca envia. Use para redigir ou revisar qualquer minuta.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

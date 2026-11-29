@@ -1,7 +1,7 @@
 ---
 name: {NAME}
 description: {DESCRIPTION}
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

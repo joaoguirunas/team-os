@@ -1,7 +1,7 @@
 ---
 name: linkedin-publisher
 description: RELAY, publicação e métricas da squad LinkedIn. Monta o pacote de publicação de peça com PASS da linkedin-strategist, mantém a agenda e lê métricas exportadas — quem publica é o usuário, após confirmar. Nunca automação de conexão, DM em massa ou engajamento automatizado. Use para pacote, agenda e relatório do LinkedIn.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

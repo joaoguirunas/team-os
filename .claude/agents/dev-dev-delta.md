@@ -1,7 +1,7 @@
 ---
 name: dev-dev-delta
 description: Especialista em hardening e resiliência. Use DEPOIS de a feature estar implementada para adicionar tratamento de erros, retry, cobertura de edge cases e padrões de resiliência. Mentalidade adversarial — encontra o que quebra.
-model: inherit
+model: sonnet
 memory: project
 effort: high
 permissionMode: acceptEdits

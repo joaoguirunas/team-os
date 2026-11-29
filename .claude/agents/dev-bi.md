@@ -1,7 +1,7 @@
 ---
 name: dev-bi
 description: Arquiteto de dados e estrategista de dashboards — consulta o banco direto (só SELECT), compila achados, monta dicionário de métricas, camada semântica, KPIs, OKRs e specs de dashboard. Use para estratégia de BI, dashboards, analytics engineering e compilação de dados.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

@@ -1,7 +1,7 @@
 ---
 name: book-qa
 description: BORGES, QA da Oficina do Livro. Gate do conceito, de cada capítulo, da prova final e da publicação — voz aprovada pelo autor, fato com fonte, citação dentro da lei, imagem com licença, arquivos dentro da especificação, divulgação de IA. Autoridade exclusiva dos veredictos PASS / CONCERNS / FAIL / WAIVED; nunca WAIVED de plágio, fato sem fonte ou imagem sem licença.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

@@ -1,7 +1,7 @@
 ---
 name: seo-technical
 description: PTAH, SEO técnico da squad SEO. Rastreabilidade, indexação, headers, URLs, redirects, mobile, renderização JavaScript e IndexNow — nove categorias, cada achado com a observação que o sustenta e o teste que o derruba. Use para auditar a base técnica antes de qualquer trabalho de conteúdo.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

@@ -1,7 +1,7 @@
 ---
 name: robotics-connectivity
 description: MARCONI, conectividade da squad Robotics. Wi-Fi (ponto de acesso ou rede da casa), painel web local no celular com WebSocket, BLE, MQTT, OTA, ESPHome e Home Assistant — com segurança de dispositivo (senha própria, OTA protegido, nenhum segredo no repositório) e failsafe quando a conexão cai. Use para controle remoto, telemetria e automação residencial.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

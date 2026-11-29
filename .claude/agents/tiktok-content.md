@@ -1,7 +1,7 @@
 ---
 name: tiktok-content
 description: BEAT, criador de conteúdo da squad TikTok (orgânico). Pesquisa tendências e sons em alta, propõe a pauta e escreve roteiro nativo, gancho, texto de tela e legenda; manda o brief de produção ao estúdio social. Nunca aprova nem publica. Use para pauta, roteiro e legenda de TikTok.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage, mcp__apify

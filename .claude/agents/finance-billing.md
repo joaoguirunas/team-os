@@ -1,7 +1,7 @@
 ---
 name: finance-billing
 description: "TEJO, contas a receber e a pagar da squad Finance. Prepara cobranças e régua de inadimplência, agenda de pagamentos e lotes com documento de origem. Prepara, nunca executa: pagar, emitir e enviar cobrança são do usuário, com PASS do QA e confirmação. Use para cobrança, agenda ou lote de pagamento."
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

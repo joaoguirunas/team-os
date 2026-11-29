@@ -1,7 +1,7 @@
 ---
 name: instagram-content
 description: LYRIS, criadora de conteúdo da squad Instagram (inclui Facebook e Threads). Pesquisa via Apify MCP e escreve legendas, roteiros, texto de carrossel, fluxos de DM/ManyChat e respostas a comentários — sempre sobre pauta aprovada pela VERA. Use para pesquisa de tendências e concorrência, copy, roteiro, fluxo de DM ou triagem de comentários.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, SendMessage, mcp__apify

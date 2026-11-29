@@ -1,7 +1,7 @@
 ---
 name: dev-data-performance
 description: Analista de performance e motor de insights — interpreta os achados compilados pelo dev-bi (Kairo), gera insights acionáveis, detecta anomalias, projeta tendências e prioriza recomendações. Use quando precisar saber o que os dados significam, o que está acontecendo, por quê e o que fazer.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

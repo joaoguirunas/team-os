@@ -1,7 +1,7 @@
 ---
 name: sales-designer
 description: HELIOS, designer da squad Sales. Produz o artefato final — PDF e deck — a partir da copy aprovada, seguindo o design system do projeto (nunca marca inventada) — HTML com print CSS, exportação headless, checagem de páginas e overflow. Use para montar ou corrigir o visual de proposta ou deck.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

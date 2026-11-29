@@ -66,7 +66,7 @@ O `ensure-settings.sh` **não** grava esses knobs — o default vale sem nada no
 }
 ```
 
-O `*install` também instala o hook global `SessionStart` (`~/.claude/hooks/team-os-session-title.sh`) — ver `reference/session-naming.md`. Não fixe `model` no settings global por causa do team-os: a política de modelos é **por agente** (`model:` no arquivo — Híbrido).
+O `*install` também instala o hook global `SessionStart` (`~/.claude/hooks/team-os-session-title.sh`) — ver `reference/session-naming.md`. Não fixe `model` no settings global por causa do team-os: a política de modelos é **por agente** (`model:` no arquivo — política Econômica: planejamento `inherit`, execução e QA `sonnet`).
 
 **`teammateMode` — opções:**
 | Valor | Comportamento |

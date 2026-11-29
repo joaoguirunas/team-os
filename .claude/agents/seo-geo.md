@@ -1,7 +1,7 @@
 ---
 name: seo-geo
 description: NUT, visibilidade em busca por IA na squad SEO. Acessibilidade a crawlers de IA, llms.txt, citabilidade no nível da passagem, sinais de menção de marca e otimização por plataforma — AI Overviews, ChatGPT, Perplexity, Copilot. Use quando a pergunta for 'por que a IA não cita a gente'.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

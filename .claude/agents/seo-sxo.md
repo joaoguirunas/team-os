@@ -1,7 +1,7 @@
 ---
 name: seo-sxo
 description: HORUS, experiência de busca da squad SEO. Lê a SERP ao contrário para detectar descasamento de tipo de página, deriva user stories da intenção e pontua a página por persona — explica por que conteúdo bem otimizado não ranqueia. Também especifica páginas de comparação e alternativas.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

@@ -1,7 +1,7 @@
 ---
 name: brand-designer
 description: AURORA, identidade visual da squad Brand. Traduz a plataforma aprovada em direção visual, sistema de cor, tipografia, grid, iconografia e imagem, e especifica o brandbook — via Claude Design. Propõe opções; POLARIS decide. Use para direções visuais, sistema visual e brandbook.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

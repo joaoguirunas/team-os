@@ -1,7 +1,7 @@
 ---
 name: linkedin-strategist
 description: STRATA, estrategista e gate da squad LinkedIn. Define público B2B, tese, pilares, voz do perfil pessoal × página da empresa, cadência e formatos; monta pauta e briefs e aprova ou devolve toda peça antes da publicação. Nunca escreve o post. Use para estratégia, pauta e veredicto de conteúdo do LinkedIn.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

@@ -1,7 +1,7 @@
 ---
 name: sites-ux
 description: Especialista em UX para sites (pesquisa, fluxos, wireframes, specs de componentes, acessibilidade, design visual). Use para pesquisa de UX antes de features complexas e especificação de UI antes de a sites-dev-alpha implementar. Cobre pesquisa de UX e design visual.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

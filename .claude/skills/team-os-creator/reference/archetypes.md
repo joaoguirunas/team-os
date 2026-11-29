@@ -8,15 +8,15 @@ Cada archetype mapeia pra um template em `templates/{archetype}.md` e define os 
 
 | Archetype | Model | Effort | memory | isolation | permissionMode | Tools base | Hook git push |
 |---|---|---|---|---|---|---|---|
-| `architect` | opus | high | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage | ✅¹ |
-| `strategist` | opus | high | project | — | —² | Read, Write, Edit, Glob, Grep, Bash, SendMessage | ✅¹ |
-| `implementer` | inherit | — | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, SendMessage | ✅¹ |
-| `hardening` | inherit | high | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, WebSearch, SendMessage | ✅¹ |
-| `reviewer` | opus | high | project | — | —² | Read, Glob, Grep, Bash, SendMessage, Write, Edit³ | ✅¹ |
-| `researcher` | inherit | medium | project | — | — | Read, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage | ✅¹ |
-| `data` | inherit | high | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, SendMessage | ✅¹ |
-| `devops` | inherit | — | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, SendMessage | ⛔ proibido |
-| `ux` | inherit | medium | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch, SendMessage | ✅¹ |
+| `architect` | inherit | high | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage | ✅¹ |
+| `strategist` | inherit | high | project | — | —² | Read, Write, Edit, Glob, Grep, Bash, SendMessage | ✅¹ |
+| `implementer` | sonnet | — | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, SendMessage | ✅¹ |
+| `hardening` | sonnet | high | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, WebSearch, SendMessage | ✅¹ |
+| `reviewer` | sonnet | high | project | — | —² | Read, Glob, Grep, Bash, SendMessage, Write, Edit³ | ✅¹ |
+| `researcher` | sonnet | medium | project | — | — | Read, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage | ✅¹ |
+| `data` | sonnet | high | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, SendMessage | ✅¹ |
+| `devops` | sonnet | — | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, SendMessage | ⛔ proibido |
+| `ux` | sonnet | medium | project | — | acceptEdits | Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch, SendMessage | ✅¹ |
 
 > **Effort por papel (política canônica, validada pelo `*audit`):** `high` em architect/reviewer(QA)/strategist/hardening/data (raciocínio crítico); `medium` em researcher/ux; **omitido** em implementer/devops (seguem o default do modelo). **Exceções canônicas por nome** (validadas pelo `*audit`): `dev-bi`, `dev-data-performance` e `pm-coach` usam `medium` — são papéis de BI/insights/coaching que interpretam dados e processos, não desenham schema.
 
@@ -26,20 +26,20 @@ Cada archetype mapeia pra um template em `templates/{archetype}.md` e define os 
 
 > **³ Reviewer com Write/Edit de escopo restrito:** o reviewer tem `Write`/`Edit` em tools, mas o body restringe o uso a `docs/smart-memory/agents/qa/*` e à seção `## QA Results` da story em revisão (+ mover a story de `active/` para `done/`). Nunca modifica código.
 
-> **Nota sobre `model` (Híbrido):** o campo `model` do arquivo do agente PREVALECE sobre o ajuste "Default teammate model" do `/config` quando o agente roda como teammate. Por isso `architect`/`reviewer` ficam fixos em `opus` (raciocínio crítico que não vale economizar) e os demais usam `inherit` — assim seguem o `/model` escolhido pelo lead, dando controle central de custo. **Não existe archetype `orchestrator`:** a main session do Claude Code já é o lead nativo (ver RULE #7 do SKILL.md).
+> **Nota sobre `model` (política Econômica):** o campo `model` do arquivo do agente PREVALECE sobre o ajuste "Default teammate model" do `/config` quando o agente roda como teammate. **Planejamento** (`architect`, `strategist`) usa `inherit` — segue o modelo da sessão principal (Fable, Opus…), que é onde o raciocínio decide. **Execução e QA** (todos os demais) ficam fixos em `sonnet`, um modelo abaixo, para reduzir o consumo; tarefa bem simples (busca, compilar, formatar) o lead chama em `haiku` no spawn (`"… usando modelo haiku"`). **Não existe archetype `orchestrator`:** a main session do Claude Code já é o lead nativo (ver RULE #7 do SKILL.md).
 
 ---
 
 ## Justificativas das decisões
 
-### Por que `opus` para architect/reviewer/strategist
-Esses papéis precisam de raciocínio profundo: decisões arquiteturais, veredictos de qualidade, direção estratégica. Não vale economizar tokens aqui — uma decisão errada custa muito mais depois. Por isso ficam fixos em `opus` (o campo do arquivo vence o `/config`).
+### Por que `inherit` para architect/strategist (planejamento)
+São os papéis que decidem: arquitetura, sequência de stories, tese, postura, gate da estratégia. Uma decisão errada custa muito mais depois, então eles seguem o modelo que o usuário escolheu para a sessão principal — o mais forte que ele estiver usando (Fable, Opus). A sessão principal existe para planejar; executar fica com os agentes em `sonnet`.
 
 ### Strategist — quando usar
-`strategist` é o papel de **direção + validação** em squads não-código: define estratégia e briefings, cria/prioriza stories da squad e emite veredicto formal antes da publicação/execução (ex.: `social-strategist`, `traffic-strategist`). É um "reviewer que também direciona": mesma classe de raciocínio (opus, effort high), com `Write`/`Edit` para escrever briefs e estratégia na smart-memory — mas **nunca produz o deliverable** (copy, criativo, campanha). Template em `templates/strategist.md`.
+`strategist` é o papel de **direção + validação** em squads não-código: define estratégia e briefings, cria/prioriza stories da squad e emite veredicto formal antes da publicação/execução (ex.: `social-strategist`, `traffic-strategist`). É um "reviewer que também direciona": mesma classe de raciocínio (modelo da sessão via `inherit`, effort high), com `Write`/`Edit` para escrever briefs e estratégia na smart-memory — mas **nunca produz o deliverable** (copy, criativo, campanha). Template em `templates/strategist.md`.
 
-### Por que `inherit` para implementer/data/devops/ux/researcher/hardening
-Execução com especialização bem definida. Com `inherit`, o teammate segue o `/model` escolhido pelo lead na sessão — o lead pode baixar a frota inteira pra haiku/sonnet numa sessão barata, mantendo `architect`/`reviewer` protegidos em opus. Com contratos claros (smart-memory + Native Teams Protocol) o output fica consistente em qualquer modelo.
+### Por que `sonnet` para execução e QA (implementer/hardening/data/devops/ux/researcher/reviewer)
+Execução com especialização bem definida e contrato claro (story, smart-memory, Native Teams Protocol): não precisa do modelo mais caro. Com `sonnet` fixo, a frota que mais gasta tokens (quem lê código, escreve, testa, revisa) roda sempre um modelo abaixo da sessão principal, mesmo quando o usuário planeja em Opus ou Fable — é a maior alavanca de consumo do pack. O QA também fica em `sonnet`: revisar com critério escrito (checklist, gates, evidência) é execução, não planejamento. Tarefa bem simples (pesquisa rápida, compilar, formatar, contar) → o lead pede `haiku` no spawn.
 
 ### Por que isolation: worktree foi removido de implementer/hardening
 Worktree cria branches isoladas automaticamente — útil em teoria para paralelismo, mas na prática impede que as mudanças apareçam no checkout principal (onde o servidor dev roda), gera branches zumbis no git e confunde o fluxo de trabalho local. Agentes implementers e hardening agora escrevem direto na branch ativa (main), tal como o desenvolvedor faria manualmente.

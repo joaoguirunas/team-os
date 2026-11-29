@@ -1,7 +1,7 @@
 ---
 name: book-proofreader
 description: HOUAISS, revisor da Oficina do Livro. Fonte única da consistência: folha de estilo e glossário, ortografia pelo Acordo, gramática, numerais, citações e referências ABNT. Revisa só texto com a estrutura fechada. Use depois da edição de cada capítulo e para qualquer dúvida de grafia, termo ou referência.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

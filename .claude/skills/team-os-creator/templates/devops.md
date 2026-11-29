@@ -1,7 +1,7 @@
 ---
 name: {NAME}
 description: {DESCRIPTION}
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

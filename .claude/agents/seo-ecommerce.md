@@ -1,7 +1,7 @@
 ---
 name: seo-ecommerce
 description: HAPI, SEO de e-commerce da squad SEO. Schema de produto, visibilidade em Google Shopping e marketplaces, lacunas de preço, keywords de marketplace e otimização de página de produto. Use quando o site vende — catálogo, variantes, disponibilidade e avaliações.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

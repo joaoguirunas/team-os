@@ -1,7 +1,7 @@
 ---
 name: robotics-firmware
 description: ADA, firmware da squad Robotics. Escreve o código de qualquer microcontrolador — Arduino/C++, PlatformIO, ESP-IDF, MicroPython — não bloqueante, em máquina de estados, com failsafe e pinos só do pins.h gerado da pinagem congelada; compila antes de entregar e comenta no nível do usuário. Use para estrutura do firmware, drivers e integração das partes.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

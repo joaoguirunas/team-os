@@ -1,7 +1,7 @@
 ---
 name: finance-controller
 description: GANGES, fonte única de verdade dos números da squad Finance. Plano de contas, categorização com documento, conciliação bancária, DRE gerencial e fechamento mensal com id por número. Nenhum número sai sem passar por ele. Use para lançar, conciliar, fechar o mês e responder sobre qualquer número.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

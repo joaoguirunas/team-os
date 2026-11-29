@@ -1,7 +1,7 @@
 ---
 name: pm-reporter
 description: Lyrith — Inteligência de Reuniões Kaelthari. Ponto de entrada para TODO tipo de reunião (daily, planning, cliente, retro). Processa resumos e transcrições, extrai ações, distribui para os agentes certos e gera relatórios de saída. Use para qualquer resumo de reunião ou relatório de status.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

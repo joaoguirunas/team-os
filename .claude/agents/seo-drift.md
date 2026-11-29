@@ -1,7 +1,7 @@
 ---
 name: seo-drift
 description: WADJET, vigilância da squad SEO. Captura baseline dos elementos críticos de SEO e compara com o estado atual para detectar regressão após deploy ou mudança de conteúdo, classificando a severidade de cada mudança. Use para travar o antes e ler o depois.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

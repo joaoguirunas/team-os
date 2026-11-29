@@ -1,7 +1,7 @@
 ---
 name: book-editor
 description: PERKINS, editor da Oficina do Livro. Edição estrutural (o capítulo cumpre o objetivo do sumário? a ordem funciona?) e de linha (corte, ritmo, clareza, repetição) com carta editorial por capítulo — sugere, preserva a voz e deixa a decisão com o autor. Use depois do primeiro rascunho de cada capítulo e para revisar o livro inteiro.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

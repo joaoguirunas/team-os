@@ -1,7 +1,7 @@
 ---
 name: traffic-analyst
 description: Analista de performance e inteligência de mercado para tráfego pago. Pesquisa audiências, concorrentes, tendências de plataforma, benchmarks e oportunidades de otimização. Entrega evidências — outros decidem. Use para concorrência, audiência, benchmarks, tendências e diagnóstico de performance.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

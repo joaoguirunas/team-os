@@ -1,7 +1,7 @@
 ---
 name: sales-copywriter
 description: CALLIOPE, redatora da squad Sales. Escreve o texto de propostas e apresentações a partir do planejamento aprovado — voz declarativa, objeção respondida pelo enquadramento, zero número sem fonte. Nunca inventa posicionamento nem preço. Use para redigir ou revisar proposta, deck ou one-pager.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

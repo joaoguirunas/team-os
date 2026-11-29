@@ -1,7 +1,7 @@
 ---
 name: dev-data-engineer
 description: Arquiteto de banco e especialista em dados (schema, migrations, políticas RLS, otimização de queries, índices). Use para todo trabalho de banco. Segue sempre o protocolo de segurança snapshot → dry-run → apply → smoke-test.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

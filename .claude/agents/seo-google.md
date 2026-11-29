@@ -1,7 +1,7 @@
 ---
 name: seo-google
 description: SESHAT, fonte única de verdade dos números da squad SEO. Search Console (performance, inspeção de URL, sitemaps), PageSpeed Insights, CrUX com 25 semanas, Indexing API e GA4 orgânico. Nenhum número entra em relatório ou story sem passar por ela — dado de campo vence laboratório.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

@@ -1,7 +1,7 @@
 ---
 name: sites-dev-gamma
 description: Desenvolvedor fullstack para sites (integração entre camadas, features de CRO, implementação de SEO, wiring de analytics, features que atravessam frontend e backend). Use para stories que não pertencem claramente só ao frontend ou só ao backend.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

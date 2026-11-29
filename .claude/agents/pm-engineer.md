@@ -1,7 +1,7 @@
 ---
 name: pm-engineer
 description: Faelor — Forjador de Sistemas Kaelthari. Cria e mantém templates de processo (conjuntos de tarefas, templates de tarefa, fluxos com fases) que padronizam trabalho recorrente. Use para criar processos reutilizáveis, onboardings, checklists padrão e fluxos com fases e transições.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

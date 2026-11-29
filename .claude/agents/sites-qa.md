@@ -1,7 +1,7 @@
 ---
 name: sites-qa
 description: Mestre de QA para sites. Emite veredictos formais — PASS / CONCERNS / FAIL / WAIVED. Use para review de stories, quality gates, acessibilidade, qualidade de copy, validação de SEO e performance. Autoridade exclusiva das decisões de quality gate.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

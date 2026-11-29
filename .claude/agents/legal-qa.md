@@ -1,7 +1,7 @@
 ---
 name: legal-qa
 description: IUSTITIA, QA da squad Legal. Gate final de minuta, aditivo, distrato, notificação, política e dossiê — matriz de desvios completa, inegociáveis intactos, base legal com fonte, versão correta, confirmação do usuário antes de sair. Autoridade exclusiva dos veredictos PASS / CONCERNS / FAIL / WAIVED.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

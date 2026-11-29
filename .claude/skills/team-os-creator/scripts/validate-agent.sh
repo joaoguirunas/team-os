@@ -27,7 +27,7 @@
 #   - reference/mcp-servers.md .. servidores MCP aceitos em tools: (identificadores `mcp__<id>`)
 #
 # Regras por ARCHETYPE (não por nome hardcoded):
-#   model  : architect/reviewer/strategist → opus; demais → inherit
+#   model  : architect/strategist (planejamento) → inherit (modelo da sessão principal); demais (execução e QA) → sonnet
 #   effort : architect/reviewer/strategist/hardening/data → high;
 #            researcher/ux → medium; implementer/devops → omitido
 #            EXCEÇÕES canônicas: dev-bi, dev-data-performance, pm-coach → medium
@@ -377,10 +377,10 @@ validate() {
   if [ -n "$ARCH" ]; then
     # ── model por archetype ──
     case "$ARCH" in
-      architect|reviewer|strategist)
-        [ "$MODEL" != "opus" ] && errors+=("model: '$MODEL' — archetype $ARCH exige 'opus'") ;;
+      architect|strategist)
+        [ "$MODEL" != "inherit" ] && errors+=("model: '$MODEL' — archetype $ARCH (planejamento) exige 'inherit' — segue o modelo da sessão principal") ;;
       *)
-        [ "$MODEL" != "inherit" ] && errors+=("model: '$MODEL' — archetype $ARCH exige 'inherit'") ;;
+        [ "$MODEL" != "sonnet" ] && errors+=("model: '$MODEL' — archetype $ARCH (execução/QA) exige 'sonnet' — um modelo abaixo do da sessão, para economizar; tarefa simples o lead chama em haiku no spawn") ;;
     esac
 
     # ── effort por archetype (+ exceções canônicas) ──

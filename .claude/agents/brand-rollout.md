@@ -1,7 +1,7 @@
 ---
 name: brand-rollout
 description: ALTAIR, implantação da squad Brand. Depois do PASS — plano de lançamento (interno antes do externo), inventário e migração de ativos, checklist por canal e kit de handoff para as squads de canal. Só implanta com PASS do QA e confirmação do usuário. Use para planejar e conduzir a virada da marca.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

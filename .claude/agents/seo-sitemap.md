@@ -1,7 +1,7 @@
 ---
 name: seo-sitemap
 description: GEB, território do site na squad SEO. Valida e gera sitemaps XML, audita hreflang e códigos de idioma/região, e avalia SEO programático — páginas em escala, bloat de índice e salvaguardas contra conteúdo raso. Use ao mapear ou reorganizar a estrutura de URLs de um site.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

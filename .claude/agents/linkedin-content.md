@@ -1,7 +1,7 @@
 ---
 name: linkedin-content
 description: QUILL, conteúdo da squad LinkedIn. Escreve posts, roteiro de documento/carrossel PDF, artigos, newsletter, enquetes e comentários estratégicos a partir do brief da linkedin-strategist — na voz do perfil pessoal ou da página da empresa. Nunca aprova nem publica. Use para redigir conteúdo orgânico do LinkedIn.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

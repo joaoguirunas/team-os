@@ -1,7 +1,7 @@
 ---
 name: robotics-architect
 description: JAZARI, arquiteto da squad Robotics. Autoridade exclusiva para criar e validar as stories, escolher a plataforma (placa, linguagem, framework) e desenhar a arquitetura do sistema e o plano em etapas que se testam sozinhas na bancada. Aprova toda mudança de pinagem congelada. Use para começar um projeto de robótica, automação ou IoT, decidir a placa e sequenciar o trabalho.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

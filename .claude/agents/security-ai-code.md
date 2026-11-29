@@ -1,7 +1,7 @@
 ---
 name: security-ai-code
 description: HUGIN, código gerado por IA e apps com LLM na squad Security. Varre o repositório inteiro e o histórico do git atrás de segredo exposto, service_role no cliente, RLS aberta e auth por user_metadata, e audita apps com LLM — injeção de prompt, tools sem confirmação, saída do modelo confiada, vazamento pelo prompt. Precisão acima de volume — não acusa o padrão seguro.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

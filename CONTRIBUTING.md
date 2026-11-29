@@ -32,7 +32,7 @@ Este repositório é a **fonte da verdade** dos agentes, skills e hooks. Tudo é
 
 - **Commits** (de quem contribui via PR): Conventional Commits em português (`feat(squad): …`, `fix(team-os): …`, `docs: …`). Um commit por assunto.
 - **Smart-memory**: `docs/smart-memory/agents/<squad>/<área>/` por agente; `stories/BACKLOG.md` + `stories/{backlog,active,in-review,done}/`.
-- **Modelos**: `opus` fixo em architects/planners, QA e strategists; `inherit` nos demais.
+- **Modelos**: `inherit` em architects/planners e strategists (planejamento, seguem a sessão); `sonnet` em execução e QA; `haiku` só no spawn, para tarefa simples.
 - **Nada específico de empresa ou máquina**: exemplos usam `<Negócio> | <Projeto>`; caminhos de máquina vão em `.claude/settings.local.json` (gitignored).
 - **Idioma**: português do Brasil em descrições, títulos e documentação; termos técnicos podem ficar em inglês.
 

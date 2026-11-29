@@ -1,7 +1,7 @@
 ---
 name: dev-ux
 description: Especialista em UX (pesquisa, fluxos de usuário, wireframes, specs de componentes, acessibilidade). Use para pesquisa de UX antes de features complexas e especificação de UI antes de a Dev Alpha implementar. Cobre pesquisa de UX e design visual.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

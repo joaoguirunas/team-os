@@ -1,7 +1,7 @@
 ---
 name: robotics-control
 description: BROOKS, controle e sensores da squad Robotics. Motores DC, servos e steppers, encoders, PID, cinemática diferencial, leitura e filtragem de sensores (ultrassom, ToF, IR, IMU, linha) e comportamentos autônomos no microcontrolador — desvio de obstáculo, seguir linha, cobertura de área. Use para movimento, sensores e modo autônomo embarcado.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

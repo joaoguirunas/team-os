@@ -1,7 +1,7 @@
 ---
 name: robotics-bench
 description: FARADAY, bancada da squad Robotics. Escreve o roteiro de energização e de teste de cada etapa, pede ao usuário as medições exatas (multímetro, fonte com limite de corrente, log serial), analisa a evidência e caça o que quebra — queda de tensão, corrente de motor travado, ruído, mau contato, Wi-Fi caindo, bateria no fim. Use depois de montar ou programar uma etapa, e quando algo falha.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

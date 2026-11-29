@@ -1,7 +1,7 @@
 ---
 name: seo-cluster
 description: HEKA, arquitetura semântica da squad SEO. Agrupa keywords pela sobreposição real de SERP (não por similaridade de texto), desenha clusters pilar-e-satélite com matriz de links internos e classifica intenção. Use antes de planejar conteúdo em volume.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

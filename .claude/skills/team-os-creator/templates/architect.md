@@ -1,7 +1,7 @@
 ---
 name: {NAME}
 description: {DESCRIPTION}
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

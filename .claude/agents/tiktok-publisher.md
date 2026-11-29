@@ -1,7 +1,7 @@
 ---
 name: tiktok-publisher
 description: LOOP, publicação e métricas da squad TikTok (orgânico). Monta o pacote de upload (arquivo, legenda, som, capa, rótulo de IA, horário) para o usuário subir e lê o export de métricas da conta. Só monta pacote com PASS da tiktok-strategist e confirmação do usuário; nunca impulsiona — Spark Ads é do traffic-tiktok. Use para preparar a subida e analisar desempenho.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

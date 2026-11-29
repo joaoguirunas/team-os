@@ -1,7 +1,7 @@
 ---
 name: seo-qa
 description: MAAT, QA da squad SEO. Gate final de toda auditoria, relatório e recomendação antes de virar story ou chegar ao cliente — número com origem verificável, recomendação com teste de falseamento, zero afirmação sem observação. Autoridade exclusiva dos veredictos PASS / CONCERNS / FAIL / WAIVED.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

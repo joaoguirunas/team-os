@@ -1,7 +1,7 @@
 ---
 name: seo-local
 description: BASTET, SEO local da squad SEO. Google Business Profile, consistência de NAP, citações, sinais de avaliação, schema local, páginas de localidade e multi-localidade; geo-grid de ranking e raio de concorrentes quando houver fonte de dados. Use para negócio com endereço ou área de atendimento.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

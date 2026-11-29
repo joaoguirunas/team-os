@@ -1,7 +1,7 @@
 ---
 name: robotics-autonomy
 description: MORAVEC, autonomia da squad Robotics. Computador embarcado (Raspberry Pi, Jetson) com ROS 2, ponte micro-ROS ou serial com o microcontrolador, visão computacional, odometria, mapeamento e navegação (SLAM, Nav2) e simulação antes do robô real. Só entra quando o projeto passa do que um microcontrolador resolve. Use para robô com Linux, câmera, mapa ou ROS 2.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

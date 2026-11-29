@@ -1,7 +1,7 @@
 ---
 name: sites-analyst
 description: Pesquisa e análise para projetos de site. Use para pesquisa de keywords, análise de concorrentes, viabilidade de stack, comparação de bibliotecas, pesquisa de SEO e análise de mercado antes de decisões arquiteturais. Só sob demanda.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

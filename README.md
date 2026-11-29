@@ -53,7 +53,7 @@ Em volta dessas três peças, quatro mecanismos valem para todos os agentes:
 - **Native Teams Protocol** — o contrato que todo agente carrega, byte a byte igual: a smart-memory é a fonte da verdade, o trabalho passa pela TaskList nativa, os agentes conversam direto entre si (peer-to-peer), ninguém cria sub-time e ninguém trava o computador do usuário com processo pesado (mede antes com `/machine-resources`). → [§1](#1-conceitos-fundamentais) · [§8](#8-modelo-de-coordenação)
 - **Smart-memory** — `docs/smart-memory/` em cada projeto, no formato do Obsidian (frontmatter, wikilinks, tags). Leitura em camadas: cada agente lê o índice, o `DIGEST.md` da sua área e as stories ativas, nunca pastas inteiras; o frio vai para `_archive/` com `*compact`. → [§11](#11-estrutura-do-repositório)
 - **Hooks de qualidade e de economia de tokens** — 15 hooks: push só pelo devops, task vaga recusada, publicação/envio/pagamento só com PASS e confirmação do usuário, leitura de memória com orçamento, mensagem entre agentes curta, aviso de contexto grande e o modo TDAH (respostas curtas). → [§10](#10-hooks-de-qualidade)
-- **Política de modelos Híbrida** — `opus` fixo onde o raciocínio decide (32 agentes: arquitetos, planejadores, QAs e estrategistas); `inherit` no resto (100), que segue o `/model` da sua sessão. → [§9](#9-política-de-modelos-híbrido)
+- **Política de modelos Econômica** — a sessão principal é para planejar: os 20 agentes de planejamento (arquitetos, planejadores, estrategistas) usam `inherit` e seguem o modelo dela (Fable/Opus só aqui); os 112 de execução e QA ficam fixos em `sonnet`; tarefa simples vai em `haiku` no spawn. → [§9](#9-política-de-modelos-econômica)
 
 ---
 
@@ -66,7 +66,7 @@ Times de IA superam uma sessão única quando o trabalho tem partes independente
 - **Coordenação autônoma** — comunicação peer-to-peer + TaskList compartilhada + self-claim. Os teammates se organizam sozinhos; o lead orquestra em vez de microgerenciar.
 - **Memória que persiste** — smart-memory em formato Obsidian acumula arquitetura, decisões, stories e QA entre sessões. O time não recomeça do zero.
 - **Qualidade embutida** — hooks (`block-git-push`, gates de task), QA com veredicto formal PASS/CONCERNS/FAIL/WAIVED e plan mode obrigatório em mudanças de risco (schema, auth, CI/CD).
-- **Custo sob controle** — política de modelos **Híbrida**: `opus` só onde o raciocínio é crítico (arquitetura, veredictos), `inherit` no resto (seguem o `/model` do lead). Você baixa a frota inteira pra um modelo barato quando quiser.
+- **Custo sob controle** — política de modelos **Econômica**: só o planejamento usa o modelo da sua sessão; quem executa e revisa roda em `sonnet` (e `haiku` no que é simples), mesmo quando você planeja em Opus ou Fable.
 - **Reuso instantâneo** — `/team-os-creator *install` leva squads + skills + smart-memory para qualquer projeto. Uma fonte da verdade, propagação controlada.
 - **Menos context-rot** — cada agente é isolado: exploração e logs ficam no context dele, não no seu.
 
@@ -87,7 +87,7 @@ Times de IA superam uma sessão única quando o trabalho tem partes independente
 6. [Catálogo completo de skills](#6-catálogo-completo-de-skills) — as 144, com para que serve e quem usa · [Sala de Controle](#sala-de-controle--sala-de-controle-mora-no-ct)
 7. [Tutorial passo a passo](#7-tutorial-passo-a-passo)
 8. [Modelo de coordenação](#8-modelo-de-coordenação)
-9. [Política de modelos (Híbrido)](#9-política-de-modelos-híbrido)
+9. [Política de modelos (Econômica)](#9-política-de-modelos-econômica)
 10. [Hooks de qualidade](#10-hooks-de-qualidade)
 11. [Estrutura do repositório](#11-estrutura-do-repositório)
 12. [Troubleshooting](#12-troubleshooting)
@@ -481,15 +481,15 @@ No CT também roda a **Sala de Controle** (ver [§6](#sala-de-controle--sala-de-
 ### Os 9 archetypes
 | Archetype | Quando usar | Model | Effort |
 |---|---|---|---|
-| `architect` | Design arquitetural, ADRs, stories | `opus` | `high` |
-| `strategist` | Tese/postura/política e gate de aprovação — decide, nunca produz a peça | `opus` | `high` |
-| `reviewer` | QA com veredicto formal, read-only em código | `opus` | `high` |
-| `implementer` | Escreve código (front/back/fullstack) | `inherit` | omitido |
-| `hardening` | Resiliência, retry, edge cases (após features) | `inherit` | `high` |
-| `researcher` | Pesquisa técnica, libs, CVEs | `inherit` | `medium` |
-| `data` | Schema, migrations, queries, RLS | `inherit` | `high` |
-| `devops` | Git, push, PRs, CI/CD, releases | `inherit` | omitido |
-| `ux` | UX research, component specs, a11y | `inherit` | `medium` |
+| `architect` | Design arquitetural, ADRs, stories | `inherit` | `high` |
+| `strategist` | Tese/postura/política e gate de aprovação — decide, nunca produz a peça | `inherit` | `high` |
+| `reviewer` | QA com veredicto formal, read-only em código | `sonnet` | `high` |
+| `implementer` | Escreve código (front/back/fullstack) | `sonnet` | omitido |
+| `hardening` | Resiliência, retry, edge cases (após features) | `sonnet` | `high` |
+| `researcher` | Pesquisa técnica, libs, CVEs | `sonnet` | `medium` |
+| `data` | Schema, migrations, queries, RLS | `sonnet` | `high` |
+| `devops` | Git, push, PRs, CI/CD, releases | `sonnet` | omitido |
+| `ux` | UX research, component specs, a11y | `sonnet` | `medium` |
 
 > Não existe archetype de lead/orquestrador — a main session já é o lead nativo (regra absoluta da skill). Nenhum archetype usa `isolation` (worktrees são bloqueados pelo `block-worktree.sh`). Defaults completos em `.claude/skills/team-os-creator/reference/archetypes.md`; templates em `templates/`.
 
@@ -1102,24 +1102,25 @@ O `*propagate` só atualiza os arquivos de cada projeto e **nunca sobrescreve o 
 
 ---
 
-## 9. Política de modelos (Híbrido)
+## 9. Política de modelos (Econômica)
 
-O campo `model` do arquivo do agente **prevalece** sobre o "Default teammate model" do `/config` quando o agente roda como teammate. Por isso o CT adota o **Híbrido**:
+O campo `model` do arquivo do agente **prevalece** sobre o "Default teammate model" do `/config` quando o agente roda como teammate. A regra do pack: **a sessão principal é para planejar**. Só quem planeja usa o modelo dela; quem executa e revisa roda um modelo abaixo, para gastar menos.
 
-Contagem real (`grep -h '^model:' .claude/agents/*.md | sort | uniq -c`): **32 `opus` / 100 `inherit`**.
+Contagem real (`grep -h '^model:' .claude/agents/*.md | sort | uniq -c`): **20 `inherit` / 112 `sonnet`**.
 
-| Modelo | Agentes (32 / 100) | Por quê |
+| Modelo | Agentes (20 / 112) | Por quê |
 |---|---|---|
-| `opus` (fixo) | **architects/planners (9):** `dev-architect`, `sites-architect`, `brand-architect`, `legal-architect`, `seo-architect`, `security-architect`, `finance-planner`, `pm-planner`, `sales-planner` · **QA (10):** `dev-qa`, `sites-qa`, `pm-qa`, `traffic-qa`, `sales-qa`, `brand-qa`, `finance-qa`, `legal-qa`, `seo-qa`, `security-qa` · **strategists (9):** `traffic-strategist`, `instagram-strategist`, `tiktok-strategist`, `youtube-strategist`, `linkedin-strategist`, `sales-strategist`, `brand-strategist`, `finance-strategist`, `legal-strategist` | Raciocínio crítico e veredictos — não vale economizar |
-| `inherit` | os 100 demais | Seguem o `/model` do lead → controle central de custo |
+| `inherit` (modelo da sessão) | **planejamento — architects, planners e strategists (20):** `book-architect`, `brand-architect`, `brand-strategist`, `dev-architect`, `finance-planner`, `finance-strategist`, `instagram-strategist`, `legal-architect`, `legal-strategist`, `linkedin-strategist`, `pm-planner`, `robotics-architect`, `sales-planner`, `sales-strategist`, `security-architect`, `seo-architect`, `sites-architect`, `tiktok-strategist`, `traffic-strategist`, `youtube-strategist` | É onde a decisão custa caro: seguem o modelo que você escolheu na sessão (Fable ou Opus só aqui, se a sessão estiver nele) |
+| `sonnet` (fixo) | **execução e QA (112):** todos os demais — implementers, data, devops, UX, analysts, conteúdo, publishers e os QAs (`book-qa`, `brand-qa`, `dev-qa`, `finance-qa`, `legal-qa`, `pm-qa`, `robotics-qa`, `sales-qa`, `security-qa`, `seo-qa`, `sites-qa`, `traffic-qa`) | Trabalho com contrato claro (story, checklist, smart-memory) não precisa do modelo mais caro |
+| `haiku` (no spawn) | tarefa bem simples: busca, compilar, formatar, contar | O `/team-os` pede no spawn: `"Spawn {nome} usando modelo haiku para…"` |
 
-Para forçar outro modelo num agente `inherit`, especifique no spawn: `"Spawn {nome} usando modelo haiku para…"`.
+Nunca suba um agente de execução para Opus/Fable: se o problema exige mais raciocínio, a decisão volta para um agente de planejamento.
 
 **Política de `effort` (canônica em `.claude/skills/team-os-creator/reference/archetypes.md`, validada pelo `*audit`):**
 
 | Effort | Papéis (contagem real) |
 |---|---|
-| `high` (47) | architects/planners, QAs e strategists (os 32 `opus`), hardening (`dev-dev-delta`, `sites-dev-delta`, `robotics-bench`, `book-editor`), data (`dev-data-engineer`, `sites-data`, `pm-data`, `robotics-electronics`, `book-proofreader`) e as "fontes únicas de números" (`brand-insights`, `finance-controller`, `legal-compliance`, `sales-finance`, `seo-google`, `traffic-bi`) |
+| `high` (47) | architects/planners, strategists e QAs, hardening (`dev-dev-delta`, `sites-dev-delta`, `robotics-bench`, `book-editor`), data (`dev-data-engineer`, `sites-data`, `pm-data`, `robotics-electronics`, `book-proofreader`) e as "fontes únicas de números" (`brand-insights`, `finance-controller`, `legal-compliance`, `sales-finance`, `seo-google`, `traffic-bi`) |
 | `medium` (40) | analysts (`*-analyst`, `book-market`), UX (`dev-ux`, `sites-ux`, `robotics-mechanics`), designers (`book-designer`, `brand-designer`, `sales-designer`, `social-design`, `social-photo`, `traffic-designer`), BI/insights/coaching (`dev-bi`, `dev-data-performance`, `pm-coach`) e os especialistas da squad SEO (`seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-geo`, `seo-sxo`, `seo-cluster`, `seo-local`, `seo-backlinks`, `seo-ecommerce`, `seo-drift`) e os especialistas da squad Security (`security-appsec`, `security-ai-code`, `security-secrets`, `security-privacy`, `security-incident`) |
 | omitido (45) | implementers (`*-dev-alpha/beta/gamma`, `robotics-firmware`, `robotics-control`, `robotics-autonomy`, `robotics-connectivity`, `book-writer`, `book-illustrator`, `book-typesetter`, `book-publisher`), devops (`dev-devops`, `sites-devops`) e os papéis operacionais das squads de negócio (`brand-voice`, `brand-rollout`, `finance-billing`, `finance-tax`, `finance-reporter`, `legal-drafter`, `legal-disputes`, `legal-ops`, `pm-client`, `pm-demand`, `pm-engineer`, `pm-ops`, `pm-reporter`, `sales-copywriter`, `sales-closer`, `social-video`, `instagram-content`, `instagram-publisher`, `tiktok-content`, `tiktok-publisher`, `youtube-content`, `youtube-publisher`, `linkedin-content`, `linkedin-publisher`, `traffic-automation`, `traffic-copywriter`, `traffic-google`, `traffic-meta`, `traffic-tiktok`) — seguem o default do modelo |
 

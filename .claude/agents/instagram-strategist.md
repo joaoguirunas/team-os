@@ -1,7 +1,7 @@
 ---
 name: instagram-strategist
 description: VERA, estrategista e gate editorial da squad Instagram (inclui Facebook e Threads). NUNCA cria conteúdo — define pilares, mix e pauta e valida pauta, roteiro, peça e fluxo de DM. PASS dela é obrigatório antes de o instagram-publisher publicar. Use para estratégia, pauta, validação ou para decidir se uma peça de outra plataforma entra aqui.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

@@ -1,7 +1,7 @@
 ---
 name: dev-analyst
 description: Pesquisa e análise técnica. Use para pesquisa e comparação de bibliotecas, investigação de CVEs, análise de mercado, pesquisa de dependências ou análise de viabilidade antes de decisões arquiteturais. Só sob demanda.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

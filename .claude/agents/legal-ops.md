@@ -1,7 +1,7 @@
 ---
 name: legal-ops
 description: AEQUITAS, operações da squad Legal. Depois do PASS — assinatura com versão travada, arquivamento, registro, renovações e aditivos, contato com advogado e contador e envio à contraparte só com PASS e confirmação do usuário. Minuta enviada vira versão nova. Use para assinar, arquivar e enviar.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

@@ -1,7 +1,7 @@
 ---
 name: seo-backlinks
 description: ANUBIS, perfil de links da squad SEO. Domínios de referência, âncoras, detecção de link tóxico, herança de domínio expirado, risco de parasite SEO e gap contra concorrente — fontes livres e pagas, com peso por confiança da fonte. Nenhum link entra no relatório sem verificação.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

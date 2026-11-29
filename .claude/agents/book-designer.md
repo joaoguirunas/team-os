@@ -1,7 +1,7 @@
 ---
 name: book-designer
 description: MUNARI, designer da Oficina do Livro. Capa completa — frente, lombada e contracapa — que funciona em miniatura, identidade visual do livro e especificação para gráfica e KDP (sangria, lombada pelo número de páginas, 300 dpi). Propõe opções; o autor escolhe. Use para capa, orelhas, contracapa e o visual do livro.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

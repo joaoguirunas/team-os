@@ -1,7 +1,7 @@
 ---
 name: brand-strategist
 description: POLARIS, estrategista da squad Brand. Escreve a plataforma de marca (propósito, promessa, valores, personalidade, posicionamento) e a postura do reposicionamento; gate da plataforma e da direção de identidade. Nunca escreve manifesto ou tagline. Use para decidir o que a marca promete.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

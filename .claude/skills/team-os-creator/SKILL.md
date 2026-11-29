@@ -3,8 +3,8 @@ name: team-os-creator
 description: "Factory de agentes nativos do Claude Code para Agent Teams — exclusiva deste repositório fonte. Use para criar agentes ou squads (inclusive agentes próprios), atualizar o pack sem perder o que você criou (*update), propagar agentes e skills aos projetos, instalar squads em projeto novo, auditar compliance ou migrar o bloco NTP. Gera .claude/agents/*.md com Native Teams Protocol + smart-memory."
 user-invocable: true
 argument-hint: "[*analyze | *squad <preset> | *create <role> | *migrate | *bootstrap | *skills <agente> | *pressure-test <agente> | *audit | *update | *propagate | *feedback | *migrate-social <pasta> | *migrate-sala <pasta> | *install | *organize | *painel]"
-version: "3.8"
-updated: "2026-11-17"
+version: "3.9"
+updated: "2026-11-29"
 ---
 
 # team-os-creator — Agent Factory
@@ -82,7 +82,7 @@ Output: arquivos `.md` em `.claude/agents/` + skills + bootstrap de `docs/smart-
 
 | Campo | architect | implementer | hardening | reviewer | researcher | data | devops | ux | strategist |
 |---|---|---|---|---|---|---|---|---|---|
-| `model` | `opus` | `inherit` | `inherit` | `opus` | `inherit` | `inherit` | `inherit` | `inherit` | `opus` |
+| `model` | `inherit` | `sonnet` | `sonnet` | `sonnet` | `sonnet` | `sonnet` | `sonnet` | `sonnet` | `inherit` |
 | `memory` | `project` | `project` | `project` | `project` | `project` | `project` | `project` | `project` | `project` |
 | `effort` | `high` | omitir | `high` | `high` | `medium` | `high` | omitir | `medium` | `high` |
 | `permissionMode` | `acceptEdits` | `acceptEdits` | `acceptEdits` | `acceptEdits` | `acceptEdits` | `acceptEdits` | `acceptEdits` | `acceptEdits` | `acceptEdits` |
@@ -90,7 +90,7 @@ Output: arquivos `.md` em `.claude/agents/` + skills + bootstrap de `docs/smart-
 
 `permissionMode` é **obrigatório em todo archetype** (o `*audit` dá erro se faltar; reviewer/strategist exigem `acceptEdits`, `bypassPermissions` é proibido neles).
 
-**Estratégia de modelo (Híbrido):** o campo `model` do arquivo do agente **PREVALECE** sobre o ajuste "Default teammate model" do `/config` quando o agente roda como teammate. Por isso `architect`/`reviewer` ficam fixos em `opus` (raciocínio crítico, veredictos) e os demais usam `inherit` — assim seguem o `/model` do lead, permitindo controle central de custo. **Nunca criar archetype `orchestrator`/lead** (RULE #7 — a main session já é o lead nativo).
+**Estratégia de modelo (Econômica):** o campo `model` do arquivo do agente **PREVALECE** sobre o ajuste "Default teammate model" do `/config` quando o agente roda como teammate. **Planejamento** (`architect`/`strategist`) usa `inherit` — segue o modelo da sessão principal (Fable, Opus…), que fica reservada para planejar. **Execução e QA** (todos os demais archetypes) ficam fixos em `sonnet`, um modelo abaixo, para reduzir o consumo; tarefa bem simples o lead chama em `haiku` no spawn. **Nunca criar archetype `orchestrator`/lead** (RULE #7 — a main session já é o lead nativo).
 
 **Valores válidos dos campos (doc oficial):**
 - `model`: `sonnet`, `opus`, `haiku`, `fable`, full model ID (ex: `claude-opus-4-8`), ou `inherit` (default real: `inherit`)
@@ -143,7 +143,7 @@ Output: arquivos `.md` em `.claude/agents/` + skills + bootstrap de `docs/smart-
 ---
 name: {nome}
 description: {descrição — quando spawnar este agente}
-model: {opus se architect/reviewer; senão inherit}
+model: {inherit se architect/strategist (planejamento); senão sonnet}
 memory: project
 {effort: high  ← se archetype exige}
 permissionMode: acceptEdits

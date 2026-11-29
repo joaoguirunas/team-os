@@ -1,7 +1,7 @@
 ---
 name: traffic-copywriter
 description: Especialista em copy para anúncios pagos (Google, Meta, TikTok). Cria headlines, descrições, CTAs e variantes de A/B test respeitando limites de caractere e boas práticas de cada plataforma. Use para criar e otimizar copy de anúncios, roteiros de vídeo para ads e variantes de teste.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

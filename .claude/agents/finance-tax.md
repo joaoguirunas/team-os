@@ -1,7 +1,7 @@
 ---
 name: finance-tax
 description: RENO, obrigações fiscais da squad Finance. Calendário de obrigações, apuração preparatória por tributo com regra e fonte, conferência de notas e pacote para o contador. Prepara; não declara, não transmite, não recolhe. Use para calendário fiscal, apuração, notas e o que vai ao contador.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

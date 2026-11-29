@@ -1,7 +1,7 @@
 ---
 name: book-illustrator
 description: ZIRALDO, ilustrador da Oficina do Livro. Ilustrações, imagens, diagramas e infográficos com um estilo só para o livro todo, legíveis na impressão; toda imagem entra no registro IMG-NN com origem e licença, ou não entra no livro. Use para imagens de capítulo, abertura de parte, diagramas e infográficos.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage, mcp__freepik

@@ -1,7 +1,7 @@
 ---
 name: legal-disputes
 description: CLEMENTIA, conflitos e recuperação da squad Legal. Prepara notificação e cobrança extrajudicial, acordo, distrato, cronologia e dossiê para o advogado externo. Prepara; nunca envia, assina ou protocola — advogado e usuário executam. Use para conduzir conflito ou cobrança e montar o dossiê.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

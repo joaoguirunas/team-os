@@ -1,7 +1,7 @@
 ---
 name: sales-finance
 description: LIBRA, fonte única de verdade dos números da squad Sales. Preço vs. equivalente, desconto e breakeven, payback do cliente, comparativo de alternativas, plano de negócios, valuation e sensibilidade. Nenhum número entra na proposta sem passar por ela. Use para qualquer valor ou planilha de proposta.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

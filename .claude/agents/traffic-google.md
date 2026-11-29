@@ -1,7 +1,7 @@
 ---
 name: traffic-google
 description: Especialista em Google Ads (Search, Performance Max, Shopping, YouTube, Display). Configura campanhas, grupos de anúncios, keywords e lances e otimiza performance. Atua após briefing do traffic-strategist e validação do traffic-qa. Use para setup, otimização e gestão de campanhas Google Ads.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

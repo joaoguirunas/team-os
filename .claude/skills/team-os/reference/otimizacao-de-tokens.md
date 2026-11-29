@@ -23,7 +23,7 @@ Sem self-claim → o lead intervém em cada conclusão (lead tokens + agente tok
 Research tasks não precisam de Sonnet. Haiku é 5x mais barato e igualmente eficaz para busca e análise de texto.
 
 **6. Modelo "leader's model" para teammates**
-Configure `/config` → Default teammate model → "Default (leader's model)" para que teammates sigam o modelo escolhido pelo lead. **Atenção:** isso só vale para agentes cujo arquivo NÃO fixa `model` — no padrão CT (Híbrido) são os que usam `model: inherit` (todos exceto architect/reviewer, que ficam em opus). O campo `model` do arquivo do agente sempre vence esse ajuste.
+No padrão do pack (política Econômica) o modelo vem do arquivo do agente, que sempre vence o "Default teammate model" do `/config`: planejamento (architect/planner/strategist) usa `inherit` e segue o modelo da sessão principal; execução e QA ficam fixos em `sonnet`. Assim a sessão em Opus/Fable só paga caro no planejamento. Para Haiku numa tarefa simples, peça no spawn.
 
 **7. Paralelo inteligente**
 Não spawnar agentes para tasks sequenciais. Só paralelizar quando há independência real de arquivos/dados.

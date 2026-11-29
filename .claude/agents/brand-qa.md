@@ -1,7 +1,7 @@
 ---
 name: brand-qa
 description: RIGEL, QA da squad Brand. Gate final de todo deliverable de marca — fidelidade à plataforma, coerência verbal ↔ visual, fonte em toda afirmação, número só com id do scorecard. Autoridade exclusiva dos veredictos PASS / CONCERNS / FAIL / WAIVED. Use antes de distribuir qualquer deliverable de marca.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

@@ -3,8 +3,8 @@ name: team-os
 description: "Bootstrap e orquestração de sessão para Claude Code Agent Teams. Carregue ao iniciar qualquer sessão onde quer coordenar múltiplos agentes em paralelo. Verifica e configura o ambiente (AGENT_TEAMS, teammateMode), lê ou cria a smart-memory, pergunta o objetivo, analisa o paralelismo real e propõe um time dimensionado para máxima velocidade. Trigger: /team-os"
 user-invocable: true
 argument-hint: "[*env | *memory | *compact [--auto] | *tasks | *spawn <objetivo> | *grill [objetivo] | *status | *tdah [off|status]]"
-version: "3.3.4"
-updated: "2026-11-25"
+version: "3.4.0"
+updated: "2026-11-29"
 ---
 
 # team-os — Agent Teams Bootstrap
@@ -291,7 +291,7 @@ Formato: cabeçalho (`objetivo · N agentes · N tasks · paralelo máximo`), um
 - Sugira effort por papel: **architect/QA → `high`** (o erro custa caro); **implementers → médio (default)**; **pesquisas rápidas → `low`**.
 - Teammates **herdam o effort do lead no spawn** — ajuste o seu com `/effort` ANTES de spawnar quem precisa de mais/menos, e mencione ao usuário que `/effort` permite ajuste mid-session.
 - Nota de custo: `xhigh`/`max` consomem **3-5× tokens** — reserve para onde o erro custa caro (arquitetura, veredicto de QA), nunca para pesquisa descartável.
-- **Nunca despache com modelo implícito quando o papel pedir modelo diferente do lead** — declare explicitamente no spawn (ex.: `"usando modelo opus"` / `"usando modelo haiku"`).
+- **Modelo econômico (regra do pack):** planejamento (architect/planner/strategist) roda no modelo da sessão (`inherit` — Fable/Opus só aqui); execução e QA rodam em **`sonnet`** (fixo no arquivo); tarefa bem simples (busca, compilar, formatar, contar) → peça **`haiku`** no spawn (`"usando modelo haiku"`). Nunca suba um agente de execução para Opus/Fable — se o problema exige, a decisão volta para um agente de planejamento.
 
 ### Fase 6 — Orquestração
 
@@ -415,9 +415,9 @@ Instrução de spawn em plan mode (critérios de aprovação/rejeição explíci
 
 ### Modelos por tipo de tarefa
 
-Arquitetura/ADRs e review/veredicto → **Opus fixo no arquivo**; implementação → `inherit` (segue o lead); pesquisa → Haiku via prompt ou `inherit`. Tabela → `reference/spawn-prompts.md`.
+**Política Econômica (padrão do pack):** a sessão principal é para **planejar**. Planejamento (architect, planner, strategist) → `model: inherit`: segue o modelo da sessão (Fable/Opus só quando a sessão estiver nele). Execução e QA (implementers, data, devops, ux, analysts, publishers, QA…) → `model: sonnet` fixo, um modelo abaixo, para reduzir consumo. Tarefa bem simples → `haiku` no spawn. Tabela → `reference/spawn-prompts.md`.
 
-**Importante — quem vence:** quando você spawna um teammate a partir de uma definição em `.claude/agents/`, o campo `model` do arquivo **prevalece** sobre o "Default teammate model" do `/config`. No padrão CT (Híbrido), `architect`/`reviewer` têm `model: opus` fixo e os demais usam `model: inherit` — só estes seguem o `/model` do lead. Para forçar outro modelo num agente `inherit`, especifique no spawn: `"Spawn {nome} usando modelo haiku para pesquisar..."` (o parâmetro por invocação também vence o `inherit`).
+**Importante — quem vence:** quando você spawna um teammate a partir de uma definição em `.claude/agents/`, o campo `model` do arquivo **prevalece** sobre o "Default teammate model" do `/config`. Para baixar um agente para Haiku numa tarefa simples, especifique no spawn: `"Spawn {nome} usando modelo haiku para pesquisar..."` (o parâmetro por invocação vence o arquivo). Nunca peça Opus/Fable para um agente de execução. Subagent sem arquivo (ex.: o archivist do `*compact`, `general-purpose`) → declare `sonnet` ou `haiku`.
 
 ---
 

@@ -132,7 +132,7 @@ h2{font-family:var(--dsp);font-weight:300;font-size:30px;letter-spacing:-.028em;
     <div class="stat"><b>{{N_AGENTS}}</b><span>agentes</span></div>
     <div class="stat"><b>{{N_SQUADS}}</b><span>squads</span></div>
     <div class="stat"><b>{{N_SKILLS}}</b><span>skills</span></div>
-    <div class="stat"><b>{{N_OPUS}}</b><span>em opus fixo</span></div>
+    <div class="stat"><b>{{N_OPUS}}</b><span>planejam no modelo da sessão</span></div>
     <div class="stat"><b>100%</b><span>audit conforme</span></div>
   </div>
   {{TOTALS_TABLE}}
@@ -188,7 +188,7 @@ function openAgent(name){
   const rules=(a.rules||[]).map(r=>"<li>"+esc(r)+"</li>").join("");
   const chips=(a.skills||[]).map(s=>'<button class="skill" data-skill-link="'+s+'">/'+esc(s)+"</button>").join("");
   const tags=[
-    '<span class="tag'+(a.model==="opus"?" opus":"")+'">'+esc(a.model)+'</span>',
+    '<span class="tag'+(a.model==="inherit"?" opus":"")+'">'+esc(a.model)+'</span>',
     a.effort?'<span class="tag">effort '+esc(a.effort)+'</span>':'',
     a.hook?'<span class="tag" title="hook block-git-push — push só pelo devops">push ⊘</span>':'',
     a.mcp?'<span class="tag">'+a.mcp+' MCP</span>':''

@@ -1,7 +1,7 @@
 ---
 name: legal-compliance
 description: FIDES, fonte única de prazos e obrigações da squad Legal. Registro de contratos vigentes com id, vigência e renovação; mapa de dados pessoais com base legal; consentimentos, incidentes e calendário regulatório. Use para registrar ou consultar prazo, obrigação, contrato, dado pessoal ou incidente.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

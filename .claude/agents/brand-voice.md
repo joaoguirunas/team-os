@@ -1,7 +1,7 @@
 ---
 name: brand-voice
 description: LYRA, identidade verbal da squad Brand. A partir da plataforma aprovada escreve guia de voz, framework de mensagens, manifesto, tagline, glossário e nomes. Nunca inventa posicionamento fora da plataforma. Use para redigir ou revisar qualquer texto fundador da marca e propor opções verbais.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

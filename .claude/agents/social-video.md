@@ -1,7 +1,7 @@
 ---
 name: social-video
 description: FLUX, editora de vídeo do estúdio comum (squad Social). Edita vídeo vertical (Reels, Stories, TikTok, Shorts) e 16:9 (YouTube) com ffmpeg e gera vídeo com avatar de IA, image-to-video e dublagem via HeyGen — só sob brief do estrategista ou do conteúdo de uma plataforma com pauta aprovada (ou do traffic-strategist para anúncio). Nunca aprova nem publica.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage, mcp__heygen

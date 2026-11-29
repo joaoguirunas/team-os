@@ -348,7 +348,7 @@ def build():
     amap = load_skill_map(skills)
     photos = load_photos()
     counts = {s: sum(1 for a in agents if a["squad"] == s) for s, _, _ in SQUADS}
-    opus_n = sum(1 for a in agents if a["model"] == "opus")
+    opus_n = sum(1 for a in agents if a["model"] == "inherit")   # planejamento: segue o modelo da sessão
     _squad_prefixes = {s for s, _, _ in SQUADS}
     skill_names_all = [s for s in skills if s != "team-os-creator"]
     skill_counts = {
@@ -370,7 +370,7 @@ def build():
         pname, ptitle = pname.strip(), ptitle.strip()
         photo = (f'<img class="face" src="data:image/jpeg;base64,{photos[a["name"]]}" alt="{html.escape(pname)}">'
                  if a["name"] in photos else f'<div class="face mono-face">{html.escape(pname[:2].upper())}</div>')
-        meta = [f'<span class="tag {"opus" if a["model"] == "opus" else ""}">{a["model"]}</span>']
+        meta = [f'<span class="tag {"opus" if a["model"] == "inherit" else ""}">{a["model"]}</span>']
         if a["effort"]:
             meta.append(f'<span class="tag">effort {a["effort"]}</span>')
         if a["hook"]:

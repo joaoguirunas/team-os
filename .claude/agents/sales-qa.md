@@ -1,7 +1,7 @@
 ---
 name: sales-qa
 description: ARGUS, QA da squad Sales. Gate final antes de qualquer proposta ou apresentação sair — nome e versão, marca, rastreabilidade de cada número (PDF ↔ planejamento ↔ ficha), zero risco ou condicional no documento do cliente. Autoridade exclusiva dos veredictos PASS / CONCERNS / FAIL / WAIVED.
-model: opus
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

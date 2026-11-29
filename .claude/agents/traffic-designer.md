@@ -1,7 +1,7 @@
 ---
 name: traffic-designer
 description: Designer de criativos para anúncios pagos (Google, Meta, TikTok). Especifica e produz banners, carrosséis, vídeos e assets para Stories — consistentes com a marca e nas specs de cada plataforma. Use para criação de criativos, specs de assets, direção visual e revisão de materiais antes do upload.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

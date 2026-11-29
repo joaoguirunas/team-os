@@ -1,7 +1,7 @@
 ---
 name: dev-architect
 description: Arquiteto de sistema e criador de stories. Use para decisões de arquitetura, escolha de stack, design de API, criação de stories (EXCLUSIVO), validação de stories com checklist de 5 pontos (EXCLUSIVO), ADRs e documentação de módulos.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

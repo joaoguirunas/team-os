@@ -1,7 +1,7 @@
 ---
 name: security-appsec
 description: HEIMDALL, segurança de aplicação da squad Security. Audita autorização (IDOR, rota sem checar sessão, papel editável pelo cliente), validação de entrada, sessão, exposição em respostas e erros, headers, dependências com CVE e webhooks — cada achado com local, risco, exploração e correção. Teste ativo só em local/staging com escopo escrito; nunca edita o código.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

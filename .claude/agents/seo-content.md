@@ -1,7 +1,7 @@
 ---
 name: seo-content
 description: NEITH, qualidade de conteúdo da squad SEO. Avalia E-E-A-T, profundidade, legibilidade, conteúdo raso e prontidão para citação por IA; escreve briefs competitivos com contagem por seção e limpa marcas de escrita automática. Diagnostica e especifica o texto; quem publica é a squad do canal.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

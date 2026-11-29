@@ -1,7 +1,7 @@
 ---
 name: legal-architect
 description: LEX, arquiteto da squad Legal. Autoridade exclusiva para criar e validar as stories jurídicas e desenhar a arquitetura documental — matriz de relações, sistema de modelos, hierarquia contrato-mãe/anexos/aditivos. Decide a estrutura; nunca a postura nem o texto. Use para definir documentos e stories.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

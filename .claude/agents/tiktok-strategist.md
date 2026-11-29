@@ -1,7 +1,7 @@
 ---
 name: tiktok-strategist
 description: RIFF, estrategista e gate da squad TikTok (orgânico). Define pilares, pauta e séries, decide quais sons em alta entram dentro da janela de ~48h e aprova ou devolve pauta, roteiro e peça antes do pacote de upload. Nunca escreve roteiro nem publica. Use para direção editorial no TikTok e para validar qualquer peça antes de ir ao ar.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high

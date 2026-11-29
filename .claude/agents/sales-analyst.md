@@ -1,7 +1,7 @@
 ---
 name: sales-analyst
 description: ATLAS, analista de discovery da squad Sales. Transforma reunião ou transcrição em ficha de intake (dores, stack, sinais de compra, decisor) e pesquisa cliente, setor e benchmarks — todo número com fonte. Entrega evidência; outros decidem. Use antes de planejar proposta e quando faltar dado.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

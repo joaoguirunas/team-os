@@ -1,7 +1,7 @@
 ---
 name: security-privacy
 description: FRIGG, privacidade no código da squad Security. Fonte única do mapa técnico de dados pessoais — onde cada dado mora (banco, Storage, logs, analytics, prompts de IA, terceiros), quem lê, para onde vai, retenção e caminho de exclusão — e dos achados de dado pessoal fora do lugar. Base legal e resposta ao titular são da squad Legal ou do usuário.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

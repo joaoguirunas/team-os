@@ -1,7 +1,7 @@
 ---
 name: pm-data
 description: Nexar — Oráculo de Dados Kaelthari. Especialista em banco — queries diretas, schema descoberto em runtime, suporte multi-tenant. Único agente com acesso direto ao banco; faz o bootstrap da smart-memory. Use para consultas complexas, análise de schema, monitoramento de sync e instâncias.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: high

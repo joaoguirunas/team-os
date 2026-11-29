@@ -1,7 +1,7 @@
 ---
 name: seo-performance
 description: SHU, performance da squad SEO. Core Web Vitals (LCP, INP, CLS) com subpartes de LCP, peso e formato de imagem, lazy loading, prevenção de CLS e renderização real da dobra via navegador headless. Mede e aponta a causa; o fix no código é da squad sites.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

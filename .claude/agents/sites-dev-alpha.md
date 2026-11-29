@@ -1,7 +1,7 @@
 ---
 name: sites-dev-alpha
 description: Desenvolvedora frontend para sites (React, Next.js, Tailwind, shadcn/ui, componentes de UI, landing pages, lógica client-side). Use para stories de frontend e implementação de UI em projetos de site.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

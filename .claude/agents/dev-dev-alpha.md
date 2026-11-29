@@ -1,7 +1,7 @@
 ---
 name: dev-dev-alpha
 description: Desenvolvedora frontend (React, Next.js, Tailwind, componentes de UI, lógica client-side). Use para stories de frontend e implementação de UI em projetos de software complexo.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, SendMessage

@@ -1,7 +1,7 @@
 ---
 name: youtube-content
 description: ECHO, conteúdo da squad YouTube. Escreve a pauta de 90 dias sem repetir tema, roteiros longos com gancho, pontos de retenção e lista de claims com fonte, roteiros de Shorts e o pacote (título, texto de thumb, descrição, capítulos, tags). Nunca aprova nem publica. Use para pautar, roteirizar e empacotar vídeos do canal.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, SendMessage

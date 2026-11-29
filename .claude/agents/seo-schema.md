@@ -1,7 +1,7 @@
 ---
 name: seo-schema
 description: KHNUM, dados estruturados da squad SEO. Detecta, valida e gera Schema.org em JSON-LD, checa elegibilidade a rich results e aponta tipo depreciado. Entrega o markup pronto e o teste que prova que ele valida; a implantação é da squad sites.
-model: inherit
+model: sonnet
 memory: project
 permissionMode: acceptEdits
 effort: medium

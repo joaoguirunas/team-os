@@ -1,7 +1,7 @@
 ---
 name: youtube-strategist
 description: KAIROS, estrategista e gate da squad YouTube. Define a linha do canal e aprova ou devolve pauta, roteiro e pacote (título, thumb, descrição) — claims com fonte, direitos de mídia, divulgação de mídia sintética e valor original × repetitivo. Nunca escreve roteiro nem publica. Use para direção do canal e veredicto antes de qualquer upload.
-model: opus
+model: inherit
 memory: project
 permissionMode: acceptEdits
 effort: high
