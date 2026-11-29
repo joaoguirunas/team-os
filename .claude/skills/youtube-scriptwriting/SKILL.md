@@ -1,8 +1,8 @@
 ---
 name: youtube-scriptwriting
 description: "Método de roteiro para YouTube longo e Shorts — 5 estruturas (tutorial, explicativo, lista, review, história), gancho de 0–5 s que o vídeo paga, pontos de retenção marcados, CTA único e lista obrigatória de claims com texto, risco e fonte (proibido número sem fonte). Use ao escrever, revisar ou aprovar roteiro de vídeo para o canal."
-version: "1.0"
-updated: "2026-10-20"
+version: "1.1"
+updated: "2026-11-29"
 ---
 
 # YouTube Scriptwriting — roteiro que prende e se sustenta
@@ -17,6 +17,7 @@ Usada por: youtube-content (escreve) e youtube-strategist (julga). Para Shorts, 
 - [ ] Promessa do vídeo em **uma frase**: "depois de assistir, você vai {resultado}"
 - [ ] **Valor original** declarado: o que este vídeo tem que os 10 primeiros resultados da busca não têm (dado próprio, demonstração, caso real, opinião fundamentada). Sem isso, o roteiro não começa
 - [ ] Fontes reunidas para os fatos que você já sabe que vai usar
+- [ ] Vídeo sobre produto ou oferta: material do produto lido INTEIRO (não um resumo); cada frase sobre ele entra na lista de claims com a fonte
 - [ ] Duração-alvo e formato (longo 16:9 ou Shorts 9:16)
 
 ## 2. As 5 estruturas
@@ -108,6 +109,7 @@ Todo fato **verificável por terceiros** — número, data, nome de lei, preço,
 - 1 ideia por Short; gancho no primeiro segundo; texto na tela ≤6 palavras na zona segura
 - Short derivado de vídeo longo leva um motivo próprio para existir (não é trailer)
 - Mesmas regras de claims — o Short não ganha passe livre por ser curto
+- **Lote de Shorts:** uma fórmula de gancho por Short; abertura, ponte e frase antes do CTA não se repetem em mais de 2; quem orquestra revisa o lote lado a lado antes de entregar (`/social-scriptwriting` §7)
 
 ## 8. Entrega
 
@@ -121,6 +123,7 @@ Todo fato **verificável por terceiros** — número, data, nome de lei, preço,
 - [ ] Valor original explícito
 - [ ] Lista de claims completa; nenhum número sem fonte; risco alto com fonte primária
 - [ ] CTA único
+- [ ] Lote: revisado lado a lado (gancho, ponte e prova variam; nenhuma frase em mais de 2 roteiros)
 
 ## 10. Anti-padrões
 
@@ -132,5 +135,8 @@ Todo fato **verificável por terceiros** — número, data, nome de lei, preço,
 | Lista com o melhor item primeiro | não há motivo para ficar |
 | Mesmo roteiro com outro tema | conteúdo repetitivo — risco de política e de canal |
 | Pedir like/inscrição no gancho | troca o motivo do clique por um pedido |
+| Vocativo de profissão na abertura ("Médico, …") ou figurino de outra profissão | soa a anúncio genérico e engana sobre quem fala |
+| Lista seca de tarefas no lugar de uma cena | ninguém se reconhece numa lista |
+| Número de resultado sem ressalva | vira promessa — risco de política e de confiança |
 
 > Método adaptado de darkzOGx/youtube-automation-agent (MIT) — estruturas, gancho 0–5 s e lista de claims com risco e fonte; reescrito para o fluxo de squad, sem automação.

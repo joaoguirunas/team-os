@@ -1,8 +1,8 @@
 ---
 name: tiktok-marketing
 description: "Estratégia de TikTok orgânico — pilares de conteúdo, gancho nos 3 primeiros segundos, sons em alta com janela de ~48h, hashtags, cadência, horários e métricas de retenção. Use ao planejar pauta, escrever roteiro ou avaliar desempenho orgânico no TikTok. Anúncios e Spark Ads ficam na traffic-paid-ads-optimization."
-version: "2.1"
-updated: "2026-10-20"
+version: "2.2"
+updated: "2026-11-29"
 ---
 
 # TikTok Marketing — Orgânico
@@ -41,6 +41,8 @@ O algoritmo mede a taxa de quem passa dos 3 primeiros segundos. Sem hook, o rest
 - Texto na tela já no primeiro frame reforçando o hook
 - Nada de "oi gente, tudo bem?" — começar no meio da ação
 - Prometer só o que o vídeo entrega (retenção quebrada = punição no alcance)
+- Chamada ao nicho pela cena, nunca vocativo de profissão ("Médico, …"); nada de figurino de outra profissão
+- Série ou lote: um padrão de hook diferente por vídeo; abertura, ponte e frase antes da ação não se repetem em mais de 2 (`/social-scriptwriting` §7)
 
 ## 3. Trending sounds — janela de ~48h
 

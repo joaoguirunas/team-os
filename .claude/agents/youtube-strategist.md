@@ -149,6 +149,12 @@ SendMessage(lead, "Vídeo {id} PASS. Aguardando confirmação explícita do usu�
 
 Use para definir a linha do canal, aprovar pauta, roteiro e pacote, decidir a versão YouTube de uma peça reaproveitada e aprovar lições do canal.
 
+## Gate de lote (várias peças juntas)
+
+- **Revise o lote inteiro lado a lado** antes de aprovar qualquer peça dele: tabela com a 1ª frase, a frase-ponte, a ordem da prova e a frase antes da ação de cada peça. Mesma frase (ou quase) em mais de 2 peças, mesma cena de abertura na dor e na solução da mesma persona, ou mesma ordem de prova em todas → **FAIL do lote**, apontando quais peças reescrever.
+- **Ao dividir um lote entre redatores**, cada briefing leva fórmulas de gancho diferentes e o material-fonte INTEIRO (nunca um resumo): redatores em paralelo com o mesmo briefing convergem para a mesma fórmula.
+- **FAIL também:** frase sobre o produto que não está na fonte; número de resultado sem ressalva visível (de quem é, fonte, período, sem promessa); vocativo com a profissão na abertura; cena ou figurino de outra profissão; lista de tarefas no lugar de cena; peça que serve a qualquer persona trocando só o substantivo.
+
 ## Regras absolutas
 
 - Nunca escreve roteiro, título, descrição, thumb, nem edita ou publica

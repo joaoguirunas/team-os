@@ -1,6 +1,6 @@
 # Fórmulas de gancho — vídeo curto
 
-Doze estruturas para abrir um vídeo. Use para escolher **3 fórmulas diferentes** por ideia e dar nota a cada uma pela rubrica da `SKILL.md`. Os exemplos são ilustrativos: no roteiro real, todo número vem do usuário ou vira `{{seu número}}`.
+Dezesseis estruturas para abrir um vídeo (13–16 nasceram de anúncio, mas servem a orgânico). Use para escolher **3 fórmulas diferentes** por ideia e dar nota a cada uma pela rubrica da `SKILL.md`. Os exemplos são ilustrativos: no roteiro real, todo número vem do usuário ou vira `{{seu número}}`.
 
 Cada fórmula traz: o molde, um exemplo, o card de tela (≤6 palavras), quando serve e como estraga.
 
@@ -90,10 +90,39 @@ Cada fórmula traz: o molde, um exemplo, o card de tela (≤6 palavras), quando 
 - **Serve para:** demonstração de ferramenta ou processo.
 - **Estraga quando:** os 2 primeiros segundos não mostram nada se mexendo.
 
+### 13. Pergunta de custo invisível
+- **Molde:** "Quanto custa {perda que ninguém cobra em boleto}?"
+- **Exemplo:** "Quanto custa a sua empresa ficar um mês sem aparecer?"
+- **Tela:** QUANTO CUSTA SUMIR?
+- **Serve para:** dor que a pessoa não contabiliza (oportunidade perdida, cliente que foi embora calado).
+- **Estraga quando:** o custo não é mostrado em seguida numa cena concreta.
+
+### 14. Revelação
+- **Molde:** "{Algo que a pessoa assume como verdade sobre o próprio vídeo/produto} — não é bem assim."
+- **Exemplo:** "Esse vídeo que você está vendo, eu não gravei."
+- **Tela:** EU NÃO GRAVEI ISSO
+- **Serve para:** mostrar a mecânica do produto no próprio anúncio.
+- **Estraga quando:** a revelação é falsa ou não é explicada nos segundos seguintes.
+
+### 15. Hora marcada
+- **Molde:** "{Hora/momento exato do dia da persona}. {O que acontece ali}."
+- **Exemplo:** "Sete da noite, último paciente saiu. E o perfil continua parado há três semanas."
+- **Tela:** 19H, CONSULTÓRIO VAZIO
+- **Serve para:** colocar quem assiste dentro da própria rotina.
+- **Estraga quando:** a hora é genérica ou o momento não pertence àquela persona.
+
+### 16. Frase de verdade da profissão
+- **Molde:** "{Frase que todo mundo daquela profissão conhece e concorda}."
+- **Exemplo:** "Ninguém compra seguro por impulso."
+- **Tela:** NINGUÉM COMPRA POR IMPULSO
+- **Serve para:** identificação imediata sem vocativo ("Corretor, …" é vetado).
+- **Estraga quando:** a frase serve para qualquer profissão.
+
 ---
 
 ## Como combinar
 
 - Escolha 3 fórmulas de **famílias diferentes** (ex.: uma de custo/prova — 1, 4, 5; uma de choque — 2, 3, 9; uma de utilidade — 6, 7, 8, 11).
 - Se o usuário tem um arquivo de referências do nicho (outliers levantados por `/social-apify-research`), as fórmulas que aparecem nele têm prioridade sobre esta lista.
+- **Num lote** (vários roteiros juntos), cada roteiro usa uma fórmula diferente; equivalências úteis: número na abertura = 5 (recibo) ou 4; confissão = 1; contraste = 10; mecânica do produto como cena = 12 ou 14. Ver `SKILL.md` §7.
 - Registre a fórmula usada no roteiro: a `/social-analytics` cruza fórmula × retenção em 3 s depois.

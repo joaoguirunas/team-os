@@ -1,8 +1,8 @@
 ---
 name: social-copywriting
 description: "Copywriting para redes sociais — legenda Job A × Job B, linha visível antes do \"mais\", termos de busca no texto, uma ação por post, keyword de CTA, hashtags enxutas e alt text. Use ao escrever legendas, ganchos de texto, CTAs ou adaptar tom e formato da copy para Instagram, TikTok, LinkedIn e outras plataformas."
-version: "1.4"
-updated: "2026-10-20"
+version: "1.5"
+updated: "2026-11-29"
 ---
 
 # Social Copywriting — Legendas e Copy
@@ -43,6 +43,9 @@ Legenda que ganha o toque no "mais" e entrega 600 caracteres vence a que entrega
 - **Emoji como pontuação, não enfeite** — no máximo 3–4 por legenda.
 - **Nunca começar** pelo nome da marca, por "Olá" ou por "Neste post…".
 - **Nunca inventar número.** Sem dado no briefing, deixe `{{seu número}}` e sinalize.
+- **Fonte inteira.** Legenda sobre produto ou oferta: cada frase sobre ele está no material-fonte, lido inteiro (não num resumo). Número de resultado vai com a ressalva (de quem é, fonte, período, sem promessa).
+- **Sem vocativo de profissão na 1ª linha** ("Médico, …"): fale da cena daquela persona, com o vocabulário dela. Trocar só a profissão não é adaptar a legenda.
+- **Lote de legendas** (série, várias personas, várias peças da mesma campanha): 1ª linha, ponte e frase antes da ação não se repetem (igual ou quase) em mais de 2 legendas; cada uma abre por uma fórmula diferente. Confira lado a lado antes de entregar (`/social-scriptwriting` §7).
 
 ## 4. Hashtags
 

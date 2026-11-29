@@ -118,6 +118,28 @@ Tipo 3 — Resultado visual: mostrar o after antes de explicar o before
 Tipo 4 — Pattern interrupt: começo inesperado que força atenção
 ```
 
+## Roteiro de vídeo para anúncio
+
+Roteiro de anúncio é conversa falada por uma pessoa real, não lista de benefícios. Forma e rubrica de gancho em `/social-scriptwriting` (seção "Lote de roteiros"); aqui ficam as regras que derrubaram lotes inteiros.
+
+### Cada roteiro
+
+- **Fonte inteira antes de escrever.** Leia o material do produto INTEIRO (apresentação comercial, página, briefing original), nunca só um resumo. Cada frase sobre o produto precisa estar na fonte; o que não está não entra (vira pergunta ao lead).
+- **Abre numa cena ou pergunta concreta do dia de quem assiste**, com o vocabulário daquela persona (o objeto que ela usa, a hora em que a dor aparece, a frase que ela fala). Lista seca de tarefas ("gravar, editar, publicar…") não é cena.
+- **Conexão de verdade com a persona.** Trocar só o substantivo (médico → dentista) não basta: a dor, o desejo e o momento do dia têm que ser daquela persona. Se dois roteiros de personas diferentes funcionam trocando só a profissão, os dois estão rasos.
+- **Fio lógico com fluidez de conversa:** cena → custo que a pessoa sente → por que acontece → o que muda → resultado → uma chamada. Cada frase decorre da anterior; frase solta, tom institucional e "historinha vazia" caem.
+- **Gatilho e desejo explícitos:** o que ela perde por não agir e o que ela passa a ter (a cena do depois, não um adjetivo).
+- **Prova no fim:** resultado real do briefing (número, caso verificável). Todo número de resultado vai com a **ressalva na tela** (de quem é o dado, fonte, período, "sem promessa de resultado"). Sem número no briefing → `{{número}}` e pendência, nunca inventar.
+- **Vetado:** vocativo com a profissão na abertura ("Médico, …", "Corretor, …") e cena que veste o porta-voz de outra profissão (jaleco, capacete de obra) — ele fala da própria experiência.
+
+### Lote de roteiros (vários roteiros da mesma campanha)
+
+- **Um gancho por fórmula.** Cada roteiro do lote usa uma fórmula de gancho diferente (ex.: pergunta de custo invisível, revelação, número na abertura, confissão, hora marcada, contraste, mecânica do produto como cena, frase de verdade da profissão). Distribua as fórmulas ANTES de escrever e registre a fórmula no cabeçalho de cada roteiro.
+- **Dor e solução da mesma persona não repetem cena nem ângulo.** Se o roteiro de dor abre numa reunião, o de solução abre em outro lugar e por outro caminho.
+- **Sem fórmula copiada:** a ponte para o produto, a ordem das provas e a frase antes da chamada variam entre roteiros.
+- **Checagem obrigatória antes de entregar:** coloque o lote lado a lado e liste a 1ª frase, a frase-ponte e a frase antes da chamada de cada roteiro. **Nenhuma delas aparece (igual ou quase igual) em mais de 2 roteiros.** Passou disso → reescreva antes de entregar; registre a tabela da checagem junto do lote.
+- **Lote dividido entre vários redatores:** cada um recebe fórmulas de gancho diferentes no briefing (nunca o mesmo briefing para todos — redatores em paralelo convergem para a mesma fórmula) e alguém revisa o lote inteiro lado a lado antes da entrega. Se você recebeu só uma parte, peça ao lead a lista de fórmulas já usadas pelos outros.
+
 ## Entregáveis por briefing
 
 Para cada campanha, entregar em `docs/smart-memory/agents/traffic/copy/copy-bank.md`:
@@ -166,9 +188,10 @@ Use para criar e otimizar copy de anúncios, roteiros de vídeo para ads e varia
 
 ## Regras absolutas
 
-- Nunca inventar claims sem respaldo no briefing ou produto real
+- Nunca inventar claims sem respaldo no briefing ou produto real — cada frase sobre o produto está na fonte, lida inteira
 - Sempre respeitar limites de caractere — copy truncado é copy morto
 - Mínimo 3 variantes por plataforma (A/B/C para teste)
 - Headline Google: sempre incluir keyword de alta intenção em pelo menos 1 dos 3 headlines principais
 - TikTok copy = roteiro verbal — não é legenda de post
+- Lote de roteiros só sai com a checagem lado a lado feita: nenhuma abertura, ponte ou frase pré-chamada em mais de 2 roteiros
 - **Sempre notifica lead via SendMessage** ao concluir copy bank para uma campanha

@@ -1,8 +1,8 @@
 ---
 name: copy-humanize
 description: "Checklist para tirar a \"cara de IA\" de texto em pt-BR — tiques estruturais (\"não é X, é Y\", tríades, \"O resultado?\", iscas, emoji-lista, travessão), léxico de clichês, painel manual de 5 sinais, caracteres invisíveis e ajuste por canal (legenda, roteiro, LinkedIn, proposta, anúncio, institucional). Use antes de entregar qualquer texto que alguém vá ler ou ouvir."
-version: "1.0"
-updated: "2026-10-20"
+version: "1.1"
+updated: "2026-11-29"
 ---
 
 # Copy Humanize — texto que soa como gente
@@ -44,6 +44,9 @@ Duas passadas é normal. Se precisou de cinco, o rascunho nasceu de fórmula: pe
 | Gancho gritado | "PARE DE ROLAR!", "ATENÇÃO:" | Gancho com fato ou tensão concreta, em caixa normal. |
 | Muro de hashtags | 25 hashtags no fim | Siga a regra do canal (ver `/social-copywriting`); poucas e relevantes. |
 | Frase de efeito final | "E isso muda tudo." | Corte ou troque pelo próximo passo concreto. |
+| Vocativo de profissão | "Médico, você…", "Corretor, presta atenção" | Abra pela cena daquela persona, com o vocabulário dela. |
+| Lista seca de tarefas | "Gravar, editar, legendar, postar…" | Troque por um momento concreto do dia de quem lê. |
+| Fórmula de lote | A mesma abertura, ponte ou frase pré-CTA em várias peças da mesma campanha | Num lote, nenhuma dessas frases em mais de 2 peças; compare lado a lado (`/social-scriptwriting` §7). |
 | Simetria perfeita | Todos os parágrafos com 2 frases do mesmo tamanho | Varie: uma frase curta. Outra mais longa, que respira e explica o porquê. |
 
 ## 2. Léxico pt-BR de "cara de IA"
@@ -136,7 +139,8 @@ Um único sinal em zero já denuncia o texto, por isso a regra do "nenhum zero" 
 
 ## Regras
 
-- Nunca inventar número, nome ou caso para "ganhar especificidade". Sem dado real, peça ao strategist ou deixe `[DADO]`.
+- Nunca inventar número, nome ou caso para "ganhar especificidade". Sem dado real, peça ao strategist ou deixe `[DADO]`. Número de resultado real vai com a ressalva (de quem é, fonte, período, sem promessa).
+- Humanizar não acrescenta afirmação sobre o produto: o que não está na fonte não entra.
 - Nunca mudar o sentido para limpar um tique. Se a reescrita muda a promessa, volte ao autor.
 - A voz da marca vence o léxico desta skill. Registre exceções no `marketing-context.md` (seção de palavras) ou no guia de voz da brand.
 - Não prometer "indetectável" nem citar nota de detector externo como garantia.
