@@ -1,8 +1,8 @@
 ---
 name: security-threat-modeling
-description: "Modelagem de ameaças leve para web apps, sites e apps com LLM — inventário de ativos, fronteiras de confiança, fluxos de dado, STRIDE por fronteira e saída em requisitos de segurança testáveis que viram critério de aceite de story. Use antes de feature nova com auth, pagamento, dado pessoal, upload, integração ou IA."
-version: "1.0"
-updated: "2026-10-07"
+description: "Modelagem de ameaças leve para web apps, sites e apps com LLM. Use antes de feature nova com auth, pagamento, dado pessoal, upload, integração ou IA."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Modelagem de ameaças

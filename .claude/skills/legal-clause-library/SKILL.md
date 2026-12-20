@@ -1,8 +1,8 @@
 ---
 name: legal-clause-library
-description: "Método da biblioteca de modelos e cláusulas — organização por relação (cliente, fornecedor, parceiro, sócio, PJ, NDA, SaaS, termos de uso), numeração `M{N}.{c}`, anatomia de cada cláusula (padrão, variantes com piso e teto, proibidas, base legal), aprovação por PRUDENTIA e índice vivo. Use ao criar, aprovar, versionar ou consultar modelo ou cláusula antes de redigir uma minuta."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método da biblioteca de modelos e cláusulas. Use ao criar, aprovar, versionar ou consultar modelo ou cláusula antes de redigir uma minuta."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Legal Clause Library — modelo antes de variante, variante antes de improviso

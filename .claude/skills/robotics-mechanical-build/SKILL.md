@@ -1,8 +1,8 @@
 ---
 name: robotics-mechanical-build
-description: "Método mecânico da squad Robotics — orçamento de massa e centro de massa, torque por roda com margem 2×, fixação por carga e vibração, impressão 3D (material, folgas, orientação, OpenSCAD paramétrico), umidade e poeira, cabos e guia de montagem passo a passo para o usuário. Use ao projetar chassi, suporte ou caixa, dimensionar motor e roda junto com o controle e escrever o guia de montagem."
-version: "1.0"
-updated: "2026-11-14"
+description: "Método mecânico da squad Robotics. Use ao projetar chassi, suporte ou caixa, dimensionar motor e roda junto com o controle e escrever o guia de montagem."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Robotics Mechanical Build — medida real, massa no lugar certo, passo que o usuário executa

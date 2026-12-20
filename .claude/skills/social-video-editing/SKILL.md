@@ -1,8 +1,8 @@
 ---
 name: social-video-editing
-description: "Edição de vídeo para redes sociais com ffmpeg puro — regras de correção de corte, corte por fala e silêncio, legenda .srt com transcrição local opcional, áudio (ducking e loudnorm), fluxo com lista de cortes e autoavaliação, capítulos e vídeo de lançamento. Use ao editar Reels, TikToks, Shorts ou vídeo 16:9, cortar, legendar, mixar ou exportar por plataforma."
-version: "2.1"
-updated: "2026-10-20"
+description: "Edição de vídeo para redes sociais com ffmpeg puro. Use ao editar Reels, TikToks, Shorts ou vídeo 16:9, cortar, legendar, mixar ou exportar por plataforma."
+version: "2.1.1"
+updated: "2026-12-12"
 ---
 
 # Social Video Editing — método com ffmpeg

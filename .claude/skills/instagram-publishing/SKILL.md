@@ -1,8 +1,8 @@
 ---
 name: instagram-publishing
-description: "Publicação orgânica da squad Instagram via Meta — Instagram (feed, Reels, Stories, carrossel), página do Facebook e Threads. Dupla confirmação (PASS da VERA para a plataforma + confirmação do usuário), upload, agendamento, verificação, registro e pacote manual quando não há servidor. Nunca impulsiona. Use ao publicar ou agendar peça aprovada."
-version: "2.0"
-updated: "2026-10-20"
+description: "Publicação orgânica da squad Instagram via Meta. Use ao publicar ou agendar peça aprovada."
+version: "2.0.1"
+updated: "2026-12-12"
 ---
 
 # Instagram Publishing — Workflow de Publicação

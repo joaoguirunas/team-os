@@ -1,8 +1,8 @@
 ---
 name: machine-resources
-description: "Mede a máquina do usuário (memória livre, núcleos, swap, disco) antes de processo local pesado e decide quantos jobs cabem ao mesmo tempo sem travar o computador — transcrição (Whisper), modelo de IA local, render de vídeo, build grande, testes com navegador, lote de arquivos. Use ANTES de rodar qualquer coisa pesada ou várias cópias em paralelo."
-version: "1.0"
-updated: "2026-11-16"
+description: "Mede a máquina (memória, núcleos, swap, disco) e decide quantos jobs paralelos cabem. Use ANTES de processo pesado: Whisper, IA local, render, build grande, testes com navegador, lote."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Machine Resources — não trave o computador do usuário

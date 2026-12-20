@@ -9,7 +9,7 @@
 Este projeto mantém sua base de conhecimento em `docs/smart-memory/` (formato Obsidian). Ela é a **fonte de verdade** de contexto do projeto — toda sessão, agente ou teammate a lê e a alimenta. Contrato mínimo:
 
 **Leitura em camadas (summary-first — obrigatório):**
-1. **L0** — ao iniciar: ler `docs/smart-memory/INDEX.md` + o `DIGEST.md` da sua área (`agents/<squad>/<área>/DIGEST.md` — o path está na linha `**Área na smart-memory:**` do seu arquivo de agente) + as stories ativas (`stories/active/*.md`; stories vivem em `stories/{backlog,active,in-review,done}/<id>-<slug>.md`, índice em `stories/BACKLOG.md`). Nada além disso no bootstrap.
+1. **L0** — ao iniciar: ler `docs/smart-memory/RETOMADA.md` (se existir; ponto de retomada, ≤60 linhas) **antes de tudo**, depois `docs/smart-memory/INDEX.md` + o `DIGEST.md` da sua área (`agents/<squad>/<área>/DIGEST.md` — o path está na linha `**Área na smart-memory:**` do seu arquivo de agente) + as stories ativas (`stories/active/*.md`; stories vivem em `stories/{backlog,active,in-review,done}/<id>-<slug>.md`, índice em `stories/BACKLOG.md`). Nada além disso no bootstrap.
 2. **L1** — para achar contexto além do L0: buscar pelos summaries com
    `bash "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}/.claude/skills/team-os/scripts/sm-find.sh" "<termo>"`
    (saída: `path / kind / status / summary`) — nunca abrir arquivos para "procurar".
@@ -18,6 +18,7 @@ Este projeto mantém sua base de conhecimento em `docs/smart-memory/` (formato O
 
 **Escrita:**
 - Durante a sessão, escreva preferencialmente em `docs/smart-memory/_inbox/<agente>-<data>.md` (notas rápidas; a consolidação nos DIGESTs acontece no `/team-os *compact`).
+- ⛔ Mídia (áudio, vídeo, imagem, zip) **não** vai para `docs/smart-memory/` — grave em `docs/builds/` (ou na pasta de entrega) e cite o caminho na nota; um hook bloqueia.
 - Fatos no `DIGEST.md` são **atômicos e datados**; fato novo **SUBSTITUI** a linha antiga (supersedes) — nunca acumular versões da mesma verdade.
 - Notas temporárias levam `expires:` no frontmatter (TTL — arquivadas automaticamente no `*compact`).
 - Frontmatter obrigatório em toda nota: `kind`, `status`, `summary` (+ `expires`/`supersedes` quando aplicável). Wikilinks `[[...]]` para navegação.

@@ -1,8 +1,8 @@
 ---
 name: linkedin-publishing
-description: "Pacote de publicação do LinkedIn sem automação — texto com as 2–3 linhas antes do \"ver mais\", link no corpo ou no comentário conforme a estratégia, documento PDF 1080×1350, alt text, destino (perfil ou página), agendamento nativo pelo usuário, checklist de confirmação e leitura de métricas exportadas. Use ao montar, conferir ou registrar uma publicação do LinkedIn e ao ler seus exports."
-version: "1.0"
-updated: "2026-10-20"
+description: "Pacote de publicação do LinkedIn sem automação. Use ao montar, conferir ou registrar uma publicação do LinkedIn e ao ler seus exports."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # LinkedIn Publishing — o pacote que o usuário publica

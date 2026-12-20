@@ -1,8 +1,8 @@
 ---
 name: social-heygen-avatar
-description: "Geração de vídeo com avatar AI via HeyGen — talking-head, image-to-video, dublagem multilíngue e seleção de voz. Use ao criar vídeo com apresentador virtual, transformar imagem em vídeo, dublar conteúdo para outros idiomas ou escolher avatar e voz para campanha."
-version: "1.1"
-updated: "2026-10-20"
+description: "Geração de vídeo com avatar AI via HeyGen. Use ao criar vídeo com apresentador virtual, transformar imagem em vídeo, dublar conteúdo para outros idiomas ou escolher avatar e voz para campanha."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Social HeyGen Avatar — Vídeo com Avatar AI

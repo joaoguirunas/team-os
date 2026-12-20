@@ -1,8 +1,8 @@
 ---
 name: youtube-packaging
-description: "Método do pacote de vídeo do YouTube — título (máx. 100, ideal 60–70), texto de thumb (≤5 palavras, 1280×720), descrição (máx. 5000, 125 visíveis), capítulos do corte final a partir de 00:00 (≥3), tags (≤30 e ≤500 caracteres), categoryId, idioma e 2–3 variantes para A/B. Use ao montar, revisar ou aprovar o pacote de um vídeo antes do upload."
-version: "1.0"
-updated: "2026-10-20"
+description: "Método do pacote de vídeo do YouTube. Use ao montar, revisar ou aprovar o pacote de um vídeo antes do upload."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # YouTube Packaging — título, thumb e descrição como um pacote só

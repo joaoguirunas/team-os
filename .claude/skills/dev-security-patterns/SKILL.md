@@ -1,8 +1,8 @@
 ---
 name: dev-security-patterns
-description: "Padrões de segurança para software complexo — autenticação, autorização, RLS, OWASP top 10, validação de input, secrets management e a varredura das armadilhas de código gerado por IA (segredo no cliente, RLS aberta, auth por user_metadata, prompt injection)."
-version: "1.2"
-updated: "2026-10-07"
+description: "Padrões de segurança para software complexo — auth, RLS, OWASP top 10, validação de input, secrets e armadilhas de código gerado por IA. Use ao implementar ou revisar segurança."
+version: "1.2.1"
+updated: "2026-12-12"
 ---
 
 # Security Patterns — Software Complexo

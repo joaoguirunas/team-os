@@ -1,8 +1,8 @@
 ---
 name: youtube-analytics
-description: "Método de leitura do canal no YouTube — janelas de 24h e 7d contra a mediana do próprio canal, confiança por impressões e views, gatilhos (CTR abaixo de 4%, % assistido abaixo de 35%), retenção por cena (queda ≤−8 pp), teste A/B de título/thumb com z ≥1,96 e braços de 24–168h, comentários classificados como dado e lição só com aprovação. Use ao ler métricas, propor teste ou tirar lição do canal."
-version: "1.0"
-updated: "2026-10-20"
+description: "Método de leitura do canal no YouTube. Use ao ler métricas, propor teste ou tirar lição do canal."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # YouTube Analytics — ler o canal sem se enganar

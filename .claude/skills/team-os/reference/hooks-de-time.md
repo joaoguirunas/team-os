@@ -14,7 +14,7 @@ Registro (o `ensure-settings.sh` garante — não edite à mão):
   "hooks": {
     "TaskCreated": [{
       "matcher": "",
-      "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/task-quality.sh" }]
+      "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/task-quality.sh" }]
     }]
   }
 }
@@ -31,11 +31,11 @@ Registro (o `ensure-settings.sh` garante — não edite à mão):
     "TaskCompleted": [{
       "matcher": "",
       "hooks": [
-        { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-story-progress.sh" },
-        { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-social-progress.sh" },
-        { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-proposal-progress.sh" },
-        { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-finance-progress.sh" },
-        { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-legal-progress.sh" }
+        { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-story-progress.sh" },
+        { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-social-progress.sh" },
+        { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-proposal-progress.sh" },
+        { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-finance-progress.sh" },
+        { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-legal-progress.sh" }
       ]
     }]
   }
@@ -44,11 +44,12 @@ Registro (o `ensure-settings.sh` garante — não edite à mão):
 
 > Se algum desses scripts faltar em `.claude/hooks/` do projeto, o `ensure-settings.sh` avisa — rode `/team-os-creator *propagate` no CT (os hooks são distribuídos de lá).
 
-## PreToolUse — economia de tokens como garantia dura (PADRÃO)
+## PreToolUse — economia de tokens como freio (PADRÃO)
 
-**`guard-smart-memory-read.sh`** (matcher `Read|Bash`) — "buscar em vez de ler":
+**`guard-smart-memory-read.sh`** (matcher `Read|Grep|Glob|Bash`) — "buscar em vez de ler":
 - **bloqueia** qualquer leitura de `docs/smart-memory/_archive/**` (Read, ou `cat|head|tail|less|more|sed -n|awk|bat` no Bash);
 - **bloqueia** leitura de pasta inteira: glob (`cat docs/smart-memory/*`), diretório como alvo, `find docs/smart-memory -exec cat`, `find … | xargs cat`, `grep -r`/`rg` sem `-l`/`-c`/`-q` numa pasta da smart-memory (`grep -rl` é busca → passa);
+- **Grep e Glob nativos:** `Glob` sobre `_archive/` bloqueia (como `find`); `Grep` com `output_mode: "content"` sobre `_archive/` ou sobre a pasta inteira (path de diretório ou glob `**/*.md`) bloqueia; `Grep` só-nomes (`files_with_matches`/`count`, o padrão) e `Grep` de um arquivo só passam (é busca). Registros antigos com matcher `Read|Bash` são migrados pelo `ensure-settings.sh`;
 - **orçamento L2:** notas fora do L0 (`INDEX.md`, qualquer `DIGEST.md`, `stories/active/*.md`, `stories/BACKLOG.md`, `stories/done/LEDGER.md`, `_inbox/*`, `project/*.md`) contam por sessão em `${TMPDIR:-/tmp}/team-os-l2-<session_id>.count` (reler não conta). A 4ª nota distinta (`TEAM_OS_L2_BUDGET`, default 3) é bloqueada; um Bash com `sm-find.sh` zera o contador. Sem `session_id` → não conta. Escrever (`cat > nota.md <<EOF`) não é leitura. JSON inválido → passa.
 
 **`guard-message-size.sh`** (matcher `SendMessage`) — mensagem curta:
@@ -60,10 +61,10 @@ Registro (o `ensure-settings.sh` garante — não edite à mão):
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Read|Bash",
-        "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-smart-memory-read.sh" }] },
+      { "matcher": "Read|Grep|Glob|Bash",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-smart-memory-read.sh" }] },
       { "matcher": "SendMessage",
-        "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-message-size.sh" }] }
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-message-size.sh" }] }
     ]
   }
 }
@@ -98,7 +99,7 @@ Versão **condicional segura** ("mantém trabalhando" sem loop): `exit 2` **apen
   "hooks": {
     "TeammateIdle": [{
       "matcher": "",
-      "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/idle-nudge.sh" }]
+      "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/idle-nudge.sh" }]
     }]
   }
 }

@@ -1,8 +1,8 @@
 ---
 name: finance-cash-flow
-description: "Método do plano de caixa de 13 semanas rolling — saldo inicial conciliado, entradas por origem, saídas fixas e variáveis, saldo contra o mínimo da política, gap com data e tamanho, cenários base/conservador/estresse, reserva, runway e burn, premissas datadas. Use ao montar, atualizar ou aprovar plano de caixa, forecast ou cenário, e ao calcular runway, burn ou reserva."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método do plano de caixa de 13 semanas rolling. Use ao montar, atualizar ou aprovar plano de caixa, forecast ou cenário, e ao calcular runway, burn ou reserva."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Finance Cash Flow — o caixa das próximas 13 semanas, sem surpresa escondida

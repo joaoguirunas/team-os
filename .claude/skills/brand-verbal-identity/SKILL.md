@@ -1,8 +1,8 @@
 ---
 name: brand-verbal-identity
-description: "Método da identidade verbal — dimensões de tom em escala, tabela dizemos/não dizemos por dimensão e contexto, framework de mensagens (promessa → pilares → provas → mensagens por nível de consciência), manifesto, tagline, glossário e naming, com rastreio de cada frase à plataforma. Use ao escrever ou revisar guia de voz, mensagens, manifesto, tagline ou nomes."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método da identidade verbal. Use ao escrever ou revisar guia de voz, mensagens, manifesto, tagline ou nomes."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Brand Verbal Identity — como a marca fala, de um jeito que qualquer squad consegue repetir

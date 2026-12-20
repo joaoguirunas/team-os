@@ -1,8 +1,8 @@
 ---
 name: sales-deck-production
-description: "Produção do artefato final de propostas e apresentações — HTML com print CSS (uma seção por página, quebras controladas, fontes embutidas) exportado para PDF em navegador headless, componentes de página, variante deck e checagem obrigatória do PDF (páginas, overflow, fontes, peso). Use ao montar, exportar, corrigir ou auditar o PDF/deck de qualquer proposta."
-version: "1.1"
-updated: "2026-10-20"
+description: "Produção do artefato final de propostas e apresentações. Use ao montar, exportar, corrigir ou auditar o PDF/deck de qualquer proposta."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Sales Deck Production — HTML → PDF que abre, cabe e imprime

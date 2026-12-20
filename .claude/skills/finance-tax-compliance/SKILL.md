@@ -1,8 +1,8 @@
 ---
 name: finance-tax-compliance
-description: "Método de obrigações fiscais — calendário (o quê, quando, órgão, base, responsável), apuração preparatória por tributo com base `#id` e fonte citada, conferência de notas, remuneração de sócios, pacote mensal para o contador e checklist fiscal; a squad prepara, o contador valida, o usuário recolhe. Use ao montar o calendário fiscal, preparar apuração ou conferir notas."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método de obrigações fiscais. Use ao montar o calendário fiscal, preparar apuração ou conferir notas."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Finance Tax & Compliance — sem fonte não há alíquota, sem contador não há guia

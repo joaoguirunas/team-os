@@ -1,8 +1,8 @@
 ---
 name: tiktok-publishing
-description: "Publicação orgânica no TikTok sem automação — pacote de upload para o usuário subir (arquivo, legenda, som licenciado, capa, rótulo de conteúdo gerado por IA, horário), agendamento feito pelo usuário e leitura do export de métricas (views, tempo médio, retenção, % de conclusão, origem do tráfego). Use ao preparar a subida de um TikTok aprovado ou ao analisar o desempenho da conta."
-version: "1.0"
-updated: "2026-10-20"
+description: "Publicação orgânica no TikTok sem automação. Use ao preparar a subida de um TikTok aprovado ou ao analisar o desempenho da conta."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # TikTok — Pacote de Upload e Leitura de Métricas

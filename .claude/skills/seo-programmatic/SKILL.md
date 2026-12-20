@@ -1,8 +1,8 @@
 ---
 name: seo-programmatic
-description: "Planejamento e análise de SEO programático para páginas geradas em escala a partir de dados — template engines, padrões de URL, links internos automatizados, salvaguardas contra thin content e prevenção de index bloat. Use ao pedir 'programmatic SEO', 'pages at scale', 'dynamic pages', 'template pages' ou 'data-driven SEO'."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Planejamento e análise de SEO programático para páginas geradas em escala a partir de dados. Use ao pedir 'programmatic SEO', 'pages at scale', 'dynamic pages', 'template pages' ou 'data-driven SEO'."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url or plan]"
 license: MIT

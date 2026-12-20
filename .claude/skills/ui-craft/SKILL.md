@@ -1,8 +1,8 @@
 ---
 name: ui-craft
-description: "Ofício de interface sem cara de IA — o brief vence, inventário do assunto e 3 defaults rejeitados antes de desenhar, plano de tokens, registro de ~30 sinais (tell → faça em vez disso), regras tipográficas com número, movimento com propósito e gate visual em 4 larguras com veredicto PASS/CONCERNS/FAIL. Use ao especificar, implementar ou revisar UI de site ou produto."
-version: "1.0.0"
-updated: "2026-10-20"
+description: "Ofício de interface sem cara de IA. Use ao especificar, implementar ou revisar UI de site ou produto."
+version: "1.0.1"
+updated: "2026-12-12"
 license: "Apache-2.0 (partes adaptadas) + MIT — ver Fontes"
 ---
 

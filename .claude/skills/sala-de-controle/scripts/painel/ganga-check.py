@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import assistente  # noqa: E402
+import ganga_mic  # noqa: E402
 
 MAC = sys.platform == "darwin"
 
@@ -31,6 +32,20 @@ def keychain_key():
     return r.returncode == 0
 
 
+VENV_PY = os.path.join(ganga_mic.VENV, "bin", "python")
+
+
+def venv_has(mod):
+    """O módulo importa no ambiente isolado da Ganga? (só importa: não abre microfone)"""
+    if not os.path.exists(VENV_PY):
+        return False
+    try:
+        return subprocess.run([VENV_PY, "-c", "import " + mod], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode == 0
+    except Exception:
+        return False
+
+
+PIP = VENV_PY.replace(ganga_mic.HOME, "~") + " -m pip install "
 ITEMS = [
     # nome, ok?, essencial?, para que serve, como instalar
     ("macOS", MAC, True, "voz da Ganga (Porta-chaves, say, afplay, sips, textutil)", "só funciona no macOS; fora dele fica o chat digitado"),
@@ -44,6 +59,15 @@ ITEMS = [
     ("ffmpeg", has("ffmpeg"), False, "transcrição de áudio/vídeo com o whisper", "brew install ffmpeg"),
     ("whisper", has("whisper"), False, "transcrever vídeo/áudio no próprio Mac (transcrever_video)", "pip3 install --user openai-whisper"),
     ("yt-dlp", has("yt-dlp"), False, "transcrever vídeo do YouTube (legenda ou áudio)", "pip3 install --user yt-dlp"),
+    # ouvido de fundo (fase G3): tudo no ambiente isolado, nunca global. Passo a passo: reference/ganga-instalar.md, seção 5
+    ("ouvido-venv", os.path.exists(VENV_PY), False, "ambiente isolado do ouvido (escuta com a Ganga ligada e o navegador fechado)",
+     "python3 -m venv ~/.claude/sala-de-controle/ganga-venv"),
+    ("ouvido-vosk", venv_has("vosk"), False, "ouvido: reconhecer a palavra 'Ganga' no próprio computador, offline",
+     PIP + ("vosk==0.3.44" if MAC else "vosk") + "   (macOS: a 0.3.45 não tem pacote para Mac)"),
+    ("ouvido-microfone", venv_has("sounddevice"), False, "ouvido: ler o microfone",
+     PIP + "sounddevice" + ("" if MAC else "   (Linux: antes, sudo apt install libportaudio2)")),
+    ("ouvido-modelo", os.path.isdir(ganga_mic.MODEL_DIR), False, "ouvido: modelo de voz pt-BR do Vosk (31 MB, Apache-2.0)",
+     "baixe vosk-model-small-pt-0.3.zip em https://alphacephei.com/vosk/models e descompacte em " + os.path.dirname(ganga_mic.MODEL_DIR).replace(ganga_mic.HOME, "~")),
 ]
 
 missing = 0

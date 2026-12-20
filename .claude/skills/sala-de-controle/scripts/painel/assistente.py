@@ -434,7 +434,7 @@ def start_transcription(source, title, on_done, local_path=None):
 def find_tool(name):
     """Procura no PATH e nas pastas onde o pip --user instala no Mac (que o painel não herda do Terminal)."""
     import glob
-    cands = [shutil.which(name) or "", os.path.expanduser(f"~/.local/bin/{name}"), f"/opt/homebrew/bin/{name}", f"/usr/local/bin/{name}"]
+    cands = [shutil.which(name) or "", os.path.expanduser(f"~/.local/bin/{name}"), os.path.join(os.sep, "opt", "homebrew", "bin", name), f"/usr/local/bin/{name}"]
     cands += sorted(glob.glob(os.path.expanduser(f"~/Library/Python/*/bin/{name}")), reverse=True)
     return next((c for c in cands if c and os.path.exists(c)), None)
 

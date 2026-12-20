@@ -1,8 +1,8 @@
 ---
 name: robotics-bringup-testing
-description: "Energização e teste de robôs na squad Robotics — escada de verificação L0–L6 com a evidência de cada nível, pedido de ação física ao usuário, roteiro de energização em 7 passos, tabela MED-NN, suspenso → chão → velocidade final, falhas provocadas com operador, teste de resistência, simulação antes do físico e análise de falha. Use ao escrever ou executar roteiro de bancada e ao julgar o G4."
-version: "1.0"
-updated: "2026-11-14"
+description: "Energização e teste de robôs na squad Robotics. Use ao escrever ou executar roteiro de bancada e ao julgar o G4."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Robotics Bring-up & Testing — reporte o nível alcançado, não o tentado

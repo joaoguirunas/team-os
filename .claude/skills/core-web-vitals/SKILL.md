@@ -1,8 +1,8 @@
 ---
 name: core-web-vitals
-description: "Diagnosticar e corrigir Core Web Vitals (LCP, INP, CLS) com evidência — campo (CrUX, PageSpeed, Search Console) × laboratório (Lighthouse, trace), subpartes do LCP, fases do INP (long tasks, handlers, hidratação), causas de CLS e correção genérica por framework. Use ao 'melhorar Core Web Vitals', 'corrigir LCP', 'reduzir CLS', 'otimizar INP' ou ao especificar o fix de performance de uma página."
-version: "1.0"
-updated: "2026-10-20"
+description: "Diagnosticar e corrigir Core Web Vitals (LCP, INP, CLS) com evidência. Use ao 'melhorar Core Web Vitals', 'corrigir LCP', 'reduzir CLS', 'otimizar INP'."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Core Web Vitals — medir, achar a causa, corrigir, medir de novo

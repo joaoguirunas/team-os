@@ -1,8 +1,8 @@
 ---
 name: seo
-description: "Análise de SEO completa para qualquer site ou negócio — auditoria full, página única, SEO técnico (crawl, indexação, Core Web Vitals/INP), schema, qualidade de conteúdo (E-E-A-T), imagens, sitemap e GEO para AI Overviews/ChatGPT/Perplexity, com detecção de setor. Gatilhos: SEO, audit, schema, Core Web Vitals, sitemap, E-E-A-T, AI Overviews, GEO, page speed."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Análise de SEO completa de qualquer site: auditoria, página, técnico, schema, conteúdo, imagens, sitemap, GEO. Gatilhos: SEO, audit, schema, Core Web Vitals, sitemap, E-E-A-T, AI Overviews, GEO."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[command] [url]"
 license: MIT

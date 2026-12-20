@@ -1,8 +1,8 @@
 ---
 name: data-sql-optimization
-description: "Otimização de SQL para sistemas OLTP — análise de EXPLAIN, indexação, schema design, migrations, alta disponibilidade (HA) e segurança nas principais plataformas SQL. Use ao investigar query lenta ou desenhar um banco relacional."
-version: "1.0"
-updated: "2026-09-25"
+description: "Otimização de SQL para sistemas OLTP. Use ao investigar query lenta ou desenhar um banco relacional."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # SQL Optimization — Comprehensive Reference

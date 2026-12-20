@@ -1,8 +1,8 @@
 ---
 name: seo-google
-description: "APIs Google de SEO — Search Console (Search Analytics, URL Inspection, Sitemaps), PageSpeed Insights v5, CrUX com 25 semanas de histórico, Indexing API v3 e tráfego orgânico do GA4; dados de campo reais de Core Web Vitals e indexação. Use ao pedir 'search console', 'GSC', 'PageSpeed', 'CrUX', 'field data', 'indexing API' ou 'GA4 organic'."
-version: "2.4.0"
-updated: "2026-10-20"
+description: "APIs Google de SEO. Use ao pedir 'search console', 'GSC', 'PageSpeed', 'CrUX', 'field data', 'indexing API' ou 'GA4 organic'."
+version: "2.4.1"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[command] [url|property]"
 license: MIT

@@ -1,8 +1,8 @@
 ---
 name: sites-canvas-design
-description: "Design de componentes visuais complexos com Canvas HTML5 e SVG — gráficos, partículas, ilustrações e backgrounds custom. Use ao criar visual que CSS não resolve — animação de partículas, gráficos dinâmicos, ícones SVG otimizados ou backgrounds derivados da paleta da marca (tonal, textura, padrão da identidade)."
-version: "1.1"
-updated: "2026-10-20"
+description: "Design de componentes visuais complexos com Canvas HTML5 e SVG. Use ao criar visual que CSS não resolve — animação de partículas, gráficos dinâmicos, ícones SVG otimizados."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Sites Canvas Design — HTML5 Canvas e SVG

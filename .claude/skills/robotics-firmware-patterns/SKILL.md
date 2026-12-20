@@ -1,8 +1,8 @@
 ---
 name: robotics-firmware-patterns
-description: "Padrões de firmware para qualquer microcontrolador (AVR, ESP32, RP2040, STM32, MicroPython) — build reproduzível como evidência, pins.h gerado da pinagem FROZEN, loop não bloqueante com máquina de estados, ISR e tasks, failsafe, watchdog, recursos com limite, log e comentário no nível do usuário. Use ao estruturar, escrever ou revisar firmware."
-version: "1.0"
-updated: "2026-11-14"
+description: "Padrões de firmware para qualquer microcontrolador (AVR, ESP32, RP2040, STM32, MicroPython). Use ao estruturar, escrever ou revisar firmware."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Firmware de robô — seguro, não bloqueante, compilado

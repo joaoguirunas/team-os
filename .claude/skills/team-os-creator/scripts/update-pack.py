@@ -27,7 +27,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 DEFAULT_UPSTREAM = "https://github.com/joaoguirunas/team-os"
 DOCS = {"README.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "LICENSE",
-        "THIRD_PARTY_NOTICES.md", "MAINTAINERS.md", "VERSION"}
+        "THIRD_PARTY_NOTICES.md", "MAINTAINERS.md", "VERSION",
+        "README.en.md", "docs/catalogo-agentes.md", "docs/catalogo-skills.md"}
 CUSTOM_PRESETS = ".claude/skills/team-os-creator/presets/custom/"
 SCRIPTS_REL = ".claude/skills/team-os-creator/scripts"
 NTP_REL = ".claude/skills/team-os-creator/reference/native-teams-protocol.md"
@@ -108,6 +109,8 @@ def allowed_rel(rel):
     if rel.startswith(".claude/agents/"):
         return len(parts) == 3 and rel.endswith(".md")
     if rel.startswith(".claude/hooks/"):
+        if len(parts) == 4 and parts[2] == "lib":      # módulos comuns dos hooks
+            return rel.endswith(".sh")
         return len(parts) == 3 and rel.endswith(".sh")
     if rel.startswith(".claude/skills/"):
         return len(parts) >= 4 and not rel.startswith(CUSTOM_PRESETS) and not rel.endswith(".new")

@@ -1,8 +1,8 @@
 ---
 name: social-analytics
-description: "Análise de métricas de redes sociais — múltiplo de outlier sobre a mediana da conta, retenção em 3 s, envios e follows por alcance, KPIs por objetivo, rubrica de perfil e relatório. Use ao analisar performance de campanhas sociais, montar relatório de métricas, comparar resultados com benchmarks ou decidir ajustes de conteúdo com base em dados."
-version: "1.3"
-updated: "2026-10-20"
+description: "Análise de métricas de redes sociais. Use ao analisar performance de campanhas sociais, montar relatório de métricas, comparar resultados com benchmarks."
+version: "1.3.1"
+updated: "2026-12-12"
 ---
 
 # Social Analytics — Métricas e Relatórios

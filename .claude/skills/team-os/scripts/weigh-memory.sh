@@ -36,6 +36,14 @@
 #   WEIGH_DIGEST_OVER=<int>        (DIGEST.md do working set acima de DIGEST_MAX_LINES — conta como HEAVY)
 #   WEIGH_DIGEST_OVER_LIST=<path:linhas;...>  (relativos à smart-memory)
 #   WEIGH_DIGEST_MAX=<int>         (o teto em vigor)
+#   WEIGH_DIGEST_EMPTY=<int>       (DIGEST.md sem nenhum fato real — M11) + WEIGH_DIGEST_EMPTY_LIST=<agents/..;...>
+#   WEIGH_STALE_AREAS=<int>        (DIGEST 14+ dias mais velho que o último commit da área; git log, mtime só sem Git)
+#   WEIGH_STALE_AREAS_LIST=<agents/..(Nd);...>
+#   WEIGH_INBOX_COUNT / WEIGH_INBOX_STALE  (notas no _inbox/ · paradas há >7 dias)
+#   WEIGH_RETOMADA_AGE=<dias>      (-1 se não há RETOMADA.md)
+#   WEIGH_MEDIA_BYTES=<bytes>      (arquivos não-.md na smart-memory, fora de _archive/)
+#   WEIGH_HEALTH=<linha única p/ o [!] da Fase 1; vazia = saudável>
+#   WEIGH_PROPOSE_COMPACT=0|1      (1 se inbox >5 notas ou alguma >7 dias — a abertura PROPÕE *compact)
 #   WEIGH_DASHBOARD=<valor pronto p/ o painel — SEM o rótulo "smart-memory :" (o SKILL renderiza)>
 #
 # Veredicto HEAVY: só quando (linhas > TOTAL_LINES_WARN) OU (done > DONE_FILES_WARN)
@@ -137,7 +145,7 @@ while IFS= read -r f; do
   n="$(wc -l < "$f" 2>/dev/null | tr -d ' ')"
   n="${n:-0}"
   LINES=$((LINES + n))
-  rel="${f#$SM/}"
+  rel="${f#"$SM"/}"
   if [ "$n" -gt "$FAT_FILE_LINES" ]; then
     FAT=$((FAT + 1))
     FAT_LIST="${FAT_LIST}${FAT_LIST:+;}${rel}(${n})"
@@ -211,7 +219,7 @@ if [ -d "$SM/agents" ]; then
   for d in "$SM/agents"/*/ "$SM/agents"/*/*/; do
     [ -d "$d" ] || continue
     [ -f "${d}DIGEST.md" ] || continue
-    area="${d#$SM/agents/}"; area="${area%/}"
+    area="${d#"$SM"/agents/}"; area="${area%/}"
     dw="$(wc_words "${d}DIGEST.md")"
     w=$((BASE_WORDS + ACTIVE_WORDS + dw))
     t=$(( w * 133 / 100 ))
@@ -224,6 +232,88 @@ if [ -d "$SM/agents" ]; then
     fi
   done
 fi
+
+# ── Saúde da memória (M11) — só leitura, sem varrer _archive/ ─────────────────
+jd() { # YYYY-MM-DD → dia juliano (aritmética pura, portátil)
+  printf '%s' "$1" | awk -F- '{ a=int((14-$2)/12); y=$1+4800-a; m=$2+12*a-3;
+    print $3+int((153*m+2)/5)+365*y+int(y/4)-int(y/100)+int(y/400)-32045 }'
+}
+file_mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0; }
+HAVE_GIT=0
+git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1 && HAVE_GIT=1
+TODAY_JD="$(jd "$TODAY")"
+NOW_EPOCH="$(date +%s)"
+STALE_DAYS="${STALE_DAYS:-14}"; INBOX_STALE_DAYS="${INBOX_STALE_DAYS:-7}"; INBOX_MAX_NOTES="${INBOX_MAX_NOTES:-5}"
+
+# DIGEST vazio = nenhum fato real (bullet "- ...") fora de frontmatter/comentário; o placeholder
+# "sem fatos registrados ainda" do discovery não conta.
+DIGEST_EMPTY=0; DIGEST_EMPTY_LIST=""; STALE_AREAS=0; STALE_AREAS_LIST=""
+if [ -d "$SM/agents" ]; then
+  for d in "$SM/agents"/*/ "$SM/agents"/*/*/; do
+    [ -f "${d}DIGEST.md" ] || continue
+    arel="${d#"$SM"/agents/}"; arel="${arel%/}"
+    facts="$(awk '
+      NR==1 && $0=="---" { fm=1; next }
+      fm { if ($0=="---") fm=0; next }
+      /<!--/ { if ($0 !~ /-->/) cm=1; next }
+      cm { if ($0 ~ /-->/) cm=0; next }
+      /^[[:space:]]*[-*][[:space:]]+[^[:space:]]/ && $0 !~ /sem fatos registrados/ && $0 !~ /^[[:space:]]*[-*][[:space:]]+\[\[/ { n++ }
+      END { print n+0 }' "${d}DIGEST.md")"
+    if [ "$facts" -eq 0 ]; then
+      DIGEST_EMPTY=$((DIGEST_EMPTY + 1))
+      DIGEST_EMPTY_LIST="${DIGEST_EMPTY_LIST}${DIGEST_EMPTY_LIST:+;}agents/${arel}"
+    fi
+    # DIGEST velho: git log quando há histórico (mtime do Dropbox engana); mtime só como fallback
+    dg=""; ag=""
+    if [ "$HAVE_GIT" -eq 1 ]; then
+      dg="$(git -C "$TARGET" log -1 --format=%ct -- "docs/smart-memory/agents/${arel}/DIGEST.md" 2>/dev/null)"
+      ag="$(git -C "$TARGET" log -1 --format=%ct -- "docs/smart-memory/agents/${arel}" ":(exclude)docs/smart-memory/agents/${arel}/DIGEST.md" 2>/dev/null)"
+    fi
+    if [ -z "$dg" ] || [ -z "$ag" ]; then
+      dg="$(file_mtime "${d}DIGEST.md")"
+      newest="$(find "$d" -type f ! -name DIGEST.md -exec ls -t {} + 2>/dev/null | head -1)"
+      ag=0; [ -n "$newest" ] && ag="$(file_mtime "$newest")"
+    fi
+    if [ "$ag" -gt "$dg" ] && [ $(( (ag - dg) / 86400 )) -ge "$STALE_DAYS" ]; then
+      STALE_AREAS=$((STALE_AREAS + 1))
+      STALE_AREAS_LIST="${STALE_AREAS_LIST}${STALE_AREAS_LIST:+;}agents/${arel}($(( (ag - dg) / 86400 ))d)"
+    fi
+  done
+fi
+
+# _inbox/: notas pendentes e as paradas há mais de INBOX_STALE_DAYS (mtime — não há commit de nota crua)
+INBOX_COUNT=0; INBOX_STALE=0
+if [ -d "$SM/_inbox" ]; then
+  INBOX_COUNT="$(find "$SM/_inbox" -type f ! -name '.gitkeep' ! -name '.DS_Store' 2>/dev/null | wc -l | tr -d ' ')"
+  INBOX_STALE="$(find "$SM/_inbox" -type f ! -name '.gitkeep' ! -name '.DS_Store' -mtime +"$INBOX_STALE_DAYS" 2>/dev/null | wc -l | tr -d ' ')"
+fi
+
+# RETOMADA.md: idade em dias (campo `Atualizado:`; fallback mtime); -1 se não existe
+RETOMADA_AGE=-1
+if [ -f "$SM/RETOMADA.md" ]; then
+  rd="$(grep -m1 -E '^Atualizado:' "$SM/RETOMADA.md" 2>/dev/null | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
+  if [ -n "$rd" ]; then
+    RETOMADA_AGE=$(( TODAY_JD - $(jd "$rd") ))
+  else
+    RETOMADA_AGE=$(( (NOW_EPOCH - $(file_mtime "$SM/RETOMADA.md")) / 86400 ))
+  fi
+  [ "$RETOMADA_AGE" -lt 0 ] && RETOMADA_AGE=0
+fi
+
+# Mídia (não-.md) dentro da smart-memory fora de _archive/: bytes (não deveria morar aqui)
+MEDIA_BYTES="$(find "$SM" -type d -name '_archive' -prune -o -type f ! -name '*.md' ! -name '.gitkeep' ! -name '.DS_Store' -exec ls -ln {} + 2>/dev/null | awk '{s+=$5} END{printf "%.0f", s+0}')"
+MEDIA_BYTES="${MEDIA_BYTES:-0}"
+
+# Linha única de saúde (vazia = tudo certo) e proposta de *compact (nunca roda sozinho)
+HEALTH=""
+hadd() { HEALTH="${HEALTH}${HEALTH:+ · }$1"; }
+[ "$DIGEST_EMPTY" -gt 0 ] && hadd "${DIGEST_EMPTY} DIGEST vazio(s)"
+[ "$STALE_AREAS" -gt 0 ] && hadd "${STALE_AREAS} área(s) com DIGEST velho"
+[ "$INBOX_COUNT" -gt 0 ] && { [ "$INBOX_COUNT" -gt "$INBOX_MAX_NOTES" ] || [ "$INBOX_STALE" -gt 0 ]; } && hadd "inbox ${INBOX_COUNT} nota(s) (${INBOX_STALE} > ${INBOX_STALE_DAYS}d)"
+[ "$RETOMADA_AGE" -gt "$INBOX_STALE_DAYS" ] && hadd "RETOMADA de ${RETOMADA_AGE}d"
+[ "$MEDIA_BYTES" -gt 52428800 ] && hadd "mídia $((MEDIA_BYTES / 1048576)) MB na memória"
+PROPOSE_COMPACT=0
+[ "$INBOX_COUNT" -gt "$INBOX_MAX_NOTES" ] || [ "$INBOX_STALE" -gt 0 ] && PROPOSE_COMPACT=1
 
 # ── Veredicto ─────────────────────────────────────────────────────────────────
 # HEAVY = peso estrutural (linhas, done, bootstrap acima do budget).
@@ -269,6 +359,16 @@ echo "WEIGH_ARCHIVE_FILES=$ARCHIVE_FILES"
 echo "WEIGH_DIGEST_MAX=$DIGEST_MAX_LINES"
 echo "WEIGH_DIGEST_OVER=$DIGEST_OVER"
 echo "WEIGH_DIGEST_OVER_LIST=$DIGEST_OVER_LIST"
+echo "WEIGH_DIGEST_EMPTY=$DIGEST_EMPTY"
+echo "WEIGH_DIGEST_EMPTY_LIST=$DIGEST_EMPTY_LIST"
+echo "WEIGH_STALE_AREAS=$STALE_AREAS"
+echo "WEIGH_STALE_AREAS_LIST=$STALE_AREAS_LIST"
+echo "WEIGH_INBOX_COUNT=$INBOX_COUNT"
+echo "WEIGH_INBOX_STALE=$INBOX_STALE"
+echo "WEIGH_RETOMADA_AGE=$RETOMADA_AGE"
+echo "WEIGH_MEDIA_BYTES=$MEDIA_BYTES"
+echo "WEIGH_HEALTH=$HEALTH"
+echo "WEIGH_PROPOSE_COMPACT=$PROPOSE_COMPACT"
 echo "WEIGH_DASHBOARD=$DASH"
 }
 
@@ -342,6 +442,7 @@ if [ "$QUIET" -ne 1 ]; then
   fi
   echo "  sem metadata  : $NO_STATUS nota(s) sem status (pré-v2 — archivist infere no *compact)"
   echo "  top áreas     : $(echo "$AREAS_TOP" | tr ';' ' ')"
+  echo "  saúde (M11)   : ${HEALTH:-ok} · DIGEST vazio=$DIGEST_EMPTY · velho=$STALE_AREAS · inbox=$INBOX_COUNT/$INBOX_STALE velhas · RETOMADA ${RETOMADA_AGE}d · mídia ${MEDIA_BYTES}B"
   echo "  arquivo morto : $ARCHIVE_LINES linhas em _archive/ ($ARCHIVE_FILES notas)"
   if [ "$DIGEST_OVER" -gt 0 ]; then
     echo "  DIGEST acima de $DIGEST_MAX_LINES linhas (enxugar p/ ~40 no *compact):"

@@ -1,8 +1,8 @@
 ---
 name: social-copywriting
-description: "Copywriting para redes sociais — legenda Job A × Job B, linha visível antes do \"mais\", termos de busca no texto, uma ação por post, keyword de CTA, hashtags enxutas e alt text. Use ao escrever legendas, ganchos de texto, CTAs ou adaptar tom e formato da copy para Instagram, TikTok, LinkedIn e outras plataformas."
-version: "1.5"
-updated: "2026-11-29"
+description: "Copywriting para redes sociais. Use ao escrever legendas, ganchos de texto, CTAs ou adaptar tom e formato da copy para Instagram, TikTok, LinkedIn e outras plataformas."
+version: "1.5.1"
+updated: "2026-12-12"
 ---
 
 # Social Copywriting — Legendas e Copy

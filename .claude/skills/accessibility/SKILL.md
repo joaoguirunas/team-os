@@ -1,8 +1,8 @@
 ---
 name: accessibility
-description: "Auditar e melhorar acessibilidade web seguindo WCAG 2.2 — auditoria com evidência (Lighthouse/axe + teclado + leitor de tela) e padrões para Next.js/Tailwind. Use ao \"melhorar acessibilidade\", fazer \"a11y audit\", garantir \"WCAG compliance\", suporte a screen reader, navegação por teclado ou \"tornar acessível\"."
-version: "2.0.0-ct"
-updated: "2026-10-20"
+description: "Auditar e melhorar acessibilidade web seguindo WCAG 2.2. Use ao \"melhorar acessibilidade\", fazer \"a11y audit\", garantir \"WCAG compliance\", suporte a screen reader, navegação por teclado."
+version: "2.0.1"-ct"
+updated: "2026-12-12"
 source: "https://github.com/addyosmani/web-quality-skills"
 license: MIT
 ---

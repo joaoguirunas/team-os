@@ -1,8 +1,8 @@
 ---
 name: seo-page
-description: "Análise SEO profunda de uma única página — elementos on-page, qualidade de conteúdo, meta tags técnicas, schema, imagens e performance. Use ao pedir 'analise esta página', 'check page SEO', 'single URL' ou quando o usuário fornecer uma URL para revisão."
-version: "2.3.3"
-updated: "2026-10-20"
+description: "Análise SEO profunda de uma única página. Use ao pedir 'analise esta página', 'check page SEO', 'single URL' ou quando o usuário fornecer uma URL para revisão."
+version: "2.3.4"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url]"
 license: MIT

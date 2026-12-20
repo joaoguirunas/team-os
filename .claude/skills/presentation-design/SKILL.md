@@ -1,8 +1,8 @@
 ---
 name: presentation-design
-description: "Desenhar e avaliar apresentações que comunicam bem. Use ao desenhar uma apresentação, criar slides, pedir feedback, estruturar uma palestra ou revisar slides (presentation, slides, talk, PowerPoint, Keynote, reveal.js)."
-version: "1.0"
-updated: "2026-09-25"
+description: "Desenhar e avaliar apresentações que comunicam bem. Use ao desenhar uma apresentação, criar slides, pedir feedback, estruturar uma palestra."
+version: "1.0.1"
+updated: "2026-12-12"
 license: MIT
 metadata:
   author: jwynia

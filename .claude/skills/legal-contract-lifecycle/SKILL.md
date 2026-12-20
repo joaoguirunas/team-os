@@ -1,8 +1,8 @@
 ---
 name: legal-contract-lifecycle
-description: "Método do ciclo de vida de contratos e conflitos depois do PASS — registro único com `#id`, vigência, renovação e alertas, assinatura com versão travada, envio à contraparte só com PASS e confirmação, arquivamento, aditivo e distrato, notificação extrajudicial e dossiê para o advogado. Use ao registrar contrato, preparar assinatura ou envio, renovar, aditar, distratar ou notificar."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método do ciclo de vida de contratos e conflitos depois do PASS. Use ao registrar contrato, preparar assinatura ou envio, renovar, aditar, distratar ou notificar."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Legal Contract Lifecycle — do PASS à assinatura, o humano executa

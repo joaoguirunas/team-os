@@ -1,8 +1,8 @@
 ---
 name: seo-backlinks
-description: "Análise do perfil de backlinks — referring domains, distribuição de âncoras, links tóxicos e gap contra concorrentes, com APIs gratuitas (Moz, Bing Webmaster, Common Crawl) e DataForSEO. Use ao pedir backlinks, link profile, referring domains, anchor text, toxic links, link building, disavow ou backlink audit."
-version: "2.4.0"
-updated: "2026-10-20"
+description: "Análise do perfil de backlinks. Use ao pedir backlinks, link profile, referring domains, anchor text, toxic links, link building, disavow ou backlink audit."
+version: "2.4.1"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "<url>"
 license: MIT

@@ -1,8 +1,8 @@
 ---
 name: legal-compliance-lgpd
-description: "Método de conformidade em proteção de dados pessoais — mapa de dados, exigências de cada base legal, política de privacidade e termos de uso, consentimento e revogação, direitos do titular com prazo, incidente registrado em até 24 horas, operadores e calendário regulatório com `#id`. Use ao mapear dados, definir base legal, preparar política ou termos, atender titular ou registrar incidente."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método de conformidade em proteção de dados pessoais. Use ao mapear dados, definir base legal, preparar política ou termos, atender titular ou registrar incidente."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Legal Compliance LGPD — nenhum dado sem base legal, nenhum prazo fora do registro

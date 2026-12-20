@@ -1,8 +1,8 @@
 ---
 name: seo-technical
-description: "Auditoria de SEO técnico em 9 categorias — rastreabilidade, indexação, segurança, estrutura de URL, mobile, Core Web Vitals, dados estruturados, renderização JavaScript e IndexNow. Use ao pedir 'technical SEO', 'crawl issues', 'robots.txt', 'Core Web Vitals', 'site speed' ou 'security headers'."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Auditoria de SEO técnico em 9 categorias. Use ao pedir 'technical SEO', 'crawl issues', 'robots.txt', 'Core Web Vitals', 'site speed' ou 'security headers'."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url]"
 license: MIT

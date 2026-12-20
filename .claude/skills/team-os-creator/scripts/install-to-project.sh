@@ -28,6 +28,8 @@
 #                                       guard-smart-memory-read.sh, guard-message-size.sh e
 #                                       context-watch.sh são
 #                                       SEMPRE instalados)
+#   --session-model sonnet|opusplan|keep  modelo padrão da sessão no settings.json do destino
+#                                       (padrão keep = não grava nada; nunca sobrescreve "model" existente)
 #   --with-env-guard                    hook OPCIONAL guard-env-files.sh (bloqueia escrita em .env e
 #                                       lockfile): copia e registra no settings.json (ensure-settings.sh
 #                                       --with-env-guard). Só com OK do usuário. Destino que já tem o
@@ -56,10 +58,15 @@
 # destino nunca são tocados nem apagados. Conflito não é erro: exit 0 com CONFLICT_FILES=<n> e
 # uma linha CONFLICT=<caminho relativo> por arquivo.
 
+# pipefail: falha no meio de um pipeline não passa calada. Sem `set -e` de propósito (o script
+# decide o rc de cada passo); caminhos nunca entram em regex de sed/grep (revisado).
+set -o pipefail
+
 SOURCE=""
 TARGET=""
 SQUADS="all"
 INCLUDE_HOOKS=0
+SESSION_MODEL=keep  # --session-model: repassado ao ensure-settings (keep = não grava model)
 WITH_ENV_GUARD=0  # --with-env-guard: hook opcional guard-env-files.sh (copia + registra)
 DRY_RUN=0
 MATCH_TARGET=0   # --match-target-squads: deriva squads do que JÁ existe no destino (modo propagate)
@@ -116,11 +123,15 @@ while [[ $# -gt 0 ]]; do
     --match-target-squads) MATCH_TARGET=1; shift ;;
     --include-hooks)  INCLUDE_HOOKS=1;  shift ;;
     --with-env-guard) WITH_ENV_GUARD=1; shift ;;
+    --session-model)
+      [ $# -ge 2 ] || { echo "--session-model requer sonnet|opusplan|keep" >&2; exit 2; }
+      case "$2" in sonnet|opusplan|keep) SESSION_MODEL="$2" ;; *) echo "--session-model inválido: $2 (use sonnet|opusplan|keep)" >&2; exit 2 ;; esac
+      shift 2 ;;
     --dry-run)      DRY_RUN=1;     shift ;;
     --include-skills) shift ;;  # ignorado — skills são sempre incluídas
     *)
       echo "ERROR=unknown_flag|FLAG=$1" >&2
-      echo "Usage: install-to-project.sh --source <path> --target <path> [--squads <lista> | --match-target-squads] [--custom <nomes|all>] [--on-conflict keep|new] [--only <nomes>] [--include-hooks] [--with-env-guard] [--dry-run]" >&2
+      echo "Usage: install-to-project.sh --source <path> --target <path> [--squads <lista> | --match-target-squads] [--custom <nomes|all>] [--on-conflict keep|new] [--only <nomes>] [--include-hooks] [--with-env-guard] [--session-model sonnet|opusplan|keep] [--dry-run]" >&2
       exit 2 ;;
   esac
 done
@@ -485,7 +496,7 @@ fi
 # guard-message-size.sh e context-watch.sh — registrados no settings.json pelo ensure-settings.sh.
 # team-os-tdah.sh vai junto sem registro no projeto: é a fonte que o /team-os *tdah (tdah.sh on)
 # instala no ~/.claude/hooks/ de quem liga o modo.
-STD_HOOKS="block-worktree.sh block-git-push.sh task-quality.sh check-story-progress.sh check-social-progress.sh check-proposal-progress.sh check-finance-progress.sh check-legal-progress.sh guard-push-branch.sh guard-smart-memory-read.sh guard-message-size.sh context-watch.sh team-os-tdah.sh"
+STD_HOOKS="block-worktree.sh block-git-push.sh task-quality.sh check-story-progress.sh check-social-progress.sh check-proposal-progress.sh check-finance-progress.sh check-legal-progress.sh guard-push-branch.sh guard-smart-memory-read.sh guard-message-size.sh guard-subagent-model.sh guard-media-in-memory.sh check-memory-write.sh context-watch.sh team-os-tdah.sh"
 hooks_extra=0
 {
   for uh in block-worktree.sh block-git-push.sh; do
@@ -507,6 +518,12 @@ hooks_extra=0
     else
       quality_hooks_missing="$quality_hooks_missing $qh"
     fi
+  done
+  # Módulo comum dos 5 gates check-*-progress.sh (lib/progress-common.sh): sem ele os gates
+  # avisam e saem 0 (não avaliam nada) — vai junto sempre.
+  for lib_file in "$SOURCE/.claude/hooks/lib/"*.sh; do
+    [ -f "$lib_file" ] || continue
+    plan_add hook "lib/$(basename "$lib_file")" "$lib_file"
   done
   [ -n "$quality_hooks_installed" ] && echo "QUALITY_HOOKS=${quality_hooks_installed# }"
   [ -n "$quality_hooks_missing" ] && echo "QUALITY_HOOKS_MISSING=${quality_hooks_missing# }"
@@ -571,6 +588,7 @@ ensure_gitignore
 ENSURE_SETTINGS="$SOURCE/.claude/skills/team-os/scripts/ensure-settings.sh"
 ES_EXTRA=""
 [ $WITH_ENV_GUARD -eq 1 ] && ES_EXTRA="--with-env-guard"
+[ "$SESSION_MODEL" != "keep" ] && ES_EXTRA="$ES_EXTRA --session-model $SESSION_MODEL"
 TARGET_SETTINGS="$TARGET/.claude/settings.json"
 if [ -f "$ENSURE_SETTINGS" ]; then
   [ -f "$TARGET_SETTINGS" ] && settings_existed=1 || settings_existed=0
@@ -603,11 +621,51 @@ if [ -f "$GLOBAL_HOOK_SRC" ]; then
     chmod +x "$GLOBAL_HOOK_DST"
   fi
   echo "SESSION_TITLE_HOOK=installed"
-  # Registro do SessionStart no settings global é feito pela skill (edição segura de JSON).
-  if [ -f "$HOME/.claude/settings.json" ] && grep -q "team-os-session-title" "$HOME/.claude/settings.json" 2>/dev/null; then
-    echo "SESSION_TITLE_REGISTERED=1"
+  # Registra só o SessionStart desse hook no settings global (merge idempotente, backup antes).
+  GSET="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+  if [ $DRY_RUN -eq 1 ]; then
+    if [ -f "$GSET" ] && grep -q "team-os-session-title" "$GSET" 2>/dev/null; then
+      echo "SESSION_TITLE_REGISTERED=1"
+    else
+      echo "SESSION_TITLE_REGISTER_PLANNED=1"
+    fi
   else
-    echo "SESSION_TITLE_REGISTER_TODO=1|adicione um hook SessionStart em ~/.claude/settings.json apontando para \$HOME/.claude/hooks/team-os-session-title.sh"
+    python3 - "$GSET" <<'PY'
+import json, os, shutil, sys, time
+path = sys.argv[1]
+cmd = 'bash "$HOME/.claude/hooks/team-os-session-title.sh"'
+data = {}
+if os.path.exists(path):
+    try:
+        raw = open(path, encoding="utf-8").read()
+        data = json.loads(raw) if raw.strip() else {}
+    except Exception:
+        print("SESSION_TITLE_REGISTER_TODO=1|~/.claude/settings.json inválido — não foi tocado; registre o SessionStart à mão")
+        sys.exit(0)
+    if not isinstance(data, dict):
+        print("SESSION_TITLE_REGISTER_TODO=1|~/.claude/settings.json não é um objeto — não foi tocado")
+        sys.exit(0)
+hooks = data.setdefault("hooks", {})
+starts = hooks.setdefault("SessionStart", [])
+if not isinstance(starts, list):
+    print("SESSION_TITLE_REGISTER_TODO=1|hooks.SessionStart não é lista — não foi tocado")
+    sys.exit(0)
+for g in starts:
+    for h in (g or {}).get("hooks", []):
+        if "team-os-session-title.sh" in str(h.get("command", "")):
+            print("SESSION_TITLE_REGISTERED=1")
+            sys.exit(0)
+starts.append({"matcher": "", "hooks": [{"type": "command", "command": cmd}]})
+if os.path.exists(path):
+    shutil.copy2(path, path + ".bak-session-title")
+os.makedirs(os.path.dirname(path), exist_ok=True)
+tmp = path + ".tmp-session-title"
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+os.replace(tmp, path)
+print("SESSION_TITLE_REGISTERED=1")
+PY
   fi
 else
   echo "SESSION_TITLE_HOOK_MISSING=team-os-session-title.sh não encontrado na fonte"

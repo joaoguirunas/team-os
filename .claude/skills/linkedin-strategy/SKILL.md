@@ -1,8 +1,8 @@
 ---
 name: linkedin-strategy
-description: "Método de estratégia orgânica no LinkedIn — posicionamento B2B, tese e pilares, voz do perfil pessoal × página da empresa, cadência, quando usar texto, documento/carrossel PDF, vídeo, artigo, newsletter ou enquete, comentários estratégicos, social selling sem spam e métricas que importam. Use ao planejar pauta, abrir brief ou julgar uma peça do LinkedIn."
-version: "1.0"
-updated: "2026-10-20"
+description: "Método de estratégia orgânica no LinkedIn. Use ao planejar pauta, abrir brief ou julgar uma peça do LinkedIn."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # LinkedIn Strategy — tese, voz e distribuição sem atalho

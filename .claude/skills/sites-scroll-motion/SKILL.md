@@ -1,8 +1,8 @@
 ---
 name: sites-scroll-motion
-description: "Scroll cinematográfico, parallax, animações avançadas e cenas 3D para websites — do CSS puro, Motion e GSAP + ScrollTrigger ao Three.js WebGPU, com prefers-reduced-motion obrigatório. Use ao implementar efeitos de scroll, parallax, seções presas (pin/scrub), animações scroll-triggered ou cenas 3D em sites que pedem experiência imersiva, em Next.js ou Astro."
-version: "1.3"
-updated: "2026-10-20"
+description: "Scroll cinematográfico, parallax, animações avançadas e cenas 3D para websites. Use ao implementar efeitos de scroll, parallax, seções presas (pin/scrub), animações scroll-triggered."
+version: "1.3.1"
+updated: "2026-12-12"
 ---
 
 # Sites Scroll Motion

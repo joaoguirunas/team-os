@@ -1,8 +1,8 @@
 ---
 name: robotics-project-planning
-description: "Planejamento da squad Robotics — o agente não tem mãos (physical gate), resolução exata da placa antes de qualquer pino, matriz de plataforma, plano em etapas E1…En testáveis na bancada, convenções de ids e arquivos, checklist de 5 pontos da story, controle de mudança da pinagem FROZEN e provas por estágio. Use ao começar um projeto de robótica, automação ou IoT, validar story ou mudar pinagem."
-version: "1.0"
-updated: "2026-11-14"
+description: "Planejamento da squad Robotics. Use ao começar um projeto de robótica, automação ou IoT, validar story ou mudar pinagem."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Robotics Project Planning — etapa pequena, prova física, id em tudo

@@ -1,8 +1,8 @@
 ---
 name: seo-bing
-description: "Bing Webmaster Tools + IndexNow — visibilidade no Bing (que alimenta as citações do Microsoft Copilot), dados de links e submissão de URLs via IndexNow. Use para indexação fora do Google (Bing, Yandex, Naver) ou citação no Copilot."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Bing Webmaster Tools + IndexNow. Use para indexação fora do Google (Bing, Yandex, Naver) ou citação no Copilot."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[links|compare|submit|submit-batch|verify-indexnow] <url>"
 metadata:

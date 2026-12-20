@@ -19,7 +19,7 @@
 #   .claude/skills/**                  (exceto presets/custom/ e lixo de runtime: .venv,
 #                                       ms-playwright, runtime-state.json, __pycache__,
 #                                       *.pyc, .DS_Store, Icon?, *.new)
-#   .claude/hooks/*.sh
+#   .claude/hooks/*.sh  e  .claude/hooks/lib/*.sh   (módulo comum dos gates check-*-progress)
 #   README.md CHANGELOG.md CLAUDE.md CONTRIBUTING.md MAINTAINERS.md LICENSE THIRD_PARTY_NOTICES.md VERSION
 # sha256 via python3 hashlib (igual no macOS e no Linux). Bash 3.2-safe.
 
@@ -51,7 +51,8 @@ mode = os.environ["PM_MODE"]
 upstream_arg = os.environ.get("PM_UPSTREAM", "")
 DEFAULT_UPSTREAM = "https://github.com/joaoguirunas/team-os"
 DOCS = ["README.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "LICENSE",
-        "THIRD_PARTY_NOTICES.md", "MAINTAINERS.md", "VERSION"]
+        "THIRD_PARTY_NOTICES.md", "MAINTAINERS.md", "VERSION",
+        "README.en.md", "docs/catalogo-agentes.md", "docs/catalogo-skills.md"]
 JUNK_DIRS = {".venv", "ms-playwright", "__pycache__", "node_modules"}
 CUSTOM_PRESETS = ".claude/skills/team-os-creator/presets/custom/"
 out = os.path.join(root, "pack-manifest.json")
@@ -104,6 +105,13 @@ if os.path.isdir(hdir):
         p = os.path.join(hdir, n)
         if n.endswith(".sh") and os.path.isfile(p) and not os.path.islink(p):
             files[".claude/hooks/" + n] = sha256(p)
+
+ldir = os.path.join(hdir, "lib")      # módulos comuns dos hooks (lib/progress-common.sh)
+if os.path.isdir(ldir):
+    for n in sorted(os.listdir(ldir)):
+        p = os.path.join(ldir, n)
+        if n.endswith(".sh") and os.path.isfile(p) and not os.path.islink(p):
+            files[".claude/hooks/lib/" + n] = sha256(p)
 
 for d in DOCS:
     p = os.path.join(root, d)

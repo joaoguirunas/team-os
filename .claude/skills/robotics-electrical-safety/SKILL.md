@@ -1,8 +1,8 @@
 ---
 name: robotics-electrical-safety
-description: "Régua elétrica da squad Robotics para qualquer placa (Arduino, ESP32, RP2040, STM32, Raspberry Pi) — contrato antes de energizar, níveis lógicos 3.3V ↔ 5V, pinos proibidos por placa, cargas e flyback, desacoplamento, proteção, limite da rede 110/220V e conferência com multímetro. Use ao desenhar ligação, conferir pins.h ou julgar os gates G1–G3."
-version: "1.0"
-updated: "2026-11-14"
+description: "Régua elétrica da squad Robotics para qualquer placa (Arduino, ESP32, RP2040, STM32, Raspberry Pi). Use ao desenhar ligação, conferir pins.h ou julgar os gates G1–G3."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Robotics Electrical Safety — confira o contrato elétrico antes de ligar

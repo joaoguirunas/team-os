@@ -1,8 +1,8 @@
 ---
 name: dev-debugging
-description: "Método de depuração pela causa raiz — reproduzir, localizar (git bisect, logs, breakpoints, hipótese com teste que a derruba), reduzir ao caso mínimo, corrigir a causa e proteger com teste de regressão red-green-revert. Use quando teste falha, build quebra, algo que funcionava parou, chega bug report ou o comportamento não bate com o esperado."
-version: "1.0"
-updated: "2026-10-20"
+description: "Método de depuração pela causa raiz. Use quando teste falha, build quebra, algo que funcionava parou, chega bug report ou o comportamento não bate com o esperado."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Depuração — da falha à causa raiz, com prova

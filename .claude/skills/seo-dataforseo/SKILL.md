@@ -1,8 +1,8 @@
 ---
 name: seo-dataforseo
-description: "Dados de SEO ao vivo via MCP DataForSEO — SERP, keyword research (volume, dificuldade, intenção, tendências), backlinks, on-page, concorrentes, listagens locais, visibilidade em IA (menções em LLMs) e analytics de domínio. Exige o MCP configurado. Use ao pedir 'dataforseo', 'live SERP', 'keyword volume', 'backlink data' ou 'real search data'."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Dados de SEO ao vivo via MCP DataForSEO. Use ao pedir 'dataforseo', 'live SERP', 'keyword volume', 'backlink data' ou 'real search data'."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[command] [query]"
 license: MIT

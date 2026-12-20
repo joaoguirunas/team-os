@@ -1,8 +1,8 @@
 ---
 name: seo-flow
-description: "Integração do framework FLOW — SEO guiado por evidência no ciclo Find → Leverage → Optimize → Win, com prompts por estágio da base FLOW (41 prompts, CC BY 4.0). Use ao pedir 'FLOW', 'seo flow', 'evidence-led SEO' ou prompts de SEO por estágio."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Integração do framework FLOW. Use ao pedir 'FLOW', 'seo flow', 'evidence-led SEO' ou prompts de SEO por estágio."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[stage] [url|topic]"
 license: MIT

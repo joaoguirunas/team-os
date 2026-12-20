@@ -80,7 +80,7 @@ h1_title() { grep -m1 '^# ' "$1" 2>/dev/null | sed 's/^# //'; }
 FOUND=0
 while IFS= read -r f; do
   [ -n "$f" ] || continue
-  rel="${f#$TARGET/}"
+  rel="${f#"$TARGET"/}"
   base="$(basename "$f")"
   kind="$(fm_field "$f" kind)"
   status="$(fm_field "$f" status)"

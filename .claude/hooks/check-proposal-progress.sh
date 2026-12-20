@@ -20,35 +20,17 @@
 #
 # Defensivo: JSON malformado ou sem python3 → exit 0 (nunca quebra o fluxo).
 
-INPUT=$(cat)
+# Parte comum (leitura do payload, python3, coleta do texto da task) em lib/progress-common.sh.
+HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/progress-common.sh
+. "$HOOK_DIR/lib/progress-common.sh" 2>/dev/null || {
+  echo "⚠️ check-proposal-progress.sh: lib/progress-common.sh ausente — rode /team-os-creator *propagate no CT; hook não avaliou a task." >&2
+  exit 0
+}
 
-command -v python3 >/dev/null 2>&1 || exit 0
+progress_init
 
-RESULT=$(printf '%s' "$INPUT" | python3 -c '
-import sys, json, re
-
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    print("OK"); sys.exit(0)
-
-KEYS = {"task_subject", "task_description",
-        "title", "subject", "name", "description", "body", "content", "details", "prompt"}
-
-def collect(obj, acc):
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            if isinstance(v, str) and k in KEYS:
-                acc.append(v)
-            elif isinstance(v, (dict, list)):
-                collect(v, acc)
-    elif isinstance(obj, list):
-        for v in obj:
-            collect(v, acc)
-
-texts = []
-collect(data, texts)
-blob = "\n".join(texts)
+RESULT=$(progress_py '
 
 SQUAD = r"(?:(?:sales|dev|sites|social|traffic|pm|brand|finance|legal|seo|security|robotics|book)/)?"
 
@@ -79,7 +61,7 @@ missing = []
 if not has_pass: missing.append("PASS")
 if not has_user_ok: missing.append("USER_OK")
 print("BLOCK:" + ",".join(missing))
-' 2>&1)
+')
 
 case "$RESULT" in
   BLOCK:*)
@@ -100,6 +82,6 @@ case "$RESULT" in
     exit 2 ;;
   OK) exit 0 ;;
   *)
-    echo "⚠️ check-proposal-progress.sh: python3 falhou (${RESULT:-sem saída}) — hook não avaliou a task." >&2
+    progress_py_failed "check-proposal-progress.sh" "$RESULT"
     exit 0 ;;
 esac

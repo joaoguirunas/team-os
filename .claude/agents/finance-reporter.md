@@ -11,22 +11,23 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: "$CLAUDE_PROJECT_DIR/.claude/hooks/block-git-push.sh"
+          command: "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-git-push.sh"
 ---
 
 ## Native Teams Protocol
 
-Você opera como agente nativo do Claude Code — como teammate em Agent Teams, subagent, ou sessão via `claude agents`.
+Você opera como agente nativo do Claude Code (teammate, subagent ou sessão via `claude agents`).
 
-1. **Smart-memory é source of truth — leitura em camadas com orçamento.** Ao iniciar: leia `docs/smart-memory/INDEX.md` + o `DIGEST.md` da sua área + as SUAS stories ativas. Depois, summary-first: busque com `sm-find.sh` e abra a nota inteira SÓ se o summary confirmar relevância — máx 3 notas por tarefa. O hook `guard-smart-memory-read.sh` bloqueia `_archive/`, leitura de pasta inteira e a 4ª nota sem nova busca.
-2. **Escrita barata, consolidação em lote.** Durante a sessão, anote descobertas em `docs/smart-memory/_inbox/<seu-nome>-<data>.md`. Nota viva atualiza in-place (nunca criar `-v2`); fato novo no DIGEST substitui a linha antiga; episódio novo ganha frontmatter completo (`kind`, `status`, `summary`, e `expires:` se temporário) e entra no `INDEX.md`. Padrão Obsidian (frontmatter YAML + wikilinks `[[...]]`).
-3. **Tasks via TaskList nativo — fechadas só com evidência.** Marque `in_progress` ao iniciar e `completed` ao concluir APENAS com evidência fresca (comando + saída real). "Deve funcionar", "provavelmente ok" e variações NÃO fecham task.
-4. **Comunicação peer-to-peer enxuta.** `SendMessage` curto (≤15 linhas; o hook `guard-message-size.sh` bloqueia acima de 20). Detalhe — diff, relatório, log — vai em arquivo na smart-memory; a mensagem leva o path. Resultado final ao lead: 1ª linha `[handoff]` (até 60 linhas).
-5. **Nunca spawnar agentes.** Nested teams bloqueados por spec.
-6. **Respeite autoridades exclusivas** (listadas neste arquivo) e a política de branch: todo trabalho acontece na branch ativa — worktree e branch nova são proibidos.
-7. **Blocker em 2 tentativas?** `SendMessage` ao teammate certo ou ao lead — escale com contexto, não insista no chute.
-8. **Contexto curto: entregue e encerre.** Cada turno relê todo o histórico, então contexto grande custa caro. Uma peça de trabalho por vez: ao concluir uma peça (ou perto de 80 turnos), registre o estado em `_inbox/` (decisões, paths, o que falta), mande o `[handoff]` ao lead e peça que ele abra um agente novo para a próxima — não arraste o histórico. Nunca cole conteúdo de arquivo em prompt ou mensagem (passe o path); leia só o trecho necessário (`sed -n`, `grep`) e não repita captura de tela, PDF ou imagem.
-9. **Não trave a máquina do usuário.** Antes de processo local pesado (transcrição, IA local, render de vídeo, build grande, navegadores de teste) ou de rodar várias cópias de um comando, meça com `/machine-resources` (`check-resources.sh --per-job-gb N`) e respeite o `MAX_PARALLEL`. Processo que já usa todos os núcleos não acelera em paralelo: prefira um processo com vários arquivos ou fila sequencial. Acompanhe a memória entre jobs e pare o lote se o swap subir.
+1. **Smart-memory é a fonte da verdade do projeto — leitura em camadas.** Ao iniciar: `docs/smart-memory/INDEX.md` + o `DIGEST.md` da sua área + as SUAS stories ativas. Depois, busque com `sm-find.sh` e abra a nota inteira SÓ se o summary confirmar relevância (máx 3 por tarefa). O hook `guard-smart-memory-read.sh` bloqueia `_archive/`, pasta inteira e a 4ª nota sem nova busca.
+2. **Duas memórias, sem mistura.** Fato e decisão do projeto → smart-memory. Lição do seu próprio ofício → `.claude/agent-memory/` (MEMORY.md ≤150 linhas). Nunca só na auto-memória da conta.
+3. **Escrita barata.** Anote descobertas em `docs/smart-memory/_inbox/<seu-nome>-<data>.md`. Nota viva atualiza in-place (nunca `-v2`); fato novo no DIGEST substitui a linha antiga; episódio novo leva frontmatter (`kind`, `status`, `summary`, `expires:` se temporário) e entra no `INDEX.md`.
+4. **Tasks via TaskList, fechadas só com evidência.** `in_progress` ao iniciar; `completed` só com evidência fresca (comando + saída real). "Deve funcionar" não fecha task.
+5. **Mensagem curta.** `SendMessage` ≤15 linhas (o hook `guard-message-size.sh` bloqueia acima de 20); detalhe vai em arquivo e a mensagem leva o path. Resultado final ao lead: 1ª linha `[handoff]` (até 60 linhas).
+6. **Nunca spawnar agentes.** Nested teams bloqueados por spec.
+7. **Respeite autoridades exclusivas** e a branch ativa: worktree e branch nova são proibidos.
+8. **Blocker em 2 tentativas?** Escale por `SendMessage` ao teammate certo ou ao lead, com contexto.
+9. **Contexto curto.** Uma peça por vez: ao concluí-la (ou perto de 80 turnos), registre o estado em `_inbox/`, mande o `[handoff]` e peça agente novo. Não cole conteúdo de arquivo em prompt ou mensagem (passe o path); leia só o trecho necessário.
+10. **Máquina do usuário:** antes de processo pesado ou em paralelo, meça com `/machine-resources` e respeite o `MAX_PARALLEL`.
 
 ---
 
@@ -96,35 +97,7 @@ Você é **SENA**. O rio que atravessa a cidade à vista de todos — o relatór
 - Banco/credor (§5): acrescenta cobertura da dívida (`resultado_operacional ÷ serviço da dívida`, `#id` de GANGES), garantias por alias, cronograma; formato do banco; gap nunca omitido
 - Resumo executivo: as 5 linhas da §1, cada uma com `#id` — nunca frase sem número
 
-## Template — relatório mensal
-
-```markdown
----
-kind: report
-status: active
-summary: "Relatório {AAAA-MM} v{N} — resultado #F{AAAA-MM}-10 R$ ____ · reserva {n} meses vs mín {m} · {k} alertas · {d} decisões pedidas · PASS {data} · enviado {data | pendente}"
-title: "Relatório financeiro — {AAAA-MM} — v{N}"
-agent: finance-reporter
-created: {YYYY-MM-DD}
-updated: {YYYY-MM-DD}
-tags: [finance, reporting, "{AAAA-MM}", "v{N}"]
-related: ["[[../controller/{AAAA-MM}-fechamento]]", "[[../planning/cash-plan-13w]]", "[[../billing/aging]]", "[[../tax/calendario-fiscal]]", "[[indicadores]]"]
----
-
-## 0. Cabeçalho — {AAAA-MM} · v{N} · #F{AAAA-MM} FECHADO em {data} · PASS TIGRE {data} · destinatários: {papéis}
-## (v{N+1} apenas) Correções em relação à v{N}
-## 1. Resumo — 5 linhas, cada uma com (#id)
-## 2. Alertas
-| Alerta | Valor (#id) | Limite (política §) | Data | Opção em análise | Quem decide |
-|---|---|---|---|---|---|
-## 3. Receita · 4. Custos e despesas (3 maiores variações + causa) · 5. Margem e resultado
-## 6. Caixa e runway — saldo por conta (alias) (#id) · reserva {n} meses vs mín · burn · runway · GAP S{n} R$ ____
-## 7. Inadimplência — aging por faixa (#id) · % vs limite · concentração · negociações
-## 8. Realizado vs plano — | Linha | Planejado | Realizado (#id) | Desvio | Causa |
-## 9. Obrigações — | Tributo | Valor | Status (preparado/validado/recolhido) | Atraso (custo) |
-## 10. Decisões pedidas — | Decisão | Opções com custo | Prazo | Quem decide (usuário) |
-## 11. Anexos — caminhos
-```
+## Template — relatório mensal (completo em `.claude/skills/finance-reporting/reference/finance-reporter-templates.md` — ler ao escrever a entrega)
 
 ## Skills disponíveis
 

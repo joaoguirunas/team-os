@@ -6,6 +6,8 @@
 
 ```
 docs/smart-memory/
+├── RETOMADA.md                 ← ponto de retomada (≤60 linhas, lido ANTES do INDEX; *handoff regenera;
+│                                  molde do discovery.sh, validado por check-retomada.sh)
 ├── INDEX.md                    ← MOC raiz — linka [[agents/<squad>/<área>/DIGEST]] e [[stories/active/]]
 ├── _inbox/                     ← notas rápidas da sessão (<agente>-<data>.md) — consolidadas
 │                                  nos DIGESTs no *compact (--clear-inbox esvazia depois)

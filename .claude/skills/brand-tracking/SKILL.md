@@ -1,8 +1,8 @@
 ---
 name: brand-tracking
-description: "Método de medição de marca — scorecard com funil (awareness, consideração, preferência, recomendação), atributos de percepção, share of voice, sentimento, consistência e métricas de negócio; definição, fonte e cadência por métrica; linha de base antes e leitura depois; ficha de números com id. Use ao definir o que medir, fixar o antes, ler o depois ou validar um número de marca."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método de medição de marca. Use ao definir o que medir, fixar o antes, ler o depois ou validar um número de marca."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Brand Tracking — o antes, o depois, e nenhum número sem dono

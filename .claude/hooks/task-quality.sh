@@ -12,7 +12,9 @@
 # Rejeita task com título vago:
 #   • menos de 12 caracteres, OU
 #   • só palavras genéricas (todo, fix, work, task, ajuste, coisa), OU
-#   • sem descrição nenhuma.
+#   • descrição ausente/curta (<20 caracteres) E título curto (<25 caracteres).
+# Passa se a descrição tem ≥20 caracteres OU o título tem ≥25 caracteres (título
+# específico já se explica; não exigir descrição nesse caso).
 #
 # Defensivo: JSON malformado ou payload sem título identificável → exit 0
 # (nunca quebra o fluxo por erro interno do hook).
@@ -25,7 +27,8 @@ reject() {
     echo ""
     echo "Uma task precisa de:"
     echo "  • Título específico (≥ 12 caracteres, dizendo O QUE será feito e ONDE)"
-    echo "  • Descrição de 1-2 frases com contexto suficiente para outro agente executar"
+    echo "  • Descrição ≥ 20 caracteres com contexto para outro agente executar"
+    echo "    (ou um título específico de ≥ 25 caracteres, que dispensa a descrição)"
     echo "  • Critério de done (como saber que terminou)"
     echo ""
     echo "Exemplo ruim:  \"fix\" / \"ajuste\" / \"task 3\""
@@ -78,8 +81,8 @@ if len(title) < 12:
     print("BLOCK:titulo muito curto (menos de 12 caracteres): \"" + title + "\"")
 elif words and all(w in GENERIC or w.isdigit() for w in words):
     print("BLOCK:titulo so com palavras genericas: \"" + title + "\"")
-elif not desc:
-    print("BLOCK:task sem descricao nenhuma")
+elif len(desc) < 20 and len(title) < 25:
+    print("BLOCK:task vaga: titulo curto (<25 caracteres) e descricao ausente ou com menos de 20 caracteres")
 else:
     print("OK")
 ' 2>&1)

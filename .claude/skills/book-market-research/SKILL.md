@@ -1,8 +1,8 @@
 ---
 name: book-market-research
-description: "Método de inteligência de mercado editorial — intenção do livro, demanda e concorrência por categoria na Amazon (ranking com data, vendas só em faixa estimada), palavras do leitor, tendências e BookTok, coleta com Apify sob custo aprovado, mineração de avaliações, padrão dos líderes, 2–3 posições, validação e relatório com M-NN. Use antes do conceito e ao escolher categorias e palavras-chave."
-version: "1.0"
-updated: "2026-11-17"
+description: "Método de inteligência de mercado editorial. Use antes do conceito e ao escolher categorias e palavras-chave."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Book Market Research — quem compra, antes de escrever

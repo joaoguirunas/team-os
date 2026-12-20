@@ -1,8 +1,8 @@
 ---
 name: robotics-motion-control
-description: "Movimento e percepção no microcontrolador — interface única com saturação e rampa, motores DC/servo/stepper e drivers, sensores (ultrassom, ToF, IR, IMU, linha, encoder), PID com anti-windup e sintonia com log, cinemática diferencial e odometria, laço de controle com prazos, comportamentos em camadas e hierarquia de parada. Use ao escrever controle, sensores ou modo autônomo."
-version: "1.0"
-updated: "2026-11-14"
+description: "Movimento e percepção no microcontrolador. Use ao escrever controle, sensores ou modo autônomo."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Controle de movimento — do PWM ao comportamento

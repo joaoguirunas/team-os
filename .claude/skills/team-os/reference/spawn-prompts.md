@@ -20,6 +20,13 @@
  Ao concluir: SendMessage para 'archi' com o path do relatório."
 ```
 
+**Modelo no spawn (exemplo canônico, subagente sem `model` no arquivo):**
+```
+Agent({ subagent_type: "general-purpose", model: "sonnet",
+        prompt: "Leia <path do briefing>. Scope: <paths>. Entregável: <path>. Ao concluir: SendMessage ao lead com o path." })
+```
+Ordem do modelo do subagente: parâmetro `model` no spawn > campo `model` do agente (inclusive `inherit`) > `env.CLAUDE_CODE_SUBAGENT_MODEL` (o `ensure-settings.sh` grava `sonnet` se ausente) > modelo da sessão. `fork` sempre usa o modelo da sessão: em sessão Opus o hook `guard-subagent-model.sh` avisa 1 vez e sugere `general-purpose` com prompt por caminho. Opus explícito (`model: "opus"`) segue possível, como decisão consciente.
+
 ## Plan mode — instrução de spawn
 
 ```

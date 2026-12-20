@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # .claude/hooks/guard-smart-memory-read.sh
-# PreToolUse hook (matcher "Read|Bash") — garantia dura do protocolo "buscar em vez de ler"
-# da smart-memory (L0 → L1 → L2). Registrado no .claude/settings.json pelo ensure-settings.sh.
+# PreToolUse hook (matcher "Read|Grep|Glob|Bash") — freio do protocolo "buscar em vez de ler"
+# da smart-memory (L0 → L1 → L2). É um freio, não uma garantia: pega os caminhos comuns
+# (cat/head/grep -r/find -exec) mas não cobre toda forma de ler um arquivo. Registrado no .claude/settings.json pelo ensure-settings.sh.
 #
 # O que BLOQUEIA (exit 2 + motivo em stderr):
 #   (a) qualquer leitura de docs/smart-memory/_archive/** — Read (file_path) ou Bash com
@@ -10,6 +11,10 @@
 #       `cat docs/smart-memory/**/*.md`), diretório como alvo de leitor, `find docs/smart-memory
 #       -exec cat|head|…`, `find … | xargs cat`, e `grep -r`/`rg` SEM `-l`/`-c`/`-q` sobre uma
 #       pasta de docs/smart-memory (`grep -rl`/`-c`/`-q` é busca → permitido);
+#       Grep e Glob (ferramentas nativas) seguem a mesma lógica: Glob sobre _archive/ → bloqueia (como
+#       `find`); Grep com output_mode "content" sobre _archive/ ou sobre a pasta/glob da smart-memory →
+#       bloqueia; Grep em modo files_with_matches/count (só nomes) e Grep de UM arquivo → permitido
+#       (é busca, como `grep -l`/`grep arquivo`);
 #   (c) orçamento L2: leituras (Read ou leitor no Bash) de notas de docs/smart-memory/** que NÃO
 #       são L0 contam num contador por sessão em ${TMPDIR:-/tmp}/team-os-l2-<session_id>.count
 #       (uma linha por nota distinta — reler a mesma nota não conta de novo). A partir da
@@ -36,6 +41,17 @@ case "$BUDGET" in ''|*[!0-9]*) BUDGET=3 ;; esac
 TMPD="${TMPDIR:-/tmp}"
 TMPD="${TMPD%/}"
 
+# Comando sm-find.sh exato, com o caminho real do script (aspas: pastas têm " | " no nome).
+sm_find_cmd() {
+  local root="${CLAUDE_PROJECT_DIR:-$PWD}" cand
+  for cand in "$root/.claude/skills/team-os/scripts/sm-find.sh" \
+              "$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)/skills/team-os/scripts/sm-find.sh" \
+              "$HOME/.claude/skills/team-os/scripts/sm-find.sh"; do
+    [ -f "$cand" ] && { printf 'bash "%s" "<termo>"' "$cand"; return; }
+  done
+  printf 'bash "%s/.claude/skills/team-os/scripts/sm-find.sh" "<termo>"' "$root"
+}
+
 block_archive() {
   echo "🚫 BLOQUEADO: \`docs/smart-memory/_archive/\` nunca é lido." >&2
   echo "" >&2
@@ -43,7 +59,8 @@ block_archive() {
   echo "" >&2
   echo "O arquivo morto está fora do working set por design (é o ponto da compactação)." >&2
   echo "O que importa dele sobrevive no DIGEST.md da área e nos LEDGERs. Se precisa de um fato" >&2
-  echo "antigo, busque com sm-find.sh e leia a nota viva que o cita — não o _archive/." >&2
+  echo "antigo, busque com o comando abaixo e leia a nota viva que o cita — não o _archive/." >&2
+  echo "  $(sm_find_cmd)" >&2
   exit 2
 }
 
@@ -53,7 +70,7 @@ block_folder() {
   echo "Motivo: $1" >&2
   echo "" >&2
   echo "Protocolo: L0 = INDEX.md + DIGEST.md da área + stories/active/ · L1 = buscar com" >&2
-  echo "  bash \"\$CLAUDE_PROJECT_DIR/.claude/skills/team-os/scripts/sm-find.sh\" \"<termo>\"" >&2
+  echo "  $(sm_find_cmd)" >&2
   echo "L2 = abrir a nota inteira SÓ com summary confirmando (máx ${BUDGET} por tarefa)." >&2
   echo "grep -l / grep -rl (só nomes de arquivo) continuam permitidos — é busca, não leitura." >&2
   exit 2
@@ -64,7 +81,7 @@ block_budget() {
   echo "" >&2
   echo "Motivo: $1" >&2
   echo "" >&2
-  echo "  bash \"\$CLAUDE_PROJECT_DIR/.claude/skills/team-os/scripts/sm-find.sh\" \"<termo>\"" >&2
+  echo "  $(sm_find_cmd)" >&2
   echo "devolve path / kind / status / summary sem abrir nota. Escolha pelo summary e leia só" >&2
   echo "o que confirmar relevância. (L0 — INDEX, DIGESTs, stories ativas, _inbox, project — não conta.)" >&2
   exit 2
@@ -197,6 +214,50 @@ if tool == "Read":
         print("OK"); sys.exit(0)  # Read de diretório falha sozinho; L0 não conta
     v = count_l2(rel, "Read " + rel)
     print(v if v else "OK"); sys.exit(0)
+
+# ── Grep / Glob (ferramentas nativas) ───────────────────────────────────────
+if tool in ("Grep", "Glob"):
+    gpath = ti.get("path", "") or ""
+    gpat = ti.get("pattern", "") or ""
+    gglob = ti.get("glob", "") or ""
+    gpath = gpath if isinstance(gpath, str) else ""
+    gpat = gpat if isinstance(gpat, str) else ""
+    gglob = gglob if isinstance(gglob, str) else ""
+    if tool == "Glob":
+        filt = gpat                      # o padrão do Glob é o filtro de caminho
+    else:
+        filt = gglob                     # o `pattern` do Grep é regex de conteúdo; o filtro é `glob`
+    base = rel_of(gpath) if gpath else None
+    cands = []                           # (rótulo, rel) dos alvos que caem dentro da smart-memory
+    if base is not None:
+        joined = (base.rstrip("/") + "/" + filt) if (filt and base != "") else (filt if base == "" else base)
+        cands.append((gpath, base))
+        if filt:
+            cands.append((gpath + "/" + filt, joined))
+    if filt:
+        r = rel_of(filt)
+        if r is not None:
+            cands.append((filt, r))
+    if not cands:
+        print("OK"); sys.exit(0)
+    def has_archive(rel):
+        return is_archive(rel) or any(seg == "_archive" for seg in rel.split("/"))
+    for lab, rel in cands:
+        if has_archive(rel):
+            if tool == "Glob":
+                print("ARCHIVE:Glob de " + lab); sys.exit(0)
+            if (ti.get("output_mode", "files_with_matches") or "files_with_matches") == "content":
+                print("ARCHIVE:Grep (content) de " + lab); sys.exit(0)
+    if tool == "Glob":
+        print("OK"); sys.exit(0)
+    if (ti.get("output_mode", "files_with_matches") or "files_with_matches") != "content":
+        print("OK"); sys.exit(0)        # só nomes de arquivo (ou contagem): é busca, não leitura
+    for lab, rel in cands:
+        if rel == "" or rel.endswith("/") or is_glob(rel) or is_dir(lab, rel) \
+                or (not looks_like_file(rel) and not is_glob(rel)):
+            print("FOLDER:Grep com output_mode content sobre a pasta docs/smart-memory (%s) — imprime o conteúdo de várias notas. Use files_with_matches (só nomes) ou sm-find.sh." % lab)
+            sys.exit(0)
+    print("OK"); sys.exit(0)
 
 if tool != "Bash":
     print("OK"); sys.exit(0)
@@ -479,6 +540,25 @@ if [ "$TOOL" = "Read" ]; then
       printf '%s\n' "$REL" >> "$CF"
       exit 0 ;;
   esac
+  exit 0
+fi
+
+if [ "$TOOL" = "Grep" ] || [ "$TOOL" = "Glob" ]; then
+  GP="$(json_str path)"; GG="$(json_str glob)"; GPAT="$(json_str pattern)"; GM="$(json_str output_mode)"
+  [ "$TOOL" = "Glob" ] && GG="$GPAT"
+  case "$GP/$GG" in
+    *docs/smart-memory*) : ;;
+    *) case "$GG" in *docs/smart-memory*) : ;; *) exit 0 ;; esac ;;
+  esac
+  case "$GP/$GG" in
+    *_archive*)
+      if [ "$TOOL" = "Glob" ] || [ "$GM" = "content" ]; then block_archive "$TOOL sobre docs/smart-memory/_archive/ (fallback)"; fi ;;
+  esac
+  if [ "$TOOL" = "Grep" ] && [ "$GM" = "content" ]; then
+    case "$GP" in
+      *docs/smart-memory|*docs/smart-memory/) block_folder "Grep content sobre a pasta docs/smart-memory (fallback)" ;;
+    esac
+  fi
   exit 0
 fi
 

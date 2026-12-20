@@ -1,8 +1,8 @@
 ---
 name: security-audit-method
-description: "Método comum da squad Security — escopo autorizado, severidade, filtro do candidato, três estados (confirmado/precisa_validar/rejeitado), refutação cruzada, ledger de cobertura, formato de achado, nunca expor segredo, fechamento só com nova varredura e waiver. Use em toda auditoria, relatório ou fechamento de achado de segurança."
-version: "1.1"
-updated: "2026-10-20"
+description: "Método comum da squad Security. Use em toda auditoria, relatório ou fechamento de achado de segurança."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Método de auditoria de segurança

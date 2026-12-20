@@ -1,8 +1,8 @@
 ---
 name: seo-audit
-description: "Auditoria SEO completa de um site com delegação paralela a subagentes — rastreia até 500 páginas, detecta tipo de negócio, aciona até 14 especialistas e gera health score. Use quando o usuário pedir 'audit', 'auditoria SEO completa', 'analise meu site' ou 'saúde do site'."
-version: "2.3.3"
-updated: "2026-10-20"
+description: "Auditoria SEO completa de um site com delegação paralela a subagentes. Use quando o usuário pedir 'audit', 'auditoria SEO completa', 'analise meu site' ou 'saúde do site'."
+version: "2.3.4"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url]"
 license: MIT

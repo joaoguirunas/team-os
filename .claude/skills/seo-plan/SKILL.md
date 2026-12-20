@@ -1,8 +1,8 @@
 ---
 name: seo-plan
-description: "Planejamento estratégico de SEO para sites novos ou existentes — templates por setor, análise competitiva, estratégia de conteúdo e roadmap de implementação. Use ao pedir 'SEO plan', 'SEO strategy', 'content strategy', 'keyword strategy', 'content calendar', 'site architecture' ou 'SEO roadmap'."
-version: "2.3.1"
-updated: "2026-09-25"
+description: "Planejamento estratégico de SEO para sites novos ou existentes. Use ao pedir 'SEO plan', 'SEO strategy', 'content strategy', 'keyword strategy', 'content calendar', 'site architecture'."
+version: "2.3.2"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[business-type]"
 license: MIT

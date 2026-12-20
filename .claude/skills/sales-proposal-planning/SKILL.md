@@ -1,8 +1,8 @@
 ---
 name: sales-proposal-planning
-description: "Método do planejamento interno de uma proposta ou apresentação — 9 seções (sumário, diagnóstico, enquadramento, roadmap com critério de aceite, estrutura comercial, economia interna, governança, riscos e pendências internos, estrutura do PDF), o que vai ao cliente e o ciclo de aprovação. Use ao planejar proposta, piloto, parceria, permuta ou captação, antes de escrever texto ou montar PDF."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método do planejamento interno de uma proposta ou apresentação. Use ao planejar proposta, piloto, parceria, permuta ou captação, antes de escrever texto ou montar PDF."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Sales Proposal Planning — a planta antes da proposta

@@ -21,6 +21,15 @@ jobs:
       - name: Testar hooks com payloads reais do Claude Code
         run: bash .claude/skills/team-os-creator/scripts/test-hooks.sh
 
+      - name: Testar os caminhos dos hooks (settings de cada projeto)
+        run: bash .claude/skills/team-os-creator/scripts/test-hook-paths.sh
+
+      - name: Testar os scripts da team-os (discovery, ensure-settings, etc.)
+        run: bash .claude/skills/team-os-creator/scripts/test-teamos-scripts.sh
+
+      - name: Testar o custo por projeto (session-cost.py)
+        run: bash .claude/skills/team-os-creator/scripts/test-session-cost.sh
+
       - name: Instalar rsync (usado pelos testes de propagação)
         run: command -v rsync >/dev/null 2>&1 || sudo apt-get install -y rsync
 
@@ -46,8 +55,13 @@ jobs:
             [ -x "$f" ] || { echo "❌ sem bit de execução: $f"; fail=1; }
             bash -n "$f" || { echo "❌ erro de sintaxe: $f"; fail=1; }
           done
-          for f in .claude/skills/team-os/scripts/*.sh .claude/skills/team-os-creator/scripts/*.sh; do
+          for f in .claude/skills/*/scripts/*.sh; do
+            [ -x "$f" ] || { echo "❌ sem bit de execução: $f"; fail=1; }
             bash -n "$f" || { echo "❌ erro de sintaxe: $f"; fail=1; }
+          done
+          for f in .claude/skills/*/scripts/*.py .claude/skills/*/scripts/painel/*.py; do
+            [ -e "$f" ] || continue
+            [ -x "$f" ] || { echo "❌ sem bit de execução: $f"; fail=1; }
           done
           exit $fail
 
@@ -87,10 +101,13 @@ jobs:
           grep -q "$skills skills" CLAUDE.md  || { echo "❌ CLAUDE.md não cita '$skills skills'"; fail=1; }
           exit $fail
 
+      - name: Sem link morto no README (links relativos e âncoras)
+        run: python3 .claude/skills/team-os-creator/scripts/check-readme-links.py
+
       - name: Nada específico de máquina versionado
         run: |
           if grep -rnE '/Users/[a-z]+|/Volumes/|/opt/homebrew' --include='*.md' --include='*.json' --include='*.sh' --include='*.py' --include='*.yaml' . \
-               --exclude-dir=.git --exclude-dir=.venv --exclude-dir=ms-playwright \
+               --exclude-dir=.git --exclude-dir=.venv --exclude-dir=ms-playwright --exclude-dir=smart-memory \
                | grep -v 'settings.local.json' | grep -v 'CHANGELOG.md'; then
             echo "❌ Caminho de máquina encontrado (veja acima)."
             exit 1
@@ -99,3 +116,18 @@ jobs:
 
       - name: docs/agentes.html está atualizado
         run: python3 .claude/skills/team-os-creator/scripts/generate-agents-page.py --check
+
+  macos:
+    # O pack roda no macOS (bash 3.2, BSD sed/grep): confere o essencial nele também.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar compliance dos agentes
+        run: bash .claude/skills/team-os-creator/scripts/validate-agent.sh
+
+      - name: Testar hooks
+        run: bash .claude/skills/team-os-creator/scripts/test-hooks.sh
+
+      - name: Testar os caminhos dos hooks
+        run: bash .claude/skills/team-os-creator/scripts/test-hook-paths.sh

@@ -1,8 +1,8 @@
 ---
 name: doc-to-markdown
-description: "Converter PDF, DOCX, XLSX, PPTX, ODT, RTF e HTML locais em Markdown na própria máquina — pandoc, pdftotext, openpyxl — para o agente ler pelo caminho sem gastar tokens com binário. Nada sai da máquina; PDF escaneado vira pendência de OCR local. Use ao receber extrato, nota, contrato, minuta, planilha ou deck de cliente."
-version: "1.0"
-updated: "2026-10-20"
+description: "Converter PDF, DOCX, XLSX, PPTX, ODT, RTF e HTML locais em Markdown na própria máquina. Use ao receber extrato, nota, contrato, minuta, planilha ou deck de cliente."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Documento → Markdown (local)

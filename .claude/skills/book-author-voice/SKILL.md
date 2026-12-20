@@ -1,8 +1,8 @@
 ---
 name: book-author-voice
-description: "Método para escrever o livro na voz do autor — perfil de voz extraído de amostras reais (áudios, posts, aulas, e-mails), material bruto virando capítulo sem inventar ([PERGUNTA AO AUTOR]), anatomia de capítulo de não ficção, aprovação do autor capítulo a capítulo, sem cara de IA; em ficção, cena, diálogo, ponto de vista e mostrar × contar. Use ao montar voice-profile.md ou redigir CAP-NN."
-version: "1.0"
-updated: "2026-11-17"
+description: "Método para escrever o livro na voz do autor. Use ao montar voice-profile.md ou redigir CAP-NN."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Book Author Voice — o livro soa como o autor falando

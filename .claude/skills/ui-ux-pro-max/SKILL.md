@@ -1,8 +1,8 @@
 ---
 name: ui-ux-pro-max
-description: "UI/UX design intelligence para web, mobile e desktop — banco pesquisável de estilos, paletas, pares de fonte, tipos de produto, regras de UX, presets de movimento e guias por stack. Use ao desenhar, construir, revisar ou corrigir UI/UX (landing page, dashboard, SaaS, app) ou ao escolher estilo, cor e tipografia."
-version: "2.15.0"
-updated: "2026-10-20"
+description: "UI/UX design intelligence para web, mobile e desktop. Use ao desenhar, construir, revisar ou corrigir UI/UX (landing page, dashboard, SaaS, app) ou ao escolher estilo, cor e tipografia."
+version: "2.15.1"
+updated: "2026-12-12"
 source: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
 ---
 

@@ -1,8 +1,8 @@
 ---
 name: deep-research
-description: "Pesquisa multi-fonte com rastreio de citações, persistência de evidências e relatório estruturado. Use quando o usuário pedir 'deep research', 'análise abrangente', 'relatório de pesquisa', 'compare X vs Y', 'tendências' ou 'estado da arte'. Não use para consultas simples, debugging ou perguntas respondidas com 1–2 buscas."
-version: "3.0.1-ct"
-updated: "2026-10-20"
+description: "Pesquisa multi-fonte com rastreio de citações, persistência de evidências e relatório estruturado. Use quando o usuário pedir 'deep research', 'análise abrangente', 'relatório de pesquisa'."
+version: "3.0.2"-ct"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "<tema ou pergunta de pesquisa>"
 ---

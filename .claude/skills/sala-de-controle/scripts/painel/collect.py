@@ -280,6 +280,60 @@ def context(path, ttl=30):
     return v
 
 
+COST_SCRIPT = os.path.normpath(os.path.join(SCRIPTS, "..", "..", "team-os", "scripts", "session-cost.py"))
+_cost = {}  # path -> (epoch, resumo) — preenchido em thread de fundo, nunca trava o painel
+
+
+def _cost_fill(path):
+    try:
+        r = subprocess.run([sys.executable, "-I", COST_SCRIPT, "--project", path, "--days", "7", "--json"],
+                           capture_output=True, text=True, timeout=60)
+        d = json.loads(r.stdout)
+        t = d.get("tokens") or {}
+        tk = sum(t.values()) if isinstance(t, dict) else 0
+        v = ("~US$ %.0f · %.1fM tokens em 7 dias (estimativa)" % (d["usd"], tk / 1e6)) if d.get("status") == "OK" else ""
+    except Exception:
+        v = ""
+    _cost[path] = (time.time(), v)
+
+
+def cost_of(path, ttl=600):
+    """Custo estimado de 7 dias do projeto, lido do session-cost.py (cache 10 min; '' enquanto calcula)."""
+    t, v = _cost.get(path, (0, ""))
+    if time.time() - t > ttl and os.path.isfile(COST_SCRIPT):
+        _cost[path] = (time.time(), v)  # evita disparar duas vezes
+        import threading
+        threading.Thread(target=_cost_fill, args=(path,), daemon=True).start()
+    return v
+
+
+WEIGH_SCRIPT = os.path.normpath(os.path.join(SCRIPTS, "..", "..", "team-os", "scripts", "weigh-memory.sh"))
+_mem = {}  # path -> (epoch, linha de saúde) — thread de fundo, só lê o weigh-memory.sh
+
+
+def _mem_fill(path):
+    v = ""
+    try:
+        r = subprocess.run(["bash", WEIGH_SCRIPT, "--quiet", "--target", path],
+                           capture_output=True, text=True, timeout=60)
+        for ln in r.stdout.splitlines():
+            if ln.startswith("WEIGH_HEALTH="):
+                v = ln[len("WEIGH_HEALTH="):].strip()
+    except Exception:
+        v = ""
+    _mem[path] = (time.time(), v)
+
+
+def memory_health_of(path, ttl=600):
+    """Saúde da memória do projeto (WEIGH_HEALTH do weigh-memory.sh; cache 10 min; '' = saudável ou calculando)."""
+    t, v = _mem.get(path, (0, ""))
+    if time.time() - t > ttl and os.path.isfile(WEIGH_SCRIPT):
+        _mem[path] = (time.time(), v)
+        import threading
+        threading.Thread(target=_mem_fill, args=(path,), daemon=True).start()
+    return v
+
+
 def scan(ttl=3):
     t, v = _cache["scan"]
     if v is None or time.time() - t > ttl:
@@ -476,7 +530,9 @@ def collect(root):
                        "smart_memory": bool(n.get("smart_memory")), "stage": stage_line(ctx),
                        "summary": clean(ctx.get("SUMMARY", ""), 200) if ctx else "",
                        "backlog_open": ctx.get("BACKLOG_OPEN", "") if ctx else "",
-                       "last_touch": ctx.get("LAST_TOUCH", "") if ctx else "", "sessions": []}
+                       "last_touch": ctx.get("LAST_TOUCH", "") if ctx else "", "sessions": [],
+                       "cost": cost_of(n["path"]),
+                       "memory_health": memory_health_of(n["path"]) if n.get("smart_memory") else ""}
 
     events = []
     edges = []

@@ -1,8 +1,8 @@
 ---
 name: copy-humanize
-description: "Checklist para tirar a \"cara de IA\" de texto em pt-BR — tiques estruturais (\"não é X, é Y\", tríades, \"O resultado?\", iscas, emoji-lista, travessão), léxico de clichês, painel manual de 5 sinais, caracteres invisíveis e ajuste por canal (legenda, roteiro, LinkedIn, proposta, anúncio, institucional). Use antes de entregar qualquer texto que alguém vá ler ou ouvir."
-version: "1.1"
-updated: "2026-11-29"
+description: "Checklist para tirar a \"cara de IA\" de texto em pt-BR. Use antes de entregar qualquer texto que alguém vá ler ou ouvir."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Copy Humanize — texto que soa como gente

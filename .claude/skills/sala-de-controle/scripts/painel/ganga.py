@@ -12,7 +12,8 @@ Modelos trocáveis por variável de ambiente: GANGA_LIVE_MODEL, GANGA_TTS_MODEL,
 import html as htmlmod, json, os, re, shutil, subprocess, sys, threading, time, unicodedata
 
 PREFS_FILE = os.path.join(os.path.expanduser("~"), ".claude", "sala-de-controle-ganga.json")
-DEFAULT_PREFS = {"on": False, "mode": "silencioso", "aliases": {}, "voice": "", "mic": "", "daily_minutes": 0, "usage": {}, "usage_why": {}, "wake": True, "notify": {"wait": True, "done": True, "error": True, "hourly": False}, "mac_voice": "Ganga", "clap": True, "auto": True, "auto_next": False, "pause_music": True}
+DEFAULT_PREFS = {"on": False, "mode": "silencioso", "aliases": {}, "voice": "", "mic": "", "daily_minutes": 0, "usage": {}, "usage_why": {}, "wake": True, "notify": {"wait": True, "done": True, "error": True, "hourly": False}, "mac_voice": "Ganga", "clap": True, "auto": True, "auto_next": False, "pause_music": True,
+                 "voz_fim": True, "done_min_busy": 30, "falas_por_hora": 12, "silencio_de": "", "silencio_ate": "", "silenciar_ate": 0}
 LIVE_MODEL = os.environ.get("GANGA_LIVE_MODEL") or "gemini-3.8-live"
 FEMALE_VOICES = ["Kore", "Aoede", "Leda", "Zephyr", "Callirrhoe", "Autonoe", "Despina", "Erinome", "Laomedeia",
                  "Achernar", "Gacrux", "Pulcherrima", "Vindemiatrix", "Sulafat"]
@@ -109,9 +110,21 @@ def _save_prefs(upd):
         p["notify"] = {k: bool(upd["notify"].get(k, p.get("notify", {}).get(k, True))) for k in ("wait", "done", "error", "hourly")}
     if isinstance(upd.get("name"), str):
         save_memory({"name": upd["name"]})
-    for k in ("clap", "auto", "auto_next", "pause_music"):
+    for k in ("clap", "auto", "auto_next", "pause_music", "voz_fim"):
         if isinstance(upd.get(k), bool):
             p[k] = upd[k]
+    # aviso falado de "terminou" (sem tela aberta): tempo mínimo ocupada, cota por hora, horário de silêncio, silêncio temporário
+    if isinstance(upd.get("done_min_busy"), (int, float)) and not isinstance(upd.get("done_min_busy"), bool):
+        p["done_min_busy"] = max(0, min(3600, int(upd["done_min_busy"])))
+    if isinstance(upd.get("falas_por_hora"), (int, float)) and not isinstance(upd.get("falas_por_hora"), bool):
+        p["falas_por_hora"] = max(0, min(120, int(upd["falas_por_hora"])))          # 0 = sem limite
+    for k in ("silencio_de", "silencio_ate"):
+        if isinstance(upd.get(k), str):
+            v = upd[k].strip()
+            p[k] = v if re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", v) else ""
+    if isinstance(upd.get("silenciar_min"), (int, float)) and not isinstance(upd.get("silenciar_min"), bool):
+        m = max(0, min(1440, int(upd["silenciar_min"])))
+        p["silenciar_ate"] = round(time.time() + m * 60, 1) if m else 0         # 0 = tira o silêncio
     if isinstance(upd.get("mac_voice"), str):
         p["mac_voice"] = re.sub(r"[^A-Za-zÀ-ÿ0-9 ()_-]", "", upd["mac_voice"])[:40]
     if isinstance(upd.get("aliases"), dict):
@@ -206,6 +219,10 @@ VOCÊ É UMA ASSISTENTE QUE CONVERSA — não um repassador de pedidos.
    Aí chame mandar_para_sessao: ela NÃO envia — o Claude escreve o pedido completo a partir de toda a conversa e você lê
    o resumo e o destino exato ("Acme · sessão Marketing Ads: ...") e pergunta "posso mandar?". Com o sim dele,
    confirmar_pedido. Se voltar ja_mandado, avise: "Já mandei um pedido para lá há N minutos; mando este também?".
+   NUNCA diga "mandei", "enviei" ou "avisei" antes de a ferramenta voltar com enviado=true (ou confirmar_pedido voltar ok).
+   Se voltar error (opcoes, projeto não encontrado, rede), NÃO diga que mandou: diga que não saiu e, havendo opcoes, pergunte
+   qual (no máximo 3, pelo nome curto). Se o destino for ambíguo, pergunte qual ANTES de qualquer "posso mandar?" ou "beleza".
+   Projeto que você mesma acabou de citar na conversa é o destino: use esse nome exato.
 4. ORDEM DIRETA é a exceção: se ele mandar fazer algo de forma clara e curta ("manda o Livro fechar o PDF agora",
    "pede para o Site trocar o título"), chame mandar_para_sessao com direto=true — sai sem o "posso mandar?". Na dúvida,
    não é direta.
@@ -290,7 +307,7 @@ VOICE_TOOLS = [{"functionDeclarations": [
     {"name": "ver_panorama", "description": "Panorama atual de todos os projetos e sessões da Sala de Controle.",
      "parameters": {"type": "OBJECT", "properties": {"todas": {"type": "BOOLEAN", "description": "true = inclui também as sessões paradas"}}}},
     {"name": "ver_projeto", "description": "Detalhes de um projeto: etapa, sessões, resumo e último relatório.",
-     "parameters": {"type": "OBJECT", "properties": {"nome": {"type": "STRING", "description": "nome ou apelido do projeto, ex.: livro, site, calendário da Claudia"}}, "required": ["nome"]}},
+     "parameters": {"type": "OBJECT", "properties": {"nome": {"type": "STRING", "description": "nome ou apelido do projeto, ex.: livro, site, calendário da Ana"}}, "required": ["nome"]}},
     {"name": "pensar_com_claude", "description": "O Claude analisa a conversa inteira com o contexto da Sala e devolve entendimento, opinião, até 3 sugestões e a pergunta que falta. Demora de 5 a 30 segundos.",
      "parameters": {"type": "OBJECT", "properties": {"pergunta": {"type": "STRING"}}, "required": ["pergunta"]},
      "behavior": "NON_BLOCKING"},
@@ -736,6 +753,11 @@ def match_projects(question, projects, prefs=None):
     qn = _norm(question)
     if not qn:
         return []
+    # nome curto do projeto ("<negócio> | Calendário" → "calendario") idêntico ao que ele disse vence: uma sessão com esse nome
+    # dentro de OUTRO projeto não empata com o projeto que tem esse nome
+    curto = [p for p in projects if _norm(re.sub(r"\(casa da sala\)", "", str(p.get("name", "")).split("|")[-1], flags=re.I)) == qn]
+    if curto:
+        return _prefer(curto)[:3]
     exact = [p for p in projects
              if qn == _norm(p.get("path")) or qn in {_norm(p["name"]), _norm(alias_of(p["name"], prefs))}
              | {_norm(s) for s in p.get("session_names", [])}]

@@ -24,8 +24,10 @@ A Sala mora no CT: rode a partir da raiz do CT (raiz dos projetos = pasta-mãe d
 Fora do CT o painel sobe mesmo assim, com WARN=sala_fora_do_ct.
 Link cruzado: o mapa do pack (/team-os-creator *painel) fica em http://127.0.0.1:8788.
 
-Usage: serve.py [--root <raiz>] [--port 8787] [--bg [--ganga] | --stop | --status]
+Usage: serve.py [--root <raiz>] [--port 8787] [--bg [--abrir | --ganga] | --stop | --status]
   --bg    sobe em segundo plano (pid em ~/.claude/sala-de-controle-painel.pid) e imprime a URL
+  --abrir (com --bg) abre o painel no navegador padrão se nenhuma aba estiver viva e deixa a Ganga DESLIGADA
+          (é como o /sala-de-controle entra: a Ganga só liga quando o usuário pede)
   --ganga (com --bg) liga a Ganga e, se nenhuma aba do painel estiver viva, abre o painel no navegador padrão
           (Chrome ou Safari; o navegador embutido do app não libera o microfone). Não abre a voz: a Ganga fica ligada, ouvindo a palavra e as palmas.
   --stop  derruba o servidor de segundo plano
@@ -39,6 +41,7 @@ sys.path.insert(0, HERE)
 import collect  # noqa: E402
 import ganga  # noqa: E402
 import copilot  # noqa: E402
+import ganga_mic  # noqa: E402
 import assistente  # noqa: E402
 COP = copilot.Copilot(ganga.load_prefs, ganga.tts_wav)
 COP.line_fn = ganga.copilot_line
@@ -103,6 +106,9 @@ def diff_events(prev, cur):
     return ev, seen
 
 
+POKE = threading.Event()      # o hook Stop (ganga-stop.sh) acorda a varredura na hora
+
+
 def refresh_loop(root):
     while True:
         try:
@@ -122,13 +128,22 @@ def refresh_loop(root):
                 sys.stderr.write(f"copilot error: {e}\n")
         except Exception as e:  # nunca derruba o servidor
             sys.stderr.write(f"collect error: {e}\n")
-        time.sleep(1.0)
+        POKE.wait(1.0)
+        POKE.clear()
 
 
 # ---------- smart-memory (leitura segura) ----------
 def known_projects():
     d = STATE["data"] or {}
     return {p["path"]: p for p in d.get("projects", [])}
+
+
+def inside(path, base):
+    """True se `path` é `base` ou está dentro dele (commonpath: '/a/b-evil' NÃO está em '/a/b')."""
+    try:
+        return os.path.commonpath([os.path.realpath(path), os.path.realpath(base)]) == os.path.realpath(base)
+    except ValueError:
+        return False
 
 
 def vault_root(p):
@@ -172,7 +187,7 @@ def vault_tree(base):
             if not f.endswith(".md"):
                 continue
             full = os.path.join(dp, f)
-            if not os.path.realpath(full).startswith(base):
+            if not inside(full, base):
                 continue
             rel = os.path.relpath(full, base)
             try:
@@ -232,7 +247,18 @@ class Summarizer:
                 pass
         self.p = None
 
+    track = False             # só o cérebro da Ganga conta como "pensando" no /api/ganga/state
+
     def ask(self, text, timeout=45):
+        if not self.track:
+            return self._ask(text, timeout)
+        COP.thinking += 1
+        try:
+            return self._ask(text, timeout)
+        finally:
+            COP.thinking = max(0, COP.thinking - 1)
+
+    def _ask(self, text, timeout=45):
         if self.p is None or self.p.poll() is not None or self.uses >= self.MAX_USES:
             self.stop()
             self._start()
@@ -269,6 +295,7 @@ class Summarizer:
 
 WORKER = Summarizer()
 BRAIN = Summarizer(model="sonnet", system=ganga.SYSTEM, max_uses=30)   # a Ganga: só sobe com ela ligada
+BRAIN.track = True
 BRAIN_LOCK = threading.Lock()
 
 
@@ -342,6 +369,53 @@ READS = {}      # pasta do projeto -> (quando, lista mostrada)
 DIAG = {"t": 0, "d": {}}
 LEAD = {"tab": "", "t": 0.0, "mic": False}
 LEAD_LOCK = threading.Lock()
+MIC = ganga_mic.MicArbiter()        # quem tem o microfone: o ouvido deste servidor ou a aba (nunca os dois)
+OUVIDO = {"t": 0.0, "estado": "", "motivo": ""}   # último relatório do processo ganga-ouvido.py
+OUVIDO_PROC = {"p": None, "starts": []}
+PORT = {"n": 8787}
+
+
+def ouvido_start():
+    """Sobe o ouvido (processo filho) com a Ganga ligada. Sem as dependências ele só diz "indisponível" e o motivo."""
+    pr = OUVIDO_PROC["p"]
+    if pr and pr.poll() is None:
+        return
+    now = time.time()
+    OUVIDO_PROC["starts"] = [t for t in OUVIDO_PROC["starts"] if now - t < 3600]
+    if len(OUVIDO_PROC["starts"]) >= 5:      # não fica reiniciando em laço
+        return
+    OUVIDO_PROC["starts"].append(now)
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ganga-ouvido.py")
+    try:
+        OUVIDO_PROC["p"] = subprocess.Popen([ganga_mic.venv_python(), script, "--url", f"http://127.0.0.1:{PORT['n']}", "--parent", str(os.getpid())],
+                                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as e:
+        OUVIDO.update(t=now, estado="indisponivel", motivo="não consegui iniciar o ouvido: " + type(e).__name__)
+
+
+def ouvido_stop():
+    pr, OUVIDO_PROC["p"] = OUVIDO_PROC["p"], None
+    if pr and pr.poll() is None:
+        try:
+            pr.terminate()
+            pr.wait(timeout=3)
+        except Exception:
+            try:
+                pr.kill()
+            except Exception:
+                pass
+    MIC.release("ouvido")
+    OUVIDO.update(t=0.0, estado="", motivo="")
+
+
+def ouvido_state(p):
+    return ganga_mic.view(OUVIDO, MIC.owner(), bool(p.get("on")))
+
+
+def ganga_state():
+    """/api/ganga/state: o estado do ícone mais o do ouvido (microfone de fundo)."""
+    p = ganga.load_prefs()
+    return dict(COP.state(p), ouvido=ouvido_state(p))
 
 
 def shortp(n):
@@ -523,8 +597,7 @@ def agenda_loop():
                         COP.notify("lembrete", f"Tarefa agendada para {i.get('projeto')}: {texto}. Não achei o projeto para mandar.", {"session": "Agenda"})
                 else:
                     COP.notify("lembrete", f"Lembrete: {texto}", {"session": "Agenda", "ask": texto})
-                if not ganga.load_prefs().get("on"):    # Ganga desligada: o lembrete que ele pediu sai mesmo assim, pela voz do Mac
-                    COP.say("Lembrete: " + texto if tipo == "lembrete" else texto or "Tarefa agendada.", voice="Luciana")
+                # Ganga desligada = silêncio total: o lembrete fica só no chat/ícone (o _pump limpa a fila falada quando off)
             if time.time() - last_sum > 3600 and ganga.load_prefs().get("on"):
                 last_sum = time.time()
                 for day in assistente.pending_summaries()[-3:]:
@@ -551,9 +624,11 @@ def set_ganga(upd):
     p = ganga.save_prefs(upd)
     if p["on"] and not before["on"]:
         warm_brain()
+        ouvido_start()
     elif not p["on"] and before["on"]:
         with BRAIN_LOCK:
             BRAIN.stop()
+        ouvido_stop()                 # desligada = microfone fechado, sem processo de escuta
     return p
 
 
@@ -644,6 +719,8 @@ class H(BaseHTTPRequestHandler):
             except ValueError:
                 since = 0
             return self._send(200, {"notices": COP.since(since), "last": COP.seq})
+        if u.path == "/api/ganga/state":
+            return self._send(200, ganga_state())
         if u.path == "/api/ganga/diag":
             return self._send(200, {"idade_s": round(time.time() - DIAG["t"], 1), **DIAG["d"]})
         if u.path == "/api/ganga/orders":
@@ -693,7 +770,7 @@ class H(BaseHTTPRequestHandler):
             if not base or ".." in n.split("/"):
                 return self._send(404, {"error": "nota inválida"})
             full = os.path.realpath(os.path.join(base, n))
-            if not full.startswith(base) or not os.path.isfile(full):
+            if not inside(full, base) or not os.path.isfile(full):
                 return self._send(404, {"error": "nota não encontrada"})
             text = open(full, encoding="utf-8", errors="replace").read()
             fm, body = parse_fm(text)
@@ -786,15 +863,37 @@ def do_POST(self):
             if tab and b.get("quer") and (stale or LEAD["tab"] == tab or (b.get("mic") and not LEAD["mic"])):
                 LEAD.update(tab=tab, t=now, mic=bool(b.get("mic")))
             leader = bool(tab) and LEAD["tab"] == tab
+        wk = b.get("wake") if isinstance(b.get("wake"), dict) else {}
+        aba_surda = wk.get("erro") in ("language-not-supported", "service-not-allowed", "not-allowed") and not wk.get("local", True)
+        if aba_surda and leader and b.get("quer") and b.get("mic") and b.get("on"):
+            leader = False       # aba que não consegue reconhecer a palavra (pt-BR sem suporte no navegador) não prende o microfone: o ouvido escuta
+        elif leader and b.get("quer") and b.get("mic") and b.get("on") and not MIC.claim("aba", now):
+            leader = False       # o ouvido deste servidor está com o microfone: a aba espera ele soltar (um dono por vez)
         if leader or not tab:
             DIAG.update(t=now, d=b)
         return self._send(200, {"ok": True, "leader": leader})
+    if u.path == "/api/ganga/state":          # {"ack": true} = o usuário viu os avisos (painel em foco ou ícone da barra de menu)
+        if isinstance(body, dict) and body.get("ack"):
+            COP.ack()
+        return self._send(200, ganga_state())
     if u.path == "/api/ganga/live":
         COP.live = bool(isinstance(body, dict) and body.get("live"))
         COP.live_at = time.time()
         return self._send(200, {"ok": True})
+    if u.path == "/api/ganga/mic":            # o ouvido pede/solta o microfone (e bate o coração); só com a Ganga ligada
+        b = body if isinstance(body, dict) else {}
+        if b.get("quem") != "ouvido":
+            return self._send(400, {"error": "quem?"})
+        if b.get("acao") == "soltar" or not ganga.load_prefs()["on"]:
+            MIC.release("ouvido")
+            return self._send(200, {"ok": False, "dono": MIC.owner()})
+        return self._send(200, {"ok": MIC.claim("ouvido"), "dono": MIC.owner()})
+    if u.path == "/api/ganga/ouvido":         # relatório do processo do ouvido (estado e motivo de estar indisponível)
+        b = body if isinstance(body, dict) else {}
+        OUVIDO.update(t=time.time(), estado=str(b.get("estado", ""))[:20], motivo=str(b.get("motivo", ""))[:200])
+        return self._send(200, {"ok": True})
     if u.path == "/api/ganga/say":
-        txt = str((body or {}).get("text", ""))[:300] or ("Oi, " + ganga.user_name() + ". Eu sou a Ganga.").replace("Oi, . ", "Oi! ")
+        txt = str((body or {}).get("text", ""))[:600] or ("Oi, " + ganga.user_name() + ". Eu sou a Ganga.").replace("Oi, . ", "Oi! ")
         COP.say(txt, ganga.load_prefs().get("mac_voice") or "Ganga")
         return self._send(200, {"ok": True})
     if u.path == "/api/ganga/link":
@@ -922,6 +1021,10 @@ def do_POST(self):
             c = copilot.confirm(d["id"])
             return self._send(200, {**d, **c, "sent": not c.get("error"), "precisa_sim": False})
         return self._send(200, {**d, "sent": False, "precisa_sim": True, "sala_ouvindo": copilot.sala_listening()})
+    if u.path == "/api/ganga/poke":
+        # hook Stop global: uma sessão parou -> reler já (sem esperar o ciclo de 1 s)
+        POKE.set()
+        return self._send(200, {"ok": True})
     if u.path == "/api/ganga/wake":
         # chamado pelo atalho global (app Atalhos → curl). Liga a Ganga e pede ao painel abrir a voz.
         if not ganga.load_prefs()["on"]:
@@ -985,15 +1088,34 @@ def port_open(port):
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 
-def ganga_up(port):
-    """Liga a Ganga no servidor que já está no ar e garante uma aba do painel no navegador do usuário.
+def painel_velho(port):
+    """True se o servidor no ar não conhece /api/ganga/state (rota do ouvido de fundo, v2.10): código anterior à atualização."""
+    import urllib.request, urllib.error
+    try:
+        urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ganga/state", timeout=3).read()
+        return False
+    except urllib.error.HTTPError as e:
+        return e.code == 404
+    except Exception:
+        return False
+
+
+def ganga_up(port, on=True):
+    """Liga (on=True) ou deixa desligada (on=False) a Ganga no servidor que já está no ar e garante uma aba do painel
+    no navegador do usuário. A Sala entra com on=False (`--abrir`): a Ganga só liga quando ele pede.
     A aba líder manda /api/ganga/diag a cada 4 s: diag recente com microfone = já há painel aberto, não abre outro."""
     import urllib.request
     base = f"http://127.0.0.1:{port}"
     try:
-        req = urllib.request.Request(base + "/api/ganga", data=b'{"on": true}', headers={"Content-Type": "application/json"}, method="POST")
+        req = urllib.request.Request(base + "/api/ganga", data=json.dumps({"on": bool(on)}).encode(), headers={"Content-Type": "application/json"}, method="POST")
         on = json.loads(urllib.request.urlopen(req, timeout=5).read() or b"{}").get("on")
         print(f"GANGA={'on' if on else 'off'}")
+        hook = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ganga-hook.sh")      # G1b: Stop só com a Ganga ligada
+        try:
+            r = subprocess.run(["bash", hook, "on" if on else "off"], capture_output=True, text=True, timeout=10)
+            print((r.stdout.strip().splitlines() or ["GANGA_HOOK=?"])[0])
+        except Exception:
+            pass
     except Exception as e:
         print(f"GANGA=erro|{type(e).__name__}")
         return
@@ -1020,6 +1142,7 @@ def main():
     root = a[a.index("--root") + 1] if "--root" in a else default_root()
     port = int(a[a.index("--port") + 1]) if "--port" in a else 8787
     global PID_FILE
+    PORT["n"] = port
     if port != 8787:                              # um pid por porta: parar um painel de teste não mexe no principal
         PID_FILE = PID_FILE[:-len(".pid")] + f"-{port}.pid"
     if "--stop" in a:
@@ -1036,10 +1159,22 @@ def main():
     if "--bg" in a:
         if not home_is_ct():
             print("WARN=sala_fora_do_ct|a Sala de Controle mora no CT (0 | Centro de Treinamento) — abra a sessão da Sala no CT")
+        if port_open(port) and "--ganga" in a and painel_velho(port):
+            # painel que subiu ANTES de uma atualização do pack: não tem o ouvido de fundo nem o estado novo.
+            # Sem reiniciar, `*ganga on` "liga" um servidor antigo e a Ganga só funciona com a aba aberta.
+            print("WARN=painel_desatualizado|reiniciando o painel para carregar a versão nova")
+            try:
+                os.kill(int(open(PID_FILE).read().strip()), signal.SIGTERM)
+            except Exception as e:
+                print(f"WARN=nao_consegui_parar|{type(e).__name__}: rode serve.py --stop e tente de novo")
+            for _ in range(40):
+                if not port_open(port):
+                    break
+                time.sleep(0.25)
         if port_open(port):
             print(f"ALREADY=1 URL=http://127.0.0.1:{port}")
-            if "--ganga" in a:
-                ganga_up(port)
+            if "--ganga" in a or "--abrir" in a:
+                ganga_up(port, on="--ganga" in a)
             return
         cmd = [sys.executable, os.path.abspath(__file__), "--root", root, "--port", str(port)]
         log = open(LOG_FILE, "ab")
@@ -1050,8 +1185,8 @@ def main():
                 break
             time.sleep(0.25)
         print(f"STARTED=1 PID={p.pid} URL=http://127.0.0.1:{port} ROOT={root}")
-        if "--ganga" in a:
-            ganga_up(port)
+        if "--ganga" in a or "--abrir" in a:
+            ganga_up(port, on="--ganga" in a)
         return
     threading.Thread(target=refresh_loop, args=(root,), daemon=True).start()
     threading.Thread(target=agenda_loop, daemon=True).start()
@@ -1066,7 +1201,9 @@ def main():
     # --stop manda SIGTERM: fecha junto o claude do resumo para não deixar processo órfão
     if ganga.load_prefs()["on"]:
         warm_brain()
-    signal.signal(signal.SIGTERM, lambda *_: (WORKER.stop(), BRAIN.stop(), os._exit(0)))
+    if ganga.load_prefs()["on"]:
+        ouvido_start()
+    signal.signal(signal.SIGTERM, lambda *_: (WORKER.stop(), BRAIN.stop(), ouvido_stop(), os._exit(0)))
     srv = ThreadingHTTPServer(("127.0.0.1", port), H)
     srv.daemon_threads = True
     print(f"painel · http://127.0.0.1:{port} · raiz {root}", flush=True)
@@ -1077,6 +1214,7 @@ def main():
     finally:
         WORKER.stop()
         BRAIN.stop()
+        ouvido_stop()
 
 
 if __name__ == "__main__":

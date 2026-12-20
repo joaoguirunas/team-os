@@ -1,8 +1,8 @@
 ---
 name: seo-sxo
-description: "Search Experience Optimization — lê a SERP do Google ao contrário para detectar descasamento de tipo de página, deriva user stories da intenção de busca e pontua páginas por persona; explica por que páginas bem otimizadas não ranqueiam. Use ao pedir 'SXO', 'page type mismatch', 'SERP analysis', 'persona scoring', 'intent mismatch' ou 'por que minha página não ranqueia'."
-version: "2.4.0"
-updated: "2026-10-20"
+description: "Search Experience Optimization. Use ao pedir 'SXO', 'page type mismatch', 'SERP analysis', 'persona scoring', 'intent mismatch' ou 'por que minha página não ranqueia'."
+version: "2.4.1"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "<url> [keyword]"
 license: MIT

@@ -1,8 +1,8 @@
 ---
 name: book-concept-outline
-description: "Método do conceito e do sumário de um livro — leitor específico e problema, promessa e transformação, tese e ângulo do autor, posicionamento contra comparáveis, testes de título, sumário com CAP-NN, objetivo e tamanho-alvo, plano por etapas em stories e checklist do G1; em ficção, premissa, personagens, arco e bíblia. Use ao idear um livro, escrever concept.md e outline.md ou mudar a estrutura."
-version: "1.1"
-updated: "2026-11-17"
+description: "Método do conceito e do sumário de um livro. Use ao idear um livro, escrever concept.md e outline.md ou mudar a estrutura."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Book Concept & Outline — o livro antes da primeira página

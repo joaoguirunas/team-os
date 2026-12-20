@@ -256,7 +256,8 @@ class Sync:
                 items.append((kind, name, src))
         results = []
         for kind, name, src in items:
-            if self.only and name not in self.only and name.rsplit(".sh", 1)[0] not in self.only:
+            if (self.only and name not in self.only and name.rsplit(".sh", 1)[0] not in self.only
+                    and not name.startswith("lib/")):   # lib/ (módulo comum dos hooks) acompanha sempre
                 results.append((kind, name, "only-skipped"))
                 continue
             if kind == "agent":

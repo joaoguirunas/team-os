@@ -1,8 +1,8 @@
 ---
 name: robotics-ros2-autonomy
-description: "Autonomia com computador embarcado e ROS 2 — quando subir (e quando não), distribuição LTS em ADR, MCU com failsafe próprio + ponte micro-ROS ou serial, nós/tópicos/QoS/launch, TF e URDF com medidas reais, odometria e fusão, SLAM, Nav2, visão, simulação primeiro, bag em todo teste, bringup com systemd e parada fora do ROS. Use em robô com Linux, câmera, mapa ou ROS 2."
-version: "1.0"
-updated: "2026-11-14"
+description: "Autonomia com computador embarcado e ROS 2. Use em robô com Linux, câmera, mapa ou ROS 2."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # ROS 2 e autonomia — simulação primeiro, parada fora do Linux

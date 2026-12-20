@@ -1,8 +1,8 @@
 ---
 name: brand-rollout
-description: "Método de implantação de um reposicionamento — pré-condições (voz e visual com PASS, baseline travada, confirmação do usuário), inventário de ativos (mantém, migra, aposenta), fases interno → transição → externo, checklist por canal, kit de handoff e ledger da virada. Use ao planejar ou conduzir a virada de uma marca nos canais e preparar o material das outras squads."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método de implantação de um reposicionamento. Use ao planejar ou conduzir a virada de uma marca nos canais e preparar o material das outras squads."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Brand Rollout — a virada, na ordem certa, sem executar no canal

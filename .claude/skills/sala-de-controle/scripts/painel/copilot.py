@@ -17,7 +17,9 @@ só o muito sensível (pagar, apagar, push, deploy, produção, senha) fica `ok_
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -83,7 +85,54 @@ def short(name):
     return name.split("|")[-1].strip() if "|" in name else name.replace("(casa da Sala)", "").strip()
 
 
-DONE_MIN_BUSY = 90        # só avisa "terminou" de trabalho que levou pelo menos isso (segundos)
+DONE_MIN_BUSY = 30        # padrão (o ⚙ muda: pref `done_min_busy`): só avisa "terminou" de trabalho que levou pelo menos isso (segundos)
+SPEAK_KINDS_QUIET = ("lembrete", "pronto")     # no modo silencioso, o que ELE pediu
+SPEAK_KINDS_FIM = ("done", "ask")              # ... mais o fim de tarefa e a pergunta, com `voz_fim` ligada
+EXEMPT_QUOTA = ("lembrete", "pronto", "order")  # nunca contam na cota por hora nem no horário de silêncio de aviso comum
+
+
+def _hm(v):
+    try:
+        h, m = str(v).split(":")
+        return int(h) * 60 + int(m)
+    except Exception:
+        return None
+
+
+def in_quiet_hours(p, now=None):
+    """Horário de silêncio (`silencio_de` → `silencio_ate`, "22:00" → "08:00" atravessa a meia-noite) ou silêncio temporário."""
+    now = time.time() if now is None else now
+    if (p.get("silenciar_ate") or 0) > now:
+        return True
+    a, b = _hm(p.get("silencio_de")), _hm(p.get("silencio_ate"))
+    if a is None or b is None or a == b:
+        return False
+    lt = time.localtime(now)
+    cur = lt.tm_hour * 60 + lt.tm_min
+    return (a <= cur < b) if a < b else (cur >= a or cur < b)
+
+
+def speak_cmd(text, voice="Ganga", wav_path=None, plat=None):
+    """Escolhe, com `shutil.which`, o que toca a fala neste sistema. Devolve a lista do comando ou None (sem voz).
+    macOS: afplay (WAV da voz da Ganga) ou say. Linux: paplay/aplay (WAV) ou spd-say / espeak-ng / espeak."""
+    plat = plat or sys.platform
+    w = shutil.which
+    if plat == "darwin":
+        if wav_path and w("afplay"):
+            return ["afplay", wav_path]
+        if w("say"):
+            return ["say", "-r", "190", "--", text] if voice == "Ganga" else ["say", "-v", voice, "-r", "190", "--", text]
+        return None
+    if wav_path:
+        for player in ("paplay", "aplay"):
+            if w(player):
+                return [player, wav_path]
+    if w("spd-say"):
+        return ["spd-say", "-w", "--", text]
+    for tts in ("espeak-ng", "espeak"):
+        if w(tts):
+            return [tts, "--", text]
+    return None
 
 AUTO_NOTE = ("[Copiloto da Ganga — resposta automática; o usuário NÃO foi consultado] ")
 AUTO_GUARD = (" Limite: siga só com o que o usuário já tinha pedido. Não publique, não envie nada para fora, não apague, "
@@ -113,6 +162,7 @@ class Copilot:
         self.lock = threading.Lock()
         self.todo = []            # avisos esperando a vez de serem falados
         self.speaking = False
+        self.saying = 0           # falas avulsas (say) em curso: o ouvido da Ganga não escuta enquanto fala
         self.last_spoken = 0.0
         self.recent = {}          # chave -> epoch (anti-repetição)
         self.autos = {}           # session_id -> [epochs das ações automáticas]
@@ -121,6 +171,10 @@ class Copilot:
         self.live = False         # o painel avisa quando há conversa por voz aberta
         self.live_at = 0.0        # e repete a cada 5 s; sem aviso por 30 s, a conversa acabou (aba fechada)
         self.primed = False
+        self.thinking = 0         # >0 enquanto o cérebro da Ganga responde (serve.py conta)
+        self.speak_until = 0.0    # fim estimado da fala em curso (para o estado "falando")
+        self.spoken_at = []       # epochs das falas de aviso (cota por hora)
+        self.acked = 0            # último aviso que o usuário já viu (painel em foco ou ícone da barra de menu)
 
     # ---------- leitura do estado ----------
     def feed(self, data):
@@ -169,10 +223,11 @@ class Copilot:
             self.primed = True
             return
         active = bool(p.get("on")) and p.get("mode") == "copiloto"
+        fim = bool(p.get("on")) and bool(p.get("voz_fim", True)) and not active      # modo silencioso + voz de fim de tarefa
         notify = p.get("notify", {})
         for kind, text, meta in events:
             if kind == "stopped":
-                if active:                # decidir pode chamar o Gemini: fora do laço de coleta
+                if active or fim:         # decidir pode chamar o Gemini: fora do laço de coleta
                     threading.Thread(target=self._on_stop, args=(meta, p), daemon=True).start()
             elif kind == "resposta":
                 if notify.get("done", True):
@@ -192,6 +247,16 @@ class Copilot:
         """A sessão parou: decide se é nada, continuação (age sozinha), erro (tenta uma vez) ou decisão (chama o usuário)."""
         try:
             tail = meta.get("ask", "")
+            quiet = not (bool(p.get("on")) and p.get("mode") == "copiloto")
+            if quiet:                 # modo silencioso: só "terminou" e "quer saber de você"; nada age sozinho, sem custo de Gemini
+                notify = p.get("notify", {})
+                if needs_reply(tail) and not has_error(tail):
+                    if notify.get("wait", True):
+                        self.notify("ask", f"A sessão {meta['session']} terminou e quer saber de você.", meta)
+                elif notify.get("done", True) and meta.get("busy_s", 0) >= float(p.get("done_min_busy", DONE_MIN_BUSY)):
+                    self.notify("done", f"A sessão {meta['session']} terminou o que estava fazendo.", meta)
+                self._pump(p)
+                return
             d = (self.decide_fn(meta["session"], meta.get("goal", ""), tail) if self.decide_fn else None) or {}
             tipo = d.get("tipo")
             if tipo not in ("nada", "continuar", "erro", "decisao"):          # sem Gemini: regra simples e conservadora
@@ -223,9 +288,9 @@ class Copilot:
             elif tipo == "nada" and p.get("auto_next") and auto_ok and not self._did(meta["session_id"], "proximo"):
                 self._auto(meta, "Se o plano ou o backlog do projeto tem um próximo passo já aprovado, siga para ele. "
                                  "Se não tem, ou se precisar de decisão, responda só com o que falta decidir.", "proximo")
-            elif tipo == "nada" and notify.get("done", True) and meta.get("busy_s", 0) >= DONE_MIN_BUSY:
-                # terminou um trabalho de verdade (não uma resposta rápida): avisa que acabou
-                self.notify("done", f"A sessão {meta['session']} terminou o que estava fazendo.", meta, speak=False)   # só no chat: não gasta voz
+            elif tipo == "nada" and notify.get("done", True) and meta.get("busy_s", 0) >= float(p.get("done_min_busy", DONE_MIN_BUSY)):
+                # terminou um trabalho de verdade (não uma resposta rápida): avisa que acabou, falado (`voz_fim` desliga a fala)
+                self.notify("done", f"A sessão {meta['session']} terminou o que estava fazendo.", meta, speak=bool(p.get("voz_fim", True)))
             self._pump(p)
         except Exception:
             pass
@@ -310,16 +375,34 @@ class Copilot:
             with self.lock:
                 self.todo.clear()
             return
-        if p.get("mode") != "copiloto":       # silencioso: só o que ELE pediu (lembrete, transcrição pronta, pesquisa) é falado
+        if p.get("mode") != "copiloto":       # silencioso: o que ELE pediu (lembrete, transcrição pronta, pesquisa) + fim de tarefa/pergunta
+            ok = SPEAK_KINDS_QUIET + (SPEAK_KINDS_FIM if p.get("voz_fim", True) else ())
             with self.lock:
-                self.todo = [n for n in self.todo if n["kind"] in ("lembrete", "pronto")]
+                self.todo = [n for n in self.todo if n["kind"] in ok]
+        if in_quiet_hours(p, now):            # silêncio: aviso fica só no chat/painel; lembrete que ele pediu ainda toca
+            with self.lock:
+                self.todo = [n for n in self.todo if n["kind"] == "lembrete"]
         live = self.live and now - self.live_at < 30
         with self.lock:
             self.todo = [n for n in self.todo if now - n["epoch"] < 1800]       # aviso com mais de 30 min não é mais falado
             if self.speaking or live or not self.todo or now - self.last_spoken < 6:
                 return
             self.todo.sort(key=lambda n: {"lembrete": 0, "order": 0, "ask": 0, "wait": 1, "error": 2, "resposta": 2, "pronto": 2, "done": 3}.get(n["kind"], 9))
+            cota = int(p.get("falas_por_hora", 12) or 0)
+            self.spoken_at = [t for t in self.spoken_at if now - t < 3600]
+            if cota and len(self.spoken_at) >= cota:                  # cota por hora: o resto fica só no chat
+                self.todo = [n for n in self.todo if n["kind"] in EXEMPT_QUOTA]
+                if not self.todo:
+                    return
             n = self.todo.pop(0)
+            if n["kind"] not in EXEMPT_QUOTA:
+                self.spoken_at.append(now)
+            if n["kind"] == "done":                   # vários "terminou" juntos viram uma fala só: "... e mais N terminaram"
+                outros = [m for m in self.todo if m["kind"] == "done"]
+                self.todo = [m for m in self.todo if m["kind"] != "done"]
+                for m in outros:
+                    m["spoken"] = True
+                n["mais_done"] = len(outros)
             n["mais"] = len(self.todo)
             n["spoken"] = True
             self.speaking = True
@@ -330,6 +413,9 @@ class Copilot:
         sem painel, ou se ele não atender em 8 s, toca a fala com a voz dela no Mac."""
         try:
             line = (self.line_fn(n) if self.line_fn else None) or n["text"]
+            k = n.get("mais_done") or 0
+            if k:
+                line += f" E mais {k} {'terminou' if k == 1 else 'terminaram'}."
             if n.get("mais"):
                 line += f" Depois tenho mais {n['mais']} {'ponto' if n['mais'] == 1 else 'pontos'} para você."
             with self.lock:
@@ -350,36 +436,83 @@ class Copilot:
 
     def say(self, text, voice="Ganga", seq=None):
         """Fala um texto (teste de voz no ⚙). Padrão: a voz da própria Ganga (Gemini TTS) tocada no Mac."""
-        threading.Thread(target=self._say, args=(text, voice, seq), daemon=True).start()
+        self.saying += 1                     # já conta como "falando" enquanto gera a voz (antes de tocar)
+
+        def run():
+            try:
+                self._say(text, voice, seq)
+            finally:
+                self.saying = max(0, self.saying - 1)
+        threading.Thread(target=run, daemon=True).start()
 
     _say_lock = threading.Lock()
+
+    def _run(self, argv, timeout=60):
+        """Único ponto que toca som de verdade (os testes trocam por um falso)."""
+        subprocess.run(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout)
 
     def _say(self, text, voice, seq):
         dur, how = 0.0, "mac"
         wav = self.tts_fn(text) if (voice == "Ganga" and self.tts_fn) else None
         with self._say_lock:                         # uma fala por vez, um arquivo por vez
             try:
+                path = None
                 if wav:
                     path = os.path.join(QDIR, ".aviso.wav")
                     os.makedirs(QDIR, exist_ok=True)
                     with open(path, "wb") as f:
                         f.write(wav)
+                argv = speak_cmd(text, voice, path)
+                if argv is None and path:             # sem player de WAV: cai para a voz de texto do sistema
+                    argv = speak_cmd(text, voice, None)
+                    path = None
+                if argv is None:
+                    return                           # sem voz neste computador: o aviso fica no chat/ícone
+                if path and argv[-1] == path:
                     dur, how = max(0.5, (len(wav) - 44) / 48000), "ganga"
-                    self._mark(seq, how, dur)
-                    subprocess.run(["afplay", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
                 else:
                     dur = max(1.5, len(text) / 14)
-                    self._mark(seq, how, dur)
-                    subprocess.run(["say", "-r", "190", text] if voice == "Ganga" else ["say", "-v", voice, "-r", "190", text],
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+                self.speak_until = time.time() + dur
+                self._mark(seq, how, dur)
+                self._run(argv)
             except Exception:
                 pass
+            finally:
+                self.speak_until = 0.0
 
     def _mark(self, seq, how, dur):
         with self.lock:
             for n in self.notices:
                 if n["seq"] == seq:
                     n.update(voz=how, speak_at=time.time(), dur=round(dur, 1))
+
+    ATTN = ("done", "ask", "wait", "error", "order", "resposta", "pronto")
+
+    def pending(self, now=None):
+        """Avisos que pedem o usuário e ele ainda não viu (últimos 30 min)."""
+        now = now or time.time()
+        with self.lock:
+            return [n for n in self.notices if n["seq"] > self.acked and n["kind"] in self.ATTN and now - n["epoch"] < 1800]
+
+    def ack(self):
+        with self.lock:
+            self.acked = self.seq
+
+    def state(self, p, now=None):
+        """Estado da Ganga para o ícone (aba, barra de menu): desligada · ouvindo · pensando · falando, mais N avisos."""
+        now = now or time.time()
+        if not p.get("on"):
+            est = "desligada"
+        elif self.speaking or self.saying > 0 or self.speak_until > now:
+            est = "falando"
+        elif self.thinking > 0:
+            est = "pensando"
+        else:
+            est = "ouvindo"
+        pend = self.pending(now)
+        last = pend[-1] if pend else (self.notices[-1] if self.notices else None)
+        return {"estado": est, "avisos": len(pend), "ultimo": (last or {}).get("text", ""),
+                "silenciada": in_quiet_hours(p, now), "silenciar_ate": p.get("silenciar_ate") or 0, "seq": self.seq}
 
     def since(self, seq):
         with self.lock:

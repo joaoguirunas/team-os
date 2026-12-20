@@ -1,8 +1,8 @@
 ---
 name: instagram-dm-flows
-description: "Fluxos de DM do Instagram e triagem de comentários — ManyChat por palavra-chave (variantes e teste de colisão, 4 respostas públicas, gate de seguir, mensagem com pergunta para abrir a janela de 24 h, follow-up, D+3 que vende, parada em 7 dias), opt-in de WhatsApp e resposta a comentários. Só escreve; o humano configura. Use ao criar fluxo de palavra-chave ou responder comentários."
-version: "1.0"
-updated: "2026-10-20"
+description: "Fluxos de DM do Instagram e triagem de comentários. Use ao criar fluxo de palavra-chave ou responder comentários."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Instagram DM Flows — palavra-chave, ManyChat e comentários

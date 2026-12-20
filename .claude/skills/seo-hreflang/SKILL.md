@@ -1,8 +1,8 @@
 ---
 name: seo-hreflang
-description: "Auditoria, validação e geração de hreflang e SEO internacional — detecta erros comuns, valida códigos de idioma/região e gera a implementação correta. Use ao pedir 'hreflang', 'i18n SEO', 'SEO internacional', 'multi-language', 'multi-region' ou 'language tags'."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Auditoria, validação e geração de hreflang e SEO internacional. Use ao pedir 'hreflang', 'i18n SEO', 'SEO internacional', 'multi-language', 'multi-region' ou 'language tags'."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url]"
 license: MIT

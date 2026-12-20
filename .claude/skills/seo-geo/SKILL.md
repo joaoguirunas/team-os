@@ -1,8 +1,8 @@
 ---
 name: seo-geo
-description: "Otimizar conteúdo para AI Overviews, ChatGPT search, Perplexity e outras buscas por IA — Generative Engine Optimization (GEO): sinais de menção de marca, acesso de crawlers de IA, llms.txt, citabilidade por passagem e otimização por plataforma. Use ao pedir 'AI Overviews', 'GEO', 'AI search', 'LLM optimization', 'AI citations' ou 'AI visibility'."
-version: "2.4.0"
-updated: "2026-10-20"
+description: "Otimizar conteúdo para AI Overviews, ChatGPT search, Perplexity e outras buscas por IA. Use ao pedir 'AI Overviews', 'GEO', 'AI search', 'LLM optimization', 'AI citations' ou 'AI visibility'."
+version: "2.4.1"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url]"
 license: MIT

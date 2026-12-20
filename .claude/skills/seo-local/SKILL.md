@@ -1,8 +1,8 @@
 ---
 name: seo-local
-description: "SEO local — otimização do Google Business Profile, consistência de NAP, citações, sinais de avaliações, schema local, páginas de localidade, multi-localidade e recomendações por setor; detecta tipo de negócio (loja física, área de atendimento, híbrido). Use ao pedir 'local SEO', 'GBP', 'map pack', 'citations', 'NAP' ou 'multi-location'."
-version: "2.3.1"
-updated: "2026-09-25"
+description: "SEO local. Use ao pedir 'local SEO', 'GBP', 'map pack', 'citations', 'NAP' ou 'multi-location'."
+version: "2.3.2"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url]"
 license: MIT

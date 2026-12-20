@@ -18,42 +18,29 @@
 #   docs/smart-memory/stories/{active,in-review,backlog,done}/<id>-*.md (ou <id>.md).
 # Story referenciada que não existe em lugar nenhum → BLOQUEIA (sem evidência = sem fechamento).
 #
+# Só age se existir docs/smart-memory/stories/ na raiz do projeto (senão exit 0).
 # Raiz do projeto: cwd do JSON → CLAUDE_PROJECT_DIR → pwd.
 # Sem referência a story → exit 0 (não bloqueia tasks genéricas).
 # Defensivo: JSON malformado ou sem python3 → exit 0 (nunca quebra o fluxo).
 
-INPUT=$(cat)
+# Parte comum (leitura do payload, python3, coleta do texto da task) em lib/progress-common.sh.
+HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/progress-common.sh
+. "$HOOK_DIR/lib/progress-common.sh" 2>/dev/null || {
+  echo "⚠️ check-story-progress.sh: lib/progress-common.sh ausente — rode /team-os-creator *propagate no CT; hook não avaliou a task." >&2
+  exit 0
+}
 
-command -v python3 >/dev/null 2>&1 || exit 0
+progress_init
 
-RESULT=$(printf '%s' "$INPUT" | python3 -c '
-import sys, json, os, re, glob
-
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    print("OK"); sys.exit(0)
-
-KEYS = {"task_subject", "task_description",
-        "title", "subject", "name", "description", "body", "content", "details", "prompt"}
-
-def collect(obj, acc):
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            if isinstance(v, str) and k in KEYS:
-                acc.append(v)
-            elif isinstance(v, (dict, list)):
-                collect(v, acc)
-    elif isinstance(obj, list):
-        for v in obj:
-            collect(v, acc)
-
-texts = []
-collect(data, texts)
-blob = "\n".join(texts)
+RESULT=$(progress_py '
 
 cwd = data.get("cwd") if isinstance(data.get("cwd"), str) else ""
 root = cwd if (cwd and os.path.isdir(cwd)) else (os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+
+# Projeto sem docs/smart-memory/stories/ (ex.: o próprio CT) não tem stories: nada a checar.
+if not os.path.isdir(os.path.join(root, "docs", "smart-memory", "stories")):
+    print("OK"); sys.exit(0)
 
 STORY_DIRS = ("active", "in-review", "backlog", "done")
 
@@ -123,7 +110,7 @@ for sid in dict.fromkeys(id_refs):
         print("BLOCK:" + os.path.relpath(files[0], root)); sys.exit(0)
 
 print("OK")
-' 2>&1)
+')
 
 case "$RESULT" in
   BLOCK:*)
@@ -148,6 +135,6 @@ case "$RESULT" in
     exit 2 ;;
   OK) exit 0 ;;
   *)
-    echo "⚠️ check-story-progress.sh: python3 falhou (${RESULT:-sem saída}) — hook não avaliou a task." >&2
+    progress_py_failed "check-story-progress.sh" "$RESULT"
     exit 0 ;;
 esac

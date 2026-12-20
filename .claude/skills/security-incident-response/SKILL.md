@@ -1,8 +1,8 @@
 ---
 name: security-incident-response
-description: "Resposta a incidente de segurança em projetos web — classificação SEV1–SEV4, primeira hora, preservação de evidência, contenção planejada (executada por quem tem autoridade), rotação de credencial sem derrubar o serviço, linha do tempo em UTC e post-mortem com 3–5 correções. Use ao suspeitar ou confirmar vazamento, acesso indevido ou chave exposta."
-version: "1.0"
-updated: "2026-10-07"
+description: "Resposta a incidente de segurança em projetos web. Use ao suspeitar ou confirmar vazamento, acesso indevido ou chave exposta."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Resposta a incidente

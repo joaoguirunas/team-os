@@ -1,8 +1,8 @@
 ---
 name: brand-research
-description: "Método de pesquisa para reposicionamento — auditoria da marca como ela é hoje (promessa por canal, ativos, coerência, percepção externa com citação), mapa de concorrentes e territórios, síntese de públicos na linguagem deles, benchmarks com fonte primária e a regra achado vs. recomendação. Use antes de qualquer decisão de posicionamento, ao auditar uma marca ou mapear concorrentes."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método de pesquisa para reposicionamento. Use antes de qualquer decisão de posicionamento, ao auditar uma marca ou mapear concorrentes."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Brand Research — a marca como ela é, antes da marca como vai ser

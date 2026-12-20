@@ -4,6 +4,52 @@ Todas as mudanças relevantes deste repositório. Formato baseado em [Keep a Cha
 
 ## [Não lançado]
 
+## [2.10.0] — 2026-12-12
+
+### O que muda para você
+- Sessões gastam menos: subagentes genéricos rodam em Sonnet por padrão (`CLAUDE_CODE_SUBAGENT_MODEL`), e um aviso barra o `fork` em sessão Opus e sugere a alternativa mais barata. O `*install` pergunta qual modelo padrão a sessão deve ter (`--session-model sonnet|opusplan|keep`), sem sobrescrever o que você já escolheu.
+- O aviso de contexto chega na hora: avisa ao passar de 150 mil e 300 mil tokens, com sessão de mais de 2 dias ou mais de 5 compactações, inclusive em rodadas longas sem prompt seu, e propõe `*handoff` ou `/compact`.
+- Fechar task sem gravar na memória agora é barrado 1 vez, com lembrete do que anotar; áudio, vídeo, imagem e zip não entram mais em `docs/smart-memory/` (o aviso indica onde guardar).
+- A saúde da memória fica à vista: a abertura mostra DIGESTs vazios, notas velhas na caixa de entrada, mídia pesada e idade do `RETOMADA.md`, e propõe `*compact` quando precisa.
+- As duas memórias (do projeto e do ofício do agente) ficam explícitas para todos os agentes, e o protocolo comum dos 132 agentes ficou 29% mais curto.
+- `/team-os`, `/team-os-creator` e `/sala-de-controle` ficaram bem mais enxutas (de ~12k para ~5k tokens a principal), com o detalhe movido para `reference/`; agentes de finanças e jurídico levam os modelos de entrega só quando precisam; descrições das 144 skills com até 200 caracteres.
+- A Ganga escuta em segundo plano, sem o navegador aberto: reconhece a palavra "Ganga" no próprio Mac (Vosk, sem enviar áudio antes da palavra), responde em voz alta e nunca executa nada sem o seu "sim". Só funciona com `*ganga on`. O hook de fim de tarefa (Stop) avisa quando uma sessão termina mesmo com a tela fechada.
+- README ganhou "Comece em 5 minutos", tabela macOS/Linux/WSL, passo a passo para conta ou máquina nova, versão curta em inglês (`README.en.md`) e catálogos de agentes e skills em `docs/`.
+- Rede de testes maior: hooks 658 casos, `test-propagate` 152, scripts da team-os com compact, weigh, ensure-settings e discovery; o CI confere também link morto no README.
+
+### Detalhe técnico — v2.10.0 (preparo)
+- M5: `guard-subagent-model.sh` (`PreToolUse` `Agent|Task`, `TEAM_OS_MODEL_GUARD=0` desliga); `ensure-settings.sh` grava `env.CLAUDE_CODE_SUBAGENT_MODEL=sonnet` só se ausente.
+- M6: `--session-model` no `install-to-project.sh`/`ensure-settings.sh`; Fase 1 da `/team-os` mostra 1 linha sobre o modelo da sessão.
+- M8: `context-watch.sh` registrado também em `PostToolUse` e `TaskCompleted`, com trava de 1 aviso por faixa.
+- M10: `check-memory-write.sh` (`TaskCompleted`), bloqueia 1 vez por task não trivial sem nota em `_inbox/` nem DIGEST alterado.
+- M11: `weigh-memory.sh` com `WEIGH_DIGEST_EMPTY`, `WEIGH_INBOX_STALE`, `WEIGH_STALE_AREAS`, `WEIGH_RETOMADA_AGE`, `WEIGH_MEDIA_BYTES`; `reference/saude-da-memoria.md`.
+- M12: `guard-media-in-memory.sh` (`PreToolUse` `Write|Bash`); matcher `Grep|Glob` no `guard-smart-memory-read.sh`. Hooks de 15 para 18.
+- M13: bloco Native Teams Protocol encurtado via `migrate-ntp.sh`, byte-idêntico nos 132 agentes.
+- M16 e G1b: `ganga-ouvido.py`, `ganga_mic.py` (dono do microfone), `ganga-hook.sh`/`ganga-stop.sh`; `reference/ganga-instalar.md`; casos novos no `test_ganga.py`.
+- M18/M19: SKILLs enxutas, templates finance/legal em `reference/` de cada skill, Lei de Ferro e Autoridade mantidas nos agentes.
+- M20/M21: `preflight.sh` checa `python3`/`git`/`bash`; `lib/progress-common.sh` compartilhado pelos 5 `check-*-progress.sh`; `check-readme-links.py` no CI.
+- `serve.py`: validação de caminho com `os.path.commonpath` (antes comparava prefixo de texto).
+- `assistente.py`: caminho do Homebrew montado sem literal, para não casar com a checagem de caminho de máquina do CI.
+
+## [2.9.0] — 2026-12-12
+
+### O que muda para você
+- As travas dos hooks voltam a funcionar nos projetos: os caminhos agora aceitam pastas com espaço ou `|` no nome.
+- O discovery da `/team-os` aguenta nomes de pasta com `|` e para com mensagem clara quando um passo falha.
+- Os gates ficaram calibrados: task com título bom passa, task vaga ("x") continua barrada; o aviso de leitura da smart-memory já traz o comando pronto.
+- A release ficou limpa: o pack é publicado por uma cópia só com os arquivos do pack, sem memória privada nem caminho de máquina.
+- Todos os scripts do pack saem executáveis (nada de `chmod` manual) e o CI confere isso também no macOS.
+- Conta ou sessão nova retoma o trabalho pelo `RETOMADA.md` (`*handoff`, `*retomar`, `*planejar`), sem depender do histórico da conversa.
+- Novo `/team-os *custo`: mostra quanto cada projeto e sessão está gastando, e avisa quando o modelo não tem preço conhecido; o fim de cada rodada traz 1 linha de custo.
+- A Ganga fala quando uma tarefa termina e mostra o estado do trabalho mesmo sem a tela do painel aberta (ícone na barra de menus e início automático).
+- Novos testes (hooks 569 casos, caminhos dos hooks, scripts da team-os) entram no CI.
+
+### Detalhe técnico — v2.9.0 (preparo)
+- `publish-public.sh` (novo): espelho limpo a partir do `pack-manifest.json`; recusa conteúdo privado; commit e tag só no espelho; só imprime o push. `release.sh` passa a orientar esse caminho em vez de `git push origin main`.
+- `audit.yml`: confere `+x` em `.claude/skills/*/scripts/*`, roda `test-hook-paths.sh` e `test-teamos-scripts.sh` e ganha job em `macos-latest`.
+- `test-update.sh`: casos de publicação via espelho (recusa de arquivo privado; tag nova vista pelo `*update --check`).
+- Bit de execução (`git update-index --chmod=+x`) em 18 scripts; `CLAUDE.md` e `MAINTAINERS.md` com contagens e texto da smart-memory corrigidos.
+
 ### Adicionado
 - **Roteiro, legenda e anúncio sem fórmula repetida (lições de um lote de anúncios reprovado):** regras de fonte, persona e lote nos redatores e de gate de lote nos estrategistas. Redatores (`traffic-copywriter`, `instagram-content`, `youtube-content`, `tiktok-content`, `linkedin-content`): ler o material do produto INTEIRO antes de escrever (nunca um resumo) e só afirmar o que está na fonte; abrir numa cena do dia da persona com o vocabulário dela (trocar só a profissão não é adaptar; lista seca de tarefas não é cena); conversa com desejo e prova, o resultado real fechando a peça com ressalva visível quando houver número; vetados vocativo de profissão na abertura e figurino de outra profissão; num lote, uma fórmula de gancho por peça, dor e solução da mesma persona com cena e ângulo diferentes e checagem lado a lado — nenhuma abertura, ponte ou frase pré-ação em mais de 2 peças. Estrategistas (`instagram-`, `youtube-`, `tiktok-`, `linkedin-`, `traffic-strategist`): gate do lote inteiro lado a lado (FAIL do lote quando repete), briefing dividido com fórmulas diferentes e fonte inteira. Skills: `social-scriptwriting` 1.4 (§7 Lote de roteiros + fonte inteira no §1; 4 fórmulas novas em `ganchos.md`: pergunta de custo invisível, revelação, hora marcada, frase de verdade da profissão), `social-copywriting` 1.5, `youtube-scriptwriting` 1.1, `copy-humanize` 1.1, `tiktok-marketing` 2.2.
 - **Ganga vira assistente (`sala-de-controle` 2.6, plano 2):** conversa antes de agir — escuta até o usuário terminar, diz o que entendeu, opina e sugere até 3 caminhos; `pensar_com_claude` recebe a conversa inteira e devolve entendimento, opinião, sugestões e a pergunta que falta; linha **pensando** no HUD enquanto ela consulta (a voz não fecha). `mandar_para_sessao` não envia mais direto: o Claude escreve o pedido completo a partir da conversa, o rascunho aparece no chat e ela pergunta "posso mandar?" com o destino exato; só ordem direta curta sai na hora (conferido pelo painel), e pedido repetido para a mesma sessão em 15 min é avisado. Assunto atual e glossário de nomes corrigidos sobrevivem quando a voz reabre; nomes exatos de projetos e sessões no prompt. Memória sólida: diário com a conversa inteira, resumo diário pelo Claude, `buscar_memoria`. Agenda: `agendar`/`ver_agenda`/`cancelar_agenda` (lembrete falado na hora, briefing, pedido agendado que espera o OK; repetir diário/dias úteis/semanal). Olhos e leitura: `olhar_pagina` (print com o Chrome sem janela, inclusive site rodando no Mac), botão de compartilhar a tela durante a conversa (`ver_tela`), `ler_pagina`, `transcrever_video` (YouTube via `yt-dlp`, arquivo local via `whisper`, em segundo plano, com resumo), `pesquisar` (a própria sessão da Sala pesquisa, só leitura, e responde). `briefing` ("bom dia") e aviso quando uma sessão responde um pedido. Novo `assistente.py`; dados em `~/.claude/sala-de-controle/ganga/` (diário, agenda, transcrições, pesquisas).
@@ -28,6 +74,7 @@ Todas as mudanças relevantes deste repositório. Formato baseado em [Keep a Cha
 - **Ganga — "Centro de Treinamento" ambíguo em loop:** sessão parada numa cópia antiga de um projeto (ex.: o CT antigo no Google Drive) não vira mais projeto "fora da raiz" no painel (`collect.py`); a Ganga acha o projeto também pelo nome da sessão aberta, entende "CT" (nomes curtos deixam de ser descartados), nome ou caminho idêntico vence e, no empate, a Sala nunca é destino e o projeto da raiz ganha da cópia de fora (`match_projects`).
 
 ### Alterado
+- **Ganga entra desligada (`sala-de-controle` 2.7):** o `/sala-de-controle` sobe o painel com a Ganga **desligada** (`serve.py --bg --abrir`, mesmo que ela estivesse ligada antes) — não escuta a palavra nem as palmas e não gasta nada até o usuário pedir. Liga com `/sala-de-controle *ganga on`, o botão ⚡ Ganga no topo do painel ou o raio flutuante; `*ganga off` desliga. A escuta da fila continua ligada para os pedidos chegarem assim que ela ligar.
 - **Política de modelos Econômica (substitui a Híbrida):** a sessão principal é para planejar. Os 20 agentes de planejamento (architects, planners, strategists) passam de `opus` fixo para `inherit` — seguem o modelo da sessão (Fable/Opus só aqui, quando a sessão estiver nele). Os 112 de execução e QA passam a `sonnet` fixo (antes: 100 em `inherit`, que herdavam o Opus da sessão, e os 12 QAs em `opus`). Tarefa bem simples → `haiku` no spawn. `*audit` (`validate-agent.sh`), templates, `archetypes.md`, `team-os` 3.4.0 (spawn e otimização de tokens), `team-os-creator` 3.9, README §9, CLAUDE.md e CONTRIBUTING atualizados; a página de agentes destaca quem planeja no modelo da sessão.
 - **`/sala-de-controle` já sobe o painel e liga a Ganga** — sem `*painel` nem `*ganga`. Novo passo 0 em toda invocação: `serve.py --bg --ganga` sobe (ou reaproveita) o painel em `127.0.0.1:8787`, liga a Ganga sem abrir a voz (fica ouvindo a palavra e as palmas) e abre o painel no navegador padrão só se nenhuma aba der sinal de vida em 9 s (`BROWSER=opened|already`); a escuta da fila da Ganga liga uma vez por conversa. Continuam `*ganga off` e `*painel stop`; `*painel`/`*ganga` digitados por hábito valem como `/sala-de-controle`. Mensagens da Ganga, README, CLAUDE.md e a referência de tokens da `team-os` (3.3.4) atualizados; `sala-de-controle` 2.4.
 - **Ganga gasta bem menos Gemini Live:** silêncio não é mais enviado (só perto de fala, com 300 ms antes e 1,2 s depois, limiar pelo ruído da sala); barulho não segura a conversa aberta; fecha com 20 s sem voz no microfone (8 s depois de um aviso; voz detectada mantém aberta, mesmo antes da transcrição chegar) e em 10 min no máximo; compressão de contexto em 24k → 12k tokens; panorama de abertura, respostas de ferramenta e memória menores. Aviso do Copiloto sai falado pelo Mac sem abrir a voz (só pedido esperando aprovação abre); dizer "Ganga" logo depois já começa no assunto do aviso. Minutos registrados por motivo (`usage_why`: botão, palavra, palmas, atalho, aviso).

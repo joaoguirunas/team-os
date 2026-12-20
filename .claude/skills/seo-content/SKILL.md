@@ -1,8 +1,8 @@
 ---
 name: seo-content
-description: "Qualidade de conteúdo e E-E-A-T com avaliação de prontidão para citação por IA, mais limpeza final de rascunho (frases típicas de IA e caracteres Unicode invisíveis). Use ao pedir 'content quality', 'E-E-A-T', 'readability', 'thin content', 'content audit', 'humanize', 'AI phrasing' ou 'remove watermarks'."
-version: "2.3.3"
-updated: "2026-10-20"
+description: "Qualidade de conteúdo e E-E-A-T, prontidão para citação por IA e limpeza de rascunho. Use ao pedir 'content quality', 'E-E-A-T', 'readability', 'thin content', 'humanize' ou 'AI phrasing'."
+version: "2.3.4"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url]"
 license: MIT

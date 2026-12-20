@@ -1,8 +1,8 @@
 ---
 name: social-freepik-generation
-description: "Geração de imagens AI via Freepik para conteúdo social — prompts eficazes, estilos fotográficos e especificações por formato. Use ao gerar fotos e imagens AI para posts, capas ou campanhas, escrever prompts de imagem ou escolher estilo fotográfico por formato de peça."
-version: "1.0"
-updated: "2026-09-04"
+description: "Geração de imagens AI via Freepik para conteúdo social. Use ao gerar fotos e imagens AI para posts, capas ou campanhas, escrever prompts de imagem ou escolher estilo fotográfico por formato de peça."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Social Freepik Generation — Geração de Imagens AI

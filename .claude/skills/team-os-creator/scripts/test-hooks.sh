@@ -210,13 +210,39 @@ for f in "$HOOKS"/*.sh; do
   else FAILED=$((FAILED + 1)); echo "FAIL [$(basename "$f")] não é executável (chmod +x)"; fi
 done
 
+# lib/ dos gates check-*-progress.sh: sintaxe, e hook sem a lib (propagação parcial) degrada para
+# aviso + exit 0 — nunca quebra o fluxo nem bloqueia por engano.
+section "lib/progress-common.sh (módulo comum dos 5 gates)"
+for f in "$HOOKS"/lib/*.sh; do
+  [ -f "$f" ] || continue
+  TOTAL=$((TOTAL + 1))
+  if bash -n "$f" 2>/dev/null; then PASSED=$((PASSED + 1)); echo "PASS [lib/$(basename "$f")] bash -n"
+  else FAILED=$((FAILED + 1)); echo "FAIL [lib/$(basename "$f")] bash -n"; fi
+done
+TOTAL=$((TOTAL + 1))
+if [ -f "$HOOKS/lib/progress-common.sh" ]; then PASSED=$((PASSED + 1)); echo "PASS [lib] progress-common.sh existe"
+else FAILED=$((FAILED + 1)); echo "FAIL [lib] progress-common.sh não existe"; fi
+mkdir -p "$TMP/nolib"
+for g in story social proposal finance legal; do
+  cp "$HOOKS/check-$g-progress.sh" "$TMP/nolib/"
+  NL_OUT=$(printf '%s' '{"task_subject":"Pagar boleto e publicar post no Instagram da story 9.9 contrato assinar","task_description":"x"}' | bash "$TMP/nolib/check-$g-progress.sh" 2>&1); NL_RC=$?
+  TOTAL=$((TOTAL + 1))
+  case "$NL_RC:$NL_OUT" in
+    0:*"lib/progress-common.sh ausente"*) PASSED=$((PASSED + 1)); echo "PASS [check-$g-progress.sh] sem a lib: avisa e sai 0" ;;
+    *) FAILED=$((FAILED + 1)); echo "FAIL [check-$g-progress.sh] sem a lib: esperado aviso + exit 0, obteve rc=$NL_RC out=$NL_OUT" ;;
+  esac
+done
+
 # ── 1. task-quality.sh (TaskCreated) ─────────────────────────────────────────
 section "task-quality.sh"
 H=task-quality.sh
 expect 0 $H "$(task_payload TaskCreated "Corrigir paginação da listagem de campanhas" "A listagem pula a página 2. Done: páginas navegam certo.")" "chaves reais: título+descrição ok"
 expect 2 $H "$(task_payload TaskCreated "fix" "Corrige.")" "chaves reais: título curto"
 expect 2 $H "$(task_payload TaskCreated "ajuste task 3" "descrição qualquer")" "chaves reais: só palavras genéricas"
-expect 2 $H "$(task_payload TaskCreated "Corrigir paginação da listagem de campanhas" "")" "chaves reais: sem descrição"
+expect 0 $H "$(task_payload TaskCreated "Corrigir paginação da listagem de campanhas" "")" "título bom (≥25) sem descrição → passa"
+expect 2 $H "$(task_payload TaskCreated "Ajustar listagem" "")" "título curto (<25) sem descrição → bloqueia"
+expect 2 $H "$(task_payload TaskCreated "Ajustar listagem" "x")" "descrição \"x\" com título curto → bloqueia"
+expect 0 $H "$(task_payload TaskCreated "Ajustar listagem" "Corrige a paginação da página 2.")" "descrição ≥20 com título curto → passa"
 expect 0 $H "$(task_payload_legacy TaskCreated "Corrigir paginação da listagem de campanhas" "Contexto suficiente.")" "fallback title/description ok"
 expect 2 $H "$(task_payload_legacy TaskCreated "todo" "x")" "fallback title curto"
 expect 0 $H '{"hook_event_name":"TaskCreated","foo":"bar"}' "payload sem título identificável → passa"
@@ -239,6 +265,7 @@ expect 2 $H "$(task_payload TaskCompleted "Implementar S1 conforme a story" "Det
 expect 0 $H "$(task_payload TaskCompleted "Configurar bucket S3 na AWS" "Upload de assets.")" "'S3' sem contexto de story → passa (não é id)"
 expect 0 $H "$(task_payload TaskCompleted "Ajustar timeout para 2.5 segundos" "Config.")" "'2.5' sem contexto de story → passa"
 expect 2 $H "$(task_payload_legacy TaskCompleted "Implementar login" "docs/smart-memory/stories/active/S1-login.md")" "fallback title/description com path → bloqueia"
+expect 0 $H "$(task_payload TaskCompleted "Fechar story 1.2" "Só cita story 1.2 num projeto sem stories." "$NOT_A_REPO")" "projeto sem docs/smart-memory/stories/ (CT): 'story 1.2' → passa"
 CPD="/nonexistent-dir"
 expect 2 $H "$(task_payload TaskCompleted "Implementar login" "docs/smart-memory/stories/active/S1-login.md")" "raiz vem do cwd do JSON (CLAUDE_PROJECT_DIR inválido)"
 CPD="$REPO"
@@ -626,7 +653,7 @@ if [ -f "$TDAH_SH" ]; then
 fi
 if [ -n "$OLD_CFG" ]; then export CLAUDE_CONFIG_DIR="$OLD_CFG"; else unset CLAUDE_CONFIG_DIR; fi
 
-# ── 10b. guard-smart-memory-read.sh (PreToolUse Read|Bash) ───────────────────
+# ── 10b. guard-smart-memory-read.sh (PreToolUse Read|Grep|Glob|Bash) ───────────────────
 section "guard-smart-memory-read.sh"
 H=guard-smart-memory-read.sh
 SMD="$REPO/docs/smart-memory"
@@ -645,6 +672,9 @@ sm_bash() {  # <command> [session_id]
 }
 gsm_sid
 expect 2 $H "$(read_payload "$SMD/_archive/2026-Q3/velha.md")" "(a) Read _archive/ com path absoluto → bloqueia"
+GSM_MSG=$(printf '%s' "$(sm_bash 'cat docs/smart-memory/*')" | CLAUDE_PROJECT_DIR="$REPO" TMPDIR="$TMP/tmpd" bash "$HOOKS/$H" 2>&1 >/dev/null)
+TOTAL=$((TOTAL + 1))
+case "$GSM_MSG" in *'sm-find.sh" "<termo>"'*) PASSED=$((PASSED + 1)); echo "PASS [$H] mensagem de bloqueio traz o comando sm-find.sh";; *) FAILED=$((FAILED + 1)); echo "FAIL [$H] mensagem de bloqueio sem comando sm-find.sh: $GSM_MSG";; esac
 expect 2 $H "$(read_payload "docs/smart-memory/_archive/LEDGER.md")" "(a) Read _archive/ com path relativo → bloqueia"
 expect 2 $H "$(read_payload "./docs/smart-memory/agents/../_archive/x.md")" "(a) Read _archive/ via ../ (normalizado) → bloqueia"
 expect 2 $H "$(sm_bash 'cat docs/smart-memory/_archive/2026-Q3/velha.md')" "(a) cat _archive/ → bloqueia"
@@ -690,7 +720,41 @@ for i in 1 2 3 4 5; do
 done
 expect 0 $H "$(read_payload "$REPO/README.md")" "Read fora da smart-memory → passa"
 expect 0 $H "$(sm_bash 'cat README.md && head -3 src/app.ts')" "leitor fora da smart-memory → passa"
-expect 0 $H "$(tool_payload Grep)" "outra ferramenta → passa"
+expect 0 $H "$(tool_payload Grep)" "Grep sem alvo → passa"
+expect 0 $H "$(tool_payload Glob)" "Glob sem alvo → passa"
+expect 0 $H "$(tool_payload WebFetch)" "outra ferramenta → passa"
+# Grep / Glob nativos (matcher Read|Grep|Glob|Bash): mesma lógica do Bash
+gg_payload() {  # <Grep|Glob> <json do tool_input> [session_id]
+  printf '{"session_id":%s,"hook_event_name":"PreToolUse","cwd":%s,"tool_name":%s,"tool_input":%s}' "$(jstr "${3:-$GSM_SID}")" "$(jstr "$REPO")" "$(jstr "$1")" "$2"
+}
+gsm_sid
+expect 2 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory/_archive","output_mode":"content"}')" "(a) Grep content em _archive/ → bloqueia"
+GG_IN='{"pattern":"login","path":'"$(jstr "$SMD/_archive/2026-Q3")"',"output_mode":"content"}'
+expect 2 $H "$(gg_payload Grep "$GG_IN")" "(a) Grep content em _archive/ (absoluto) → bloqueia"
+expect 2 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory","glob":"_archive/**","output_mode":"content"}')" "(a) Grep content com glob _archive/** → bloqueia"
+expect 2 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory","glob":"**/_archive/**/*.md","output_mode":"content"}')" "(a) Grep content com glob **/_archive/** → bloqueia"
+expect 2 $H "$(gg_payload Grep '{"pattern":"login","glob":"docs/smart-memory/_archive/**","output_mode":"content"}')" "(a) Grep content, glob com o caminho todo da _archive → bloqueia"
+expect 0 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory/_archive"}')" "(a) Grep só nomes (padrão files_with_matches) em _archive/ → passa (é busca)"
+expect 0 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory/_archive","output_mode":"count"}')" "(a) Grep count em _archive/ → passa"
+expect 2 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory","output_mode":"content"}')" "(b) Grep content na pasta inteira → bloqueia"
+expect 2 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory/agents/","output_mode":"content"}')" "(b) Grep content numa área (diretório) → bloqueia"
+expect 2 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory","glob":"**/*.md","output_mode":"content","-n":true}')" "(b) Grep content com glob **/*.md → bloqueia"
+expect 0 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory","output_mode":"files_with_matches"}')" "(b) Grep files_with_matches na pasta → passa"
+expect 0 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory"}')" "(b) Grep sem output_mode (padrão = só nomes) → passa"
+expect 0 $H "$(gg_payload Grep '{"pattern":"login","path":"docs/smart-memory/agents/dev/backend/n1.md","output_mode":"content"}')" "Grep content num arquivo só (linhas que casam) → passa"
+expect 0 $H "$(gg_payload Grep '{"pattern":"docs/smart-memory/_archive","path":"src","output_mode":"content"}')" "Grep cujo padrão cita _archive, fora da smart-memory → passa"
+expect 0 $H "$(gg_payload Grep '{"pattern":"login","path":"src","output_mode":"content"}')" "Grep content fora da smart-memory → passa"
+expect 2 $H "$(gg_payload Glob '{"pattern":"docs/smart-memory/_archive/**/*.md"}')" "(a) Glob _archive/** → bloqueia (como find)"
+expect 2 $H "$(gg_payload Glob '{"pattern":"_archive/**","path":"docs/smart-memory"}')" "(a) Glob _archive/** com path → bloqueia"
+GG_IN='{"pattern":"**/_archive/**","path":'"$(jstr "$SMD")"'}'
+expect 2 $H "$(gg_payload Glob "$GG_IN")" "(a) Glob **/_archive/** (path absoluto) → bloqueia"
+expect 0 $H "$(gg_payload Glob '{"pattern":"docs/smart-memory/agents/**/DIGEST.md"}')" "Glob de DIGESTs (lista nomes) → passa"
+expect 0 $H "$(gg_payload Glob '{"pattern":"**/*.md","path":"docs/smart-memory/agents"}')" "Glob de nomes numa área → passa"
+expect 0 $H "$(gg_payload Glob '{"pattern":"src/**/*.ts"}')" "Glob fora da smart-memory → passa"
+for i in 1 2 3 4 5; do
+  expect 0 $H "$(gg_payload Grep '{"pattern":"x","path":"docs/smart-memory","output_mode":"files_with_matches"}')" "Grep/Glob não gastam o orçamento L2 (vez $i)"
+done
+expect 0 $H "$(read_payload "docs/smart-memory/agents/dev/backend/g1.md")" "Grep/Glob não contaram: 1ª nota L2 ainda passa"
 expect 0 $H 'não é json' "JSON inválido → passa (fail-open)"
 
 # ── 10c. guard-message-size.sh (PreToolUse SendMessage) ──────────────────────
@@ -854,6 +918,13 @@ expect 2 $H "$(read_payload docs/smart-memory/agents/dev/backend/f4.md)" "fallba
 expect 0 $H "$(sm_bash 'bash .claude/skills/team-os/scripts/sm-find.sh x')" "fallback: sm-find zera o contador"
 expect 0 $H "$(read_payload docs/smart-memory/agents/dev/backend/f4.md)" "fallback: 4ª nota após sm-find → passa"
 
+expect 2 $H "$(gg_payload Grep '{"pattern":"x","path":"docs/smart-memory/_archive","output_mode":"content"}')" "fallback: Grep content em _archive/ → bloqueia"
+expect 2 $H "$(gg_payload Glob '{"pattern":"docs/smart-memory/_archive/**"}')" "fallback: Glob _archive/** → bloqueia"
+expect 2 $H "$(gg_payload Grep '{"pattern":"x","path":"docs/smart-memory","output_mode":"content"}')" "fallback: Grep content na pasta inteira → bloqueia"
+expect 0 $H "$(gg_payload Grep '{"pattern":"x","path":"docs/smart-memory/_archive"}')" "fallback: Grep só nomes em _archive/ → passa"
+expect 0 $H "$(gg_payload Grep '{"pattern":"x","path":"src","output_mode":"content"}')" "fallback: Grep fora da smart-memory → passa"
+expect 0 $H "$(gg_payload Glob '{"pattern":"src/**/*.ts"}')" "fallback: Glob fora da smart-memory → passa"
+
 H=guard-message-size.sh
 expect_stderr_warning $H "$(msg_payload "$(mk_lines 3)")" "python3 falhou → aviso ⚠️ em stderr"
 expect 0 $H "$(msg_payload "$(mk_lines 20)")" "fallback: 20 linhas → passa"
@@ -901,28 +972,116 @@ expect 2 $H "$(edit_payload Edit "/srv/Meu Disco/X/yarn.lock")" "fallback: lockf
 expect_stderr_warning $H "$(edit_payload Write "$REPO/.env")" "fallback: aviso ⚠️ em stderr"
 TESTPATH="$PATH"
 
-# ── 10d. context-watch.sh (UserPromptSubmit — aviso de contexto grande, nunca bloqueia) ──
+# ── 10d. context-watch.sh (UserPromptSubmit/PostToolUse/TaskCompleted — aviso de contexto, nunca bloqueia) ──
 section "context-watch.sh"
 H=context-watch.sh
-mk_transcript() {  # <arquivo> <contexto em tokens>  — duas linhas do mesmo message.id (usage repetido, como no real)
-  python3 -c 'import json,sys; ctx=int(sys.argv[2]); u={"input_tokens":5,"cache_creation_input_tokens":1000,"cache_read_input_tokens":ctx-1005,"output_tokens":50}
-open(sys.argv[1],"w").write("\n".join(json.dumps({"type":"assistant","message":{"id":"m%d"%i,"usage":u,"content":[]}}) for i in (1,1,2))+"\n")' "$1" "$2"
+mk_transcript() {  # <arquivo> <contexto em tokens> [dias de idade] [nº de compactações] — duas linhas do mesmo message.id (usage repetido, como no real)
+  python3 -c 'import json,sys,datetime
+ctx=int(sys.argv[2]); days=float(sys.argv[3]) if len(sys.argv)>3 else 0.0; ncmp=int(sys.argv[4]) if len(sys.argv)>4 else 0
+u={"input_tokens":5,"cache_creation_input_tokens":1000,"cache_read_input_tokens":ctx-1005,"output_tokens":50}
+ts=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(days=days)).isoformat()
+rows=[{"type":"user","timestamp":ts,"message":{"content":"oi"}}]
+rows+=[{"type":"system","subtype":"compact_boundary","timestamp":ts} for _ in range(ncmp)]
+rows+=[{"type":"assistant","timestamp":ts,"message":{"id":"m%d"%i,"model":"claude-sonnet-5-5","usage":u,"content":[]}} for i in (1,1,2)]
+open(sys.argv[1],"w").write("\n".join(json.dumps(r) for r in rows)+"\n")' "$@"
 }
-cw_payload() { python3 -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"transcript_path":sys.argv[2],"hook_event_name":"UserPromptSubmit","prompt":"segue"}))' "$1" "$2"; }
+cw_payload() {  # <sid> <transcript> [evento]
+  python3 -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"transcript_path":sys.argv[2],"hook_event_name":(sys.argv[3] if len(sys.argv)>3 else "UserPromptSubmit"),"prompt":"segue"}))' "$@"
+}
 mkdir -p "$TMP/tmpd"; rm -f "$TMP"/tmpd/team-os-context-watch-* 2>/dev/null
 OLD_TMPDIR="${TMPDIR:-}"; export TMPDIR="$TMP/tmpd"   # estado do anti-spam isolado: o teste não depende de execuções anteriores
-mk_transcript "$TMP/cw-100k.jsonl" 100000; mk_transcript "$TMP/cw-250k.jsonl" 250000; mk_transcript "$TMP/cw-450k.jsonl" 450000
+mk_transcript "$TMP/cw-100k.jsonl" 100000; mk_transcript "$TMP/cw-160k.jsonl" 160000; mk_transcript "$TMP/cw-250k.jsonl" 250000; mk_transcript "$TMP/cw-450k.jsonl" 450000
+mk_transcript "$TMP/cw-old.jsonl" 50000 3; mk_transcript "$TMP/cw-cmp.jsonl" 50000 0 6; mk_transcript "$TMP/cw-cmp5.jsonl" 50000 0 5
 expect 0 $H "$(cw_payload cwA "$TMP/cw-100k.jsonl")" "100k → exit 0"
 expect_out_empty $H "$(cw_payload cwB "$TMP/cw-100k.jsonl")" "100k → silêncio"
-expect_out_contains $H "$(cw_payload cwC "$TMP/cw-250k.jsonl")" "Contexto grande (250k" "250k → 1º aviso com o tamanho"
-expect_out_empty $H "$(cw_payload cwC "$TMP/cw-250k.jsonl")" "250k de novo (mesma sessão) → anti-spam, silêncio"
-expect_out_contains $H "$(cw_payload cwC "$TMP/cw-450k.jsonl")" "CONTEXTO ENORME (450k" "sobe para 450k → aviso forte"
-expect_out_contains $H "$(cw_payload cwD "$TMP/cw-450k.jsonl")" "hookEventName" "saída é o JSON de hook (UserPromptSubmit)"
+expect_out_contains $H "$(cw_payload cwC "$TMP/cw-160k.jsonl")" "está em 160k tokens" "160k → 1 aviso com o tamanho"
+expect_out_empty $H "$(cw_payload cwC "$TMP/cw-160k.jsonl")" "160k de novo (mesma faixa/sessão) → trava, silêncio"
+expect_out_contains $H "$(cw_payload cwC "$TMP/cw-450k.jsonl")" "está em 450k tokens" "sobe para 450k (faixa 300k) → novo aviso"
+expect_out_empty $H "$(cw_payload cwC "$TMP/cw-450k.jsonl" PostToolUse)" "450k de novo em PostToolUse → trava compartilhada, silêncio"
+expect_out_contains $H "$(cw_payload cwD "$TMP/cw-250k.jsonl" PostToolUse)" "hookEventName\": \"PostToolUse" "PostToolUse → additionalContext do evento"
+expect_out_contains $H "$(cw_payload cwH "$TMP/cw-250k.jsonl" TaskCompleted)" "systemMessage" "TaskCompleted → systemMessage"
+expect_out_contains $H "$(cw_payload cwI "$TMP/cw-250k.jsonl")" "/team-os *handoff" "aviso propõe /team-os *handoff"
+expect_out_contains $H "$(cw_payload cwJ "$TMP/cw-old.jsonl")" "a sessão tem 3.0 dias" "sessão de 3 dias → aviso de idade"
+expect_out_empty $H "$(cw_payload cwJ "$TMP/cw-old.jsonl")" "idade: 2ª chamada → silêncio"
+expect_out_contains $H "$(cw_payload cwK "$TMP/cw-cmp.jsonl")" "compactada 6 vezes" "6 compactações → aviso"
+expect_out_empty $H "$(cw_payload cwL "$TMP/cw-cmp5.jsonl")" "5 compactações → silêncio"
 expect 0 $H "$(cw_payload cwE "$TMP/cw-450k.jsonl")" "aviso nunca bloqueia (exit 0)"
+expect 0 $H "$(cw_payload cwM "$TMP/cw-450k.jsonl" TaskCompleted)" "TaskCompleted com aviso → exit 0 (nunca 2)"
 expect_out_empty $H "$(cw_payload cwF "$TMP/nao-existe.jsonl")" "transcript inexistente → fail-open"
 expect_out_empty $H 'isto nao e json' "JSON inválido → fail-open"
 TEAM_OS_CTX_WATCH=0 expect_out_empty $H "$(cw_payload cwG "$TMP/cw-450k.jsonl")" "TEAM_OS_CTX_WATCH=0 → desligado"
 if [ -n "$OLD_TMPDIR" ]; then export TMPDIR="$OLD_TMPDIR"; else unset TMPDIR; fi
+
+# ── 11. guard-subagent-model.sh (PreToolUse Agent|Task — fork em sessão Opus) ──
+section "guard-subagent-model.sh"
+H=guard-subagent-model.sh
+mk_model_tr() {  # <arquivo> <modelo>
+  python3 -c 'import json,sys
+rows=[{"type":"user","message":{"content":"oi"}},{"type":"assistant","message":{"id":"m1","model":sys.argv[2],"usage":{"input_tokens":5},"content":[]}}]
+open(sys.argv[1],"w").write("\n".join(json.dumps(r) for r in rows)+"\n")' "$1" "$2"
+}
+sm_payload() {  # <sid> <transcript> <subagent_type>
+  python3 -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"transcript_path":sys.argv[2],"hook_event_name":"PreToolUse","tool_name":"Agent","tool_input":{"subagent_type":sys.argv[3],"prompt":"faz x"}}))' "$@"
+}
+mk_model_tr "$TMP/sm-opus.jsonl" "claude-opus-4-8"; mk_model_tr "$TMP/sm-son.jsonl" "claude-sonnet-5-5"
+rm -f "$TMP"/tmpd/team-os-fork-guard-* 2>/dev/null
+OLD_TMPDIR="${TMPDIR:-}"; export TMPDIR="$TMP/tmpd"
+expect 2 $H "$(sm_payload sg1 "$TMP/sm-opus.jsonl" fork)" "fork em sessão Opus → bloqueia (1ª vez)"
+expect 0 $H "$(sm_payload sg1 "$TMP/sm-opus.jsonl" fork)" "fork em Opus, 2ª tentativa → passa"
+expect 0 $H "$(sm_payload sg2 "$TMP/sm-son.jsonl" fork)" "fork em sessão Sonnet → passa"
+expect 0 $H "$(sm_payload sg3 "$TMP/sm-opus.jsonl" general-purpose)" "general-purpose em Opus → passa"
+expect 0 $H "$(sm_payload sg4 "$TMP/nao-existe.jsonl" fork)" "sem transcript → fail-open"
+TEAM_OS_MODEL_GUARD=0 expect 0 $H "$(sm_payload sg5 "$TMP/sm-opus.jsonl" fork)" "TEAM_OS_MODEL_GUARD=0 → passa"
+run_hook $H "$(sm_payload sg6 "$TMP/sm-opus.jsonl" fork)"
+TOTAL=$((TOTAL + 1))
+case "$LAST_OUT" in *general-purpose*) PASSED=$((PASSED + 1)); echo "PASS [$H] mensagem traz a correção pronta (general-purpose)" ;; *) FAILED=$((FAILED + 1)); echo "FAIL [$H] mensagem sem a correção" ;; esac
+expect 0 $H 'isto nao e json' "JSON inválido → fail-open"
+if [ -n "$OLD_TMPDIR" ]; then export TMPDIR="$OLD_TMPDIR"; else unset TMPDIR; fi
+
+# ── 12. check-memory-write.sh (TaskCompleted — nota no _inbox/DIGEST, 1 bloqueio por task) ──
+section "check-memory-write.sh"
+H=check-memory-write.sh
+MREPO="$TMP/repo-mem"; mkdir -p "$MREPO/docs/smart-memory/_inbox" "$MREPO/docs/smart-memory/agents/dev/backend"
+LONG="Implementar o endpoint de pagamentos com validação Zod, testes de integração e documentação em docs/api/ conforme a story"
+mw_payload() {  # <task_id> <teammate> <subject> <descrição>
+  python3 -c 'import json,sys; print(json.dumps({"session_id":"mw","hook_event_name":"TaskCompleted","cwd":sys.argv[5],"task_id":sys.argv[1],"teammate_name":sys.argv[2],"task_subject":sys.argv[3],"task_description":sys.argv[4]}))' "$@" "$MREPO"
+}
+OLD_TMPDIR="${TMPDIR:-}"; export TMPDIR="$TMP/tmpd"; rm -f "$TMP"/tmpd/team-os-memory-gate-* 2>/dev/null
+expect 2 $H "$(mw_payload t1 rex "$LONG" "extra")" "task não trivial sem nota → bloqueia (1ª vez)"
+expect 0 $H "$(mw_payload t1 rex "$LONG" "extra")" "mesma task, 2ª tentativa → passa"
+expect 0 $H "$(mw_payload t2 rex "Corrigir typo" "x")" "task trivial → passa"
+expect 0 $H "$(python3 -c 'import json,sys; print(json.dumps({"session_id":"mw","hook_event_name":"TaskCompleted","cwd":sys.argv[1],"task_id":"t3","task_subject":sys.argv[2],"task_description":"extra"}))' "$MREPO" "$LONG")" "task sem teammate_name → passa"
+printf 'uma linha so\n' > "$MREPO/docs/smart-memory/_inbox/rex-2026-01-01.md"
+expect 2 $H "$(mw_payload t4 rex "$LONG" "extra")" "nota de 1 linha → bloqueia"
+printf 'decisao: usar Zod\npath: src/pay.ts\nfalta: testes e2e\n' > "$MREPO/docs/smart-memory/_inbox/rex-2026-01-01.md"
+expect 0 $H "$(mw_payload t5 rex "$LONG" "extra")" "nota de 3 linhas → passa"
+expect 2 $H "$(mw_payload t6 ana "$LONG" "extra")" "nota de OUTRO agente não vale → bloqueia"
+printf 'estado atual\n' > "$MREPO/docs/smart-memory/agents/dev/backend/DIGEST.md"
+expect 0 $H "$(mw_payload t7 ana "$LONG" "extra")" "DIGEST alterado → passa"
+rm -f "$MREPO/docs/smart-memory/_inbox/"*.md "$MREPO/docs/smart-memory/agents/dev/backend/DIGEST.md"
+TEAM_OS_MEMORY_GATE=0 expect 0 $H "$(mw_payload t8 rex "$LONG" "extra")" "TEAM_OS_MEMORY_GATE=0 → passa"
+expect 0 $H "$(python3 -c 'import json,sys; print(json.dumps({"hook_event_name":"TaskCompleted","cwd":sys.argv[1],"task_id":"t9","teammate_name":"rex","task_subject":sys.argv[2],"task_description":"extra"}))' "$NOT_A_REPO" "$LONG")" "projeto sem smart-memory → passa"
+expect 0 $H 'isto nao e json' "JSON inválido → fail-open"
+if [ -n "$OLD_TMPDIR" ]; then export TMPDIR="$OLD_TMPDIR"; else unset TMPDIR; fi
+
+# ── 13. guard-media-in-memory.sh (PreToolUse Write|Bash — mídia fora da smart-memory) ──
+section "guard-media-in-memory.sh"
+H=guard-media-in-memory.sh
+wr_payload() { python3 -c 'import json,sys; print(json.dumps({"hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":sys.argv[1],"content":"x"}}))' "$1"; }
+expect 2 $H "$(wr_payload "$REPO/docs/smart-memory/_inbox/audio.wav")" "Write .wav em _inbox → bloqueia"
+expect 2 $H "$(wr_payload "$REPO/docs/smart-memory/agents/x/shot.PNG")" "Write .PNG (maiúsculo) → bloqueia"
+expect 2 $H "$(wr_payload "$REPO/docs/smart-memory/pacote.zip")" "Write .zip → bloqueia"
+expect 0 $H "$(wr_payload "$REPO/docs/smart-memory/_inbox/nota.md")" "Write .md → passa"
+expect 0 $H "$(wr_payload "$REPO/docs/builds/audio.wav")" "Write .wav em docs/builds → passa"
+expect 0 $H "$(wr_payload "$REPO/docs/smart-memory/notas-sobre-wav.md")" "nome com 'wav' mas .md → passa"
+expect 2 $H "$(bash_payload "mv ~/Downloads/take1.wav docs/smart-memory/_inbox/")" "Bash mv de mídia para dentro → bloqueia"
+expect 2 $H "$(bash_payload "cp video.mp4 docs/smart-memory/agents/")" "Bash cp .mp4 para dentro → bloqueia"
+expect 2 $H "$(bash_payload "curl -o docs/smart-memory/_inbox/x.jpg https://e.com/x.jpg")" "Bash curl -o .jpg → bloqueia"
+expect 0 $H "$(bash_payload "ls docs/smart-memory/_inbox/ && cat docs/smart-memory/INDEX.md")" "Bash leitura → passa"
+expect 0 $H "$(bash_payload "mv nota.md docs/smart-memory/_inbox/")" "Bash mv de .md → passa"
+expect 0 $H "$(bash_payload "mv take1.wav docs/builds/")" "Bash mv de mídia para docs/builds → passa"
+TEAM_OS_MEDIA_GUARD=0 expect 0 $H "$(wr_payload "$REPO/docs/smart-memory/_inbox/audio.wav")" "TEAM_OS_MEDIA_GUARD=0 → passa"
+expect 0 $H 'isto nao e json' "JSON inválido → fail-open"
 
 # ── Resumo ───────────────────────────────────────────────────────────────────
 echo ""

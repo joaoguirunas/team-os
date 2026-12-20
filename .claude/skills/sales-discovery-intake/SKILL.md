@@ -1,8 +1,8 @@
 ---
 name: sales-discovery-intake
-description: "Transformar reunião, transcrição, resumo ou e-mails com um cliente em ficha de intake — dores priorizadas na linguagem do cliente, stack e processo atual, sinais de compra, objeções, decisor e ponto focal, números declarados e pendências com a pergunta pronta. Use antes de planejar qualquer proposta, ao receber material de reunião ou quando faltar dado do cliente."
-version: "1.0"
-updated: "2026-09-25"
+description: "Transformar reunião, transcrição, resumo ou e-mails com um cliente em ficha de intake. Use antes de planejar qualquer proposta, ao receber material de reunião ou quando faltar dado do cliente."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Sales Discovery Intake — da reunião à ficha

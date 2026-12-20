@@ -1,8 +1,8 @@
 ---
 name: book-production
-description: "Método da diagramação do livro — manuscrito em Markdown (um arquivo por CAP-NN) → Pandoc → PDF de impressão (Typst ou LaTeX) e EPUB 3; formato de página, margens e medianiz pelo número de páginas, sangria, fontes embutidas, elementos pré e pós-textuais, EPUBCheck, Kindle Previewer e build reproduzível com build-log.md. Use ao montar, rodar ou conferir o miolo em PDF e o EPUB."
-version: "1.0"
-updated: "2026-11-17"
+description: "Método da diagramação do livro. Use ao montar, rodar ou conferir o miolo em PDF e o EPUB."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Book Production — o mesmo Markdown vira PDF e EPUB, sempre do mesmo jeito

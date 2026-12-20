@@ -1,8 +1,8 @@
 ---
 name: tiktok-marketing
-description: "Estratégia de TikTok orgânico — pilares de conteúdo, gancho nos 3 primeiros segundos, sons em alta com janela de ~48h, hashtags, cadência, horários e métricas de retenção. Use ao planejar pauta, escrever roteiro ou avaliar desempenho orgânico no TikTok. Anúncios e Spark Ads ficam na traffic-paid-ads-optimization."
-version: "2.2"
-updated: "2026-11-29"
+description: "Estratégia de TikTok orgânico. Use ao planejar pauta, escrever roteiro ou avaliar desempenho orgânico no TikTok. Anúncios e Spark Ads ficam na traffic-paid-ads-optimization."
+version: "2.2.1"
+updated: "2026-12-12"
 ---
 
 # TikTok Marketing — Orgânico

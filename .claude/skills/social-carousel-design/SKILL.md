@@ -1,8 +1,8 @@
 ---
 name: social-carousel-design
-description: "Design de carrosséis para redes sociais — capa de até 6 palavras, slide 2 como segunda capa, uma ideia por slide, recap para print, CTA único, numeração, @ e alt text, produzidos no Stitch. Use ao criar carrossel para Instagram ou LinkedIn, estruturar a sequência de slides, definir capa e CTA final ou validar specs antes da produção."
-version: "1.2"
-updated: "2026-10-20"
+description: "Design de carrosséis para redes sociais. Use ao criar carrossel para Instagram ou LinkedIn, estruturar a sequência de slides, definir capa e CTA final ou validar specs antes da produção."
+version: "1.2.1"
+updated: "2026-12-12"
 ---
 
 # Social Carousel Design — Estrutura e Padrões

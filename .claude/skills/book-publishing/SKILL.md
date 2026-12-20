@@ -1,8 +1,8 @@
 ---
 name: book-publishing
-description: "Método de publicação de livro no Brasil e na Amazon — ISBN pela CBL por formato, código de barras, ficha catalográfica, depósito legal na Biblioteca Nacional, registro de direitos, metadados KDP (palavras-chave, categorias, divulgação de IA, preço e royalty), gráfica ou sob demanda, checklist do G4 e lançamento. Use ao preparar registro, metadados, preço ou lançamento."
-version: "1.0"
-updated: "2026-11-17"
+description: "Método de publicação de livro no Brasil e na Amazon. Use ao preparar registro, metadados, preço ou lançamento."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Book Publishing — o agente prepara, o autor publica

@@ -150,7 +150,8 @@ report_orphans() {
     if [ -n "$hits" ]; then
       n=$((n + 1))
       echo "ORPHAN_LINK: [[${stem}]] ainda referenciado em:"
-      echo "$hits" | sed "s#^$SM/#  - #"
+      # sem sed com $SM interpolado: "[1]", "." ou "|" no caminho do projeto virariam regex
+      printf '%s\n' "$hits" | while IFS= read -r hit; do echo "  - ${hit#"$SM"/}"; done
     fi
   done <<EOF
 $MOVED_STEMS
@@ -165,7 +166,7 @@ report_inbox() {
     while IFS= read -r f; do
       [ -n "$f" ] || continue
       n=$((n + 1))
-      echo "INBOX: ${f#$SM/}"
+      echo "INBOX: ${f#"$SM"/}"
     done <<EOF
 $(find "$SM/_inbox" -maxdepth 1 -type f -name '*.md' 2>/dev/null | sort)
 EOF
@@ -281,7 +282,7 @@ archive_cold() {
     case "$base" in DIGEST.md|INDEX.md|LEDGER.md|README.md) continue ;; esac
     k="$(fm_field "$f" kind)"
     case "$k" in reference|digest) continue ;; esac
-    rel="${f#$SM/}"
+    rel="${f#"$SM"/}"
     # nunca tocar stories/ fora de done (active/in-review/backlog são do fluxo de stories)
     # nem project/ e decisions/ (contrato do header: estado permanente, nunca arquivado)
     # _inbox/ é do fluxo de consolidação (--clear-inbox) — o modo padrão não o toca
@@ -371,7 +372,7 @@ if [ "$DRY" -eq 1 ]; then
   echo "DRY-RUN: arquivaria $COUNT story(ies) de stories/done/ → _archive/$QDIR/stories-done/"
   echo "         e registraria cada uma em stories/done/LEDGER.md"
   find "$DONE_DIR" -maxdepth 1 -type f -name '*.md' ! -name 'LEDGER.md' 2>/dev/null \
-    | sed "s#$DONE_DIR/#  - #"
+    | sed 's#.*/#  - #'
   CNT_STORIES=$COUNT
   archive_cold
   report_inbox

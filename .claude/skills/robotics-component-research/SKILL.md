@@ -1,8 +1,8 @@
 ---
 name: robotics-component-research
-description: "Pesquisa de componentes da squad Robotics — ledger de afirmações (achado × leitura, datasheet com página e revisão), tabela de limites elétricos, armadilhas de peças comuns de hobby, como reconhecer falsificação, maturidade de biblioteca, ficha de compra com versão exata e alternativa, e contrato do que foi e não foi verificado. Use antes de escolher ou comprar peça e ao ler um dossiê."
-version: "1.0"
-updated: "2026-11-14"
+description: "Pesquisa de componentes da squad Robotics. Use antes de escolher ou comprar peça e ao ler um dossiê."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Robotics Component Research — datasheet, página e revisão, ou é palpite

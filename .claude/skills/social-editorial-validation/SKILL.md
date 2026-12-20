@@ -1,8 +1,8 @@
 ---
 name: social-editorial-validation
-description: "Validação editorial de conteúdo social comum às plataformas — checklist de qualidade, alinhamento estratégico, compliance, valor original × repetitivo, divulgação de mídia sintética e direitos de mídia. Use ao revisar conteúdo antes de publicar, validar alinhamento com a estratégia da marca, checar compliance ou emitir aprovação editorial de posts e campanhas."
-version: "1.3"
-updated: "2026-10-20"
+description: "Validação editorial de conteúdo social comum às plataformas. Use ao revisar conteúdo antes de publicar, validar alinhamento com a estratégia da marca, checar compliance."
+version: "1.3.1"
+updated: "2026-12-12"
 ---
 
 # Social Editorial Validation — checklist comum das plataformas

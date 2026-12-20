@@ -1,0 +1,9 @@
+{
+  "_aviso": "ESTIMATIVA. Precos em US$ por 1 milhao de tokens, de referencia publica; assinatura nao cobra por token. Edite aqui se os precos mudarem.",
+  "atualizado_em": "2026-12-12",
+  "modelos": {
+    "opus":   {"input": 5.0, "cache_write": 6.25, "cache_read": 0.5, "output": 25.0},
+    "sonnet": {"input": 3.0, "cache_write": 3.75, "cache_read": 0.3, "output": 15.0},
+    "haiku":  {"input": 1.0, "cache_write": 1.25, "cache_read": 0.1, "output": 5.0}
+  }
+}

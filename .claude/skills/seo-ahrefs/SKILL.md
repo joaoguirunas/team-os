@@ -1,8 +1,8 @@
 ---
 name: seo-ahrefs
-description: "Analista da API Ahrefs via MCP @ahrefs/mcp — referring domains, backlinks, keywords orgânicas e Content Explorer. Combina com seo-backlinks para ponderação de confiança multi-fonte. Use ao pedir dados Ahrefs, DR/UR ou backlinks ao vivo."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Analista da API Ahrefs via MCP @ahrefs/mcp. Use ao pedir dados Ahrefs, DR/UR ou backlinks ao vivo."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[metrics|backlinks|organic|content] <url|topic>"
 metadata:

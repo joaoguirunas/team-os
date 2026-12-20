@@ -1,8 +1,8 @@
 ---
 name: sales-pricing-payback
-description: "Economia de propostas comerciais — preço vs. equivalente de tabela, desconto efetivo e seu custo, breakeven da implantação, payback do cliente (receita recuperada, horas economizadas), comparativo de alternativas, permuta, escada de participação e valuation com sensibilidade. Use para calcular, validar ou defender qualquer número de proposta, deck, follow-up ou planilha de negociação."
-version: "1.0"
-updated: "2026-09-25"
+description: "Economia de propostas comerciais. Use para calcular, validar ou defender qualquer número de proposta, deck, follow-up ou planilha de negociação."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Sales Pricing & Payback — todo número com dono

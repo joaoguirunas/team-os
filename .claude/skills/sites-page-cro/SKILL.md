@@ -1,8 +1,8 @@
 ---
 name: sites-page-cro
-description: "Otimização de conversão para páginas web — estrutura de landing page, hierarquia, trust signals e redução de fricção. Use ao montar ou revisar landing pages, melhorar taxa de conversão, posicionar CTAs e provas sociais ou diagnosticar páginas que não convertem."
-version: "1.1"
-updated: "2026-10-20"
+description: "Otimização de conversão para páginas web. Use ao montar ou revisar landing pages, melhorar taxa de conversão, posicionar CTAs e provas sociais ou diagnosticar páginas que não convertem."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Sites Page CRO — Conversion Rate Optimisation

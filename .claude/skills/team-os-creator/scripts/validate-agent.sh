@@ -38,6 +38,7 @@
 #            (só quando a squad tem ≤ 8 agentes — só existem 8 cores)
 #   hook   : block-git-push.sh obrigatório em todo agente com Bash cujo archetype
 #            NÃO é devops; proibido em archetype devops
+#   hooks: : command com $CLAUDE_PROJECT_DIR sem aspas → ERRO (quebra com espaço/"|" no caminho)
 #   hooks: : estrutura válida (evento conhecido → lista com matcher/hooks[].command)
 #            e cada command referenciado existe em .claude/hooks/
 #   tools  : reviewer/strategist e implementer devem ter Write E Edit;
@@ -129,7 +130,7 @@ in_list() {  # in_list "item" "a b c"
 # ${CLAUDE_PROJECT_DIR} SEM fallback `:-`. Ignora caminho de hook e o marcador `hook-example`.
 cpd_no_fallback() {
   grep -v 'hook-example' \
-    | sed -E 's#\$\{?CLAUDE_PROJECT_DIR\}?/\.claude/hooks/#<hook>/#g' \
+    | sed -E 's#(\\?")?\$\{?CLAUDE_PROJECT_DIR\}?(\\?")?/\.claude/hooks/#<hook>/#g' \
     | grep -E '\$(\{CLAUDE_PROJECT_DIR\}|CLAUDE_PROJECT_DIR([^A-Za-z0-9_]|$))'
 }
 
@@ -184,7 +185,7 @@ lint_skills() {
     # $CLAUDE_PROJECT_DIR sem fallback em qualquer arquivo da skill (ERRO mesmo nas warn-only)
     local cpd_hits cpd_n
     cpd_hits="$(grep -rnI --exclude-dir=.venv --exclude-dir=venv --exclude-dir=node_modules --exclude-dir=ms-playwright --exclude-dir=__pycache__ 'CLAUDE_PROJECT_DIR' "$d" 2>/dev/null \
-      | grep -vE '/team-os-creator/scripts/(test-hooks|validate-agent)\.sh:' | cpd_no_fallback)"
+      | grep -vE '/team-os-creator/scripts/(test-hooks|validate-agent|migrate-hook-quotes|test-hook-paths)\.sh:|/team-os/scripts/ensure-settings\.sh:' | cpd_no_fallback)"
     if [ -n "$cpd_hits" ]; then
       cpd_n="$(printf '%s\n' "$cpd_hits" | wc -l | tr -d ' ')"
       errs+=("$cpd_n linha(s) com \$CLAUDE_PROJECT_DIR sem fallback (só existe em hooks) — use \"\${CLAUDE_PROJECT_DIR:-\$(git rev-parse --show-toplevel 2>/dev/null || pwd)}\": $(printf '%s\n' "$cpd_hits" | head -3 | cut -d: -f1,2 | sed "s#^$d##" | tr '\n' ' ')")
@@ -464,6 +465,10 @@ validate() {
   fi
 
   # ── Hooks referenciados existem fisicamente ──
+  # command de hook com $CLAUDE_PROJECT_DIR sem aspas quebra em caminho com espaço/"|" (sh -c → exit 127)
+  if printf '%s\n' "$FM" | grep -E '^[[:space:]]*command:' | grep -E 'CLAUDE_PROJECT_DIR' | grep -qvE '\\"\$\{?CLAUDE_PROJECT_DIR\}?\\"/'; then
+    errors+=("hooks: command com \$CLAUDE_PROJECT_DIR sem aspas — use \"\\\"\$CLAUDE_PROJECT_DIR\\\"/.claude/hooks/x.sh\" (rode migrate-hook-quotes.sh)")
+  fi
   local hook_ref
   for hook_ref in $(printf '%s\n' "$FM" | grep -oE '\.claude/hooks/[A-Za-z0-9._-]+\.sh' | sort -u); do
     [ -f "$hook_ref" ] || errors+=("hook referenciado não existe: $hook_ref")

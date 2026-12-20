@@ -1,8 +1,8 @@
 ---
 name: dev-error-handling
-description: "Padrões de resiliência e error handling para software complexo — retry, circuit breaker, timeouts, error boundaries, logging estruturado e observabilidade (métricas RED, traces OpenTelemetry, alertas por sintoma)."
-version: "1.2"
-updated: "2026-10-20"
+description: "Resiliência e error handling — retry, circuit breaker, timeouts, error boundaries, logging estruturado, observabilidade (RED, OpenTelemetry). Use ao tratar falha, erro ou instrumentar software."
+version: "1.2.1"
+updated: "2026-12-12"
 ---
 
 # Error Handling & Resilience — Software Complexo

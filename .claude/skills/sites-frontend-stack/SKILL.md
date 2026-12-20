@@ -1,8 +1,8 @@
 ---
 name: sites-frontend-stack
-description: "Stack frontend para websites — Next.js App Router OU Astro (Content Collections, ilhas), Tailwind v4 (@theme), shadcn/ui e Motion. Use ao iniciar projeto de site em qualquer uma das duas stacks, criar componentes/seções, definir tokens de design ou implementar animações."
-version: "1.1"
-updated: "2026-10-20"
+description: "Stack frontend para websites. Use ao iniciar projeto de site em qualquer uma das duas stacks, criar componentes/seções, definir tokens de design ou implementar animações."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Sites Frontend Stack — Next.js e Astro + Tailwind v4 + shadcn/ui

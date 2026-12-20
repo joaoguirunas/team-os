@@ -1,8 +1,8 @@
 ---
 name: seo-maps
-description: "Inteligência de mapas para SEO local — geo-grid de ranking, auditoria de GBP via API, avaliações em Google/Tripadvisor/Trustpilot, verificação de NAP entre plataformas, raio de concorrentes e schema LocalBusiness; três níveis (gratuito, DataForSEO, DataForSEO + Google). Use ao pedir 'maps', 'geo-grid', 'rank tracking', 'GBP audit', 'review velocity' ou 'SoLV'."
-version: "2.3.1"
-updated: "2026-09-25"
+description: "Inteligência de mapas para SEO local. Use ao pedir 'maps', 'geo-grid', 'rank tracking', 'GBP audit', 'review velocity' ou 'SoLV'."
+version: "2.3.2"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[command] [url|keyword|location]"
 license: MIT

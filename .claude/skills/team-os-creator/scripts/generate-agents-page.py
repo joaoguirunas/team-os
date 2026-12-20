@@ -9,7 +9,7 @@ cruzada entre os dois modais. JSON embutido protegido contra fechamento prematur
 Fontes de dados (tudo do repositório, nada manual na página):
   - .claude/agents/*.md          → frontmatter + persona + autoridade exclusiva + bio (1º parágrafo
                                     após o H1) + matriz de autoridade + regras absolutas (para o modal)
-  - README.md                    → coluna "Skills relacionadas" (última célula das tabelas §5)
+  - docs/catalogo-agentes.md     → coluna "Skills relacionadas" (última célula das tabelas de docs/catalogo-agentes.md)
   - .claude/skills/*/SKILL.md    → descrição, versão, data e títulos de seção de cada skill (para o modal)
   - RESUMOS_PT (dict abaixo)     → resumo em PT por agente (fallback: 1ª frase da description)
   - fotos (opcional): docs/fotos-agentes/<nome>.png no próprio CT, ou --photos <dir> → comprimidas e embutidas
@@ -271,9 +271,9 @@ def load_skills():
 
 
 def load_skill_map(skills):
-    """Última célula das linhas de agente nas tabelas §5 do README + skills novas curadas."""
+    """Última célula das linhas de agente nas tabelas de docs/catalogo-agentes.md + skills novas curadas."""
     amap = {}
-    for row in open(os.path.join(ROOT, "README.md")).read().splitlines():
+    for row in open(os.path.join(ROOT, "docs", "catalogo-agentes.md")).read().splitlines():
         m = re.match(r"^\|\s*`((?:" + "|".join(s for s, _, _ in SQUADS) + r")-[a-z-]+)`\s*\|", row)
         if not m:
             continue

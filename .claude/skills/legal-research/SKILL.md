@@ -1,8 +1,8 @@
 ---
 name: legal-research
-description: "Método de pesquisa jurídica com fonte primária — hierarquia de fontes, citação padrão com artigo e data de consulta, conferência de vigência, separação entre achado, leitura e recomendação, regra 'não é parecer' e biblioteca viva de fontes. Use ao levantar base legal para cláusula, postura, obrigação ou disputa e ao validar afirmação jurídica antes de entrar em minuta ou notificação."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método de pesquisa jurídica com fonte primária. Use ao levantar base legal para cláusula, postura, obrigação ou disputa e ao validar afirmação jurídica antes de entrar em minuta ou notificação."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Legal Research — fonte primária, artigo e data, ou não é achado

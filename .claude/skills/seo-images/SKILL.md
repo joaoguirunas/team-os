@@ -1,8 +1,8 @@
 ---
 name: seo-images
-description: "Análise e otimização de imagens para SEO e performance — alt text, peso, formatos, imagens responsivas, lazy loading, prevenção de CLS, ranking em SERP de imagens (DataForSEO) e otimização de arquivo (WebP/AVIF, metadados IPTC/XMP). Use ao pedir 'image optimization', 'alt text', 'image SEO', 'image audit' ou 'convert to webp'."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Análise e otimização de imagens para SEO e performance. Use ao pedir 'image optimization', 'alt text', 'image SEO', 'image audit' ou 'convert to webp'."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url]"
 license: MIT

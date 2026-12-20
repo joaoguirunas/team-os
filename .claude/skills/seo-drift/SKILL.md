@@ -1,8 +1,8 @@
 ---
 name: seo-drift
-description: "Monitoramento de drift de SEO — captura baseline dos elementos críticos, detecta mudanças e rastreia regressões ao longo do tempo ('git para SEO'). Use ao pedir 'SEO drift', 'baseline', 'track changes', 'quebrou alguma coisa', 'SEO regression', 'antes e depois' ou 'deployment check'."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Monitoramento de drift de SEO. Use ao pedir 'SEO drift', 'baseline', 'track changes', 'quebrou alguma coisa', 'SEO regression', 'antes e depois' ou 'deployment check'."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "baseline|compare|history <url>"
 license: MIT

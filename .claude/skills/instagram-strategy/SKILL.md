@@ -1,8 +1,8 @@
 ---
 name: instagram-strategy
-description: "Método de estratégia orgânica no Instagram — pilares, papel de cada formato (Reels, carrossel, Stories, feed), mix e cadência sustentável, pauta/calendário com ângulo por slot, rodada de interação e leitura de outliers pela mediana da conta; Facebook e Threads como extensões. Use ao planejar a conta, montar a pauta da semana ou do mês ou revisar a estratégia com base em resultado."
-version: "1.0"
-updated: "2026-10-20"
+description: "Método de estratégia orgânica no Instagram. Use ao planejar a conta, montar a pauta da semana ou do mês ou revisar a estratégia com base em resultado."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Instagram Strategy — da tese da conta à pauta da semana

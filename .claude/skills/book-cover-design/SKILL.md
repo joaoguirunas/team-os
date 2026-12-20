@@ -1,8 +1,8 @@
 ---
 name: book-cover-design
-description: "Método da capa do livro — brief a partir do conceito, teste da miniatura em 160 px, hierarquia título/subtítulo/autor, tipografia e cor, capa completa (contracapa, lombada, frente, sangria), cálculo da lombada (KDP e gráfica), 300 dpi e CMYK, capa do eBook, texto de contracapa e orelhas e checklist do G3. Use ao briefar, criar, medir ou revisar a capa de um livro."
-version: "1.1"
-updated: "2026-11-17"
+description: "Método da capa do livro. Use ao briefar, criar, medir ou revisar a capa de um livro."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Book Cover Design — a capa vende na miniatura

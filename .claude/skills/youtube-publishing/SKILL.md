@@ -1,8 +1,8 @@
 ---
 name: youtube-publishing
-description: "Método de publicação no YouTube sem automação (v1) — checklist de prontidão (claims com fonte ou dispensa, direitos de mídia, narração, nada simulado, containsSyntheticMedia até para voz TTS realista, madeForKids), pacote private + publishAt para o usuário subir no Studio, confirmação explícita, cota da API, OAuth em teste e risco de YPP por repetição. Use ao preparar ou registrar upload aprovado."
-version: "1.0"
-updated: "2026-10-20"
+description: "Método de publicação no YouTube sem automação (v1). Use ao preparar ou registrar upload aprovado."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # YouTube Publishing — nada sobe sem prontidão, PASS e um "sim"

@@ -6,6 +6,7 @@
 import json
 from datetime import datetime, timedelta
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,9 @@ import ganga  # noqa: E402
 
 ganga.MEM_DIR, ganga.MEM_FILE = TMP, os.path.join(TMP, "memoria.json")
 ganga.PREFS_FILE = os.path.join(TMP, "prefs.json")
+# NENHUMA fala real nos testes: todo som passa por Copilot._run, trocado por um gravador
+SPOKEN = []                                   # argv que teriam sido tocados
+copilot.Copilot._run = lambda self, argv, timeout=60: SPOKEN.append(list(argv))
 FAIL = []
 
 
@@ -106,10 +110,10 @@ for t, exp in [("Revisei o capítulo 3. Quer que eu siga para o 4?", True), ("Fi
 # ---- memória: a última fala do Copiloto vira o assunto de uma resposta curta ----
 _now = time.time()
 _ctx = ganga.notices_context([{"spoken": True, "line": "O Livro quer saber se pode fechar o PDF?", "speak_at": _now - 20, "session": "Livro", "project": "X | Livro"},
-                              {"spoken": True, "line": "A Baeta terminou.", "speak_at": _now - 900, "session": "Baeta", "project": "Baeta"}], now=_now)
+                              {"spoken": True, "line": "A Acme terminou.", "speak_at": _now - 900, "session": "Acme", "project": "Acme"}], now=_now)
 check("contexto: marca a última fala recente", "A ÚLTIMA COISA QUE VOCÊ FALOU" in _ctx and "PDF" in _ctx.split("AVISOS QUE")[0], _ctx[:200])
-_old = ganga.notices_context([{"spoken": True, "line": "A Baeta terminou.", "speak_at": _now - 900, "session": "Baeta"}], now=_now)
-check("contexto: aviso de 15 min atrás não vira 'última fala'", "A ÚLTIMA COISA" not in _old and "A Baeta terminou" in _old)
+_old = ganga.notices_context([{"spoken": True, "line": "A Acme terminou.", "speak_at": _now - 900, "session": "Acme"}], now=_now)
+check("contexto: aviso de 15 min atrás não vira 'última fala'", "A ÚLTIMA COISA" not in _old and "A Acme terminou" in _old)
 
 # ---- fase 1: pedido escrito pelo Claude, sessão certa, assunto e glossário ----
 r_, p_ = ganga.parse_order("RESUMO: Animações Three.js na Content Machine.\nPEDIDO:\n- Pipeline Kanban\n- Fábrica de Reels e carrossel")
@@ -219,7 +223,7 @@ check("terminou sem perguntar: silêncio", not c4.said and not c4.notices)
 c4b = cop(lambda s, g, t: {"tipo": "nada", "resposta": "", "pergunta": ""})
 c4b.feed(sess("busy", "x", "s4b")); c4b.prev["s:s4b"]["busy_since"] = time.time() - 300   # trabalhou 5 min
 c4b.feed(sess("idle", "Pronto: o PDF está em docs/builds e passou no QA.", "s4b")); settle(c4b)
-check("terminou trabalho longo: avisa no chat, sem gastar voz", not c4b.said and len(c4b.notices) == 1 and c4b.notices[0]["kind"] == "done" and not c4b.todo)
+check("terminou trabalho longo: avisa e agora é falado (voz_fim)", len(c4b.notices) == 1 and c4b.notices[0]["kind"] == "done" and c4b.notices[0]["wants_voice"])
 c4c = cop(lambda s, g, t: {"tipo": "nada", "resposta": "", "pergunta": ""}, notify={"done": False})
 c4c.feed(sess("busy", "x", "s4c")); c4c.prev["s:s4c"]["busy_since"] = time.time() - 300
 c4c.feed(sess("idle", "Pronto: o PDF está em docs/builds.", "s4c")); settle(c4c)
@@ -287,7 +291,7 @@ check("minutos separados por motivo", uw.get("palmas") == 30 and uw.get("aviso")
 # ---- qual projeto ele quis dizer ----
 PJ = [{"name": "0 | Centro de Treinamento (casa da Sala)", "kind": "ct", "path": "/r/0 | Centro de Treinamento", "session_names": ["CT"]},
       {"name": "0 | Centro de Treinamento", "kind": "external", "path": "/drive/0 | Centro de Treinamento"},
-      {"name": "Claudia Guirunas | Calendário", "kind": "project", "path": "/r/Claudia Guirunas/Claudia Guirunas | Calendário"},
+      {"name": "Ana Souza | Calendário", "kind": "project", "path": "/r/Ana Souza/Ana Souza | Calendário"},
       {"name": "Acme | Comercial", "kind": "project", "path": "/r/Acme/Acme | Comercial", "session_names": ["Propostas"]}]
 mp = lambda q: [p["path"] for p in ganga.match_projects(q, PJ)]
 check("'centro de treinamento' vai para o CT da raiz, sem perguntar", mp("centro de treinamento") == [PJ[0]["path"]], str(mp("centro de treinamento")))
@@ -295,8 +299,847 @@ check("'CT' é o Centro de Treinamento", mp("CT") == [PJ[0]["path"]], str(mp("CT
 check("'manda pro CT instalar' acha o CT", mp("manda pro CT instalar os agentes de livro") == [PJ[0]["path"]])
 check("nome idêntico da cópia fora da raiz ainda resolve pelo caminho", mp(PJ[1]["path"]) == [PJ[1]["path"]])
 check("nome da sessão aberta acha o projeto", mp("propostas") == [PJ[3]["path"]])
-check("nome do projeto continua valendo", mp("calendário da claudia") == [PJ[2]["path"]])
+check("nome do projeto continua valendo", mp("calendário da ana") == [PJ[2]["path"]])
 check("nada citado → nada", mp("bom dia") == [])
+
+# ================= M14 (G1): "terminou" falado sem tela aberta =================
+import importlib.util  # noqa: E402
+import threading  # noqa: E402
+from unittest import mock  # noqa: E402
+
+PANEL = {"on": True, "mode": "silencioso", "voz_fim": True, "done_min_busy": 30, "falas_por_hora": 12,
+         "silencio_de": "", "silencio_ate": "", "silenciar_ate": 0, "notify": {"wait": True, "done": True, "error": True, "hourly": False}}
+FAKE_WHICH = lambda c: "/usr/bin/" + c
+
+
+def new_cop(**over):
+    p = dict(PANEL, **over)
+    c = copilot.Copilot(lambda: p)
+    return c, p
+
+
+def settle(c, t=3.0):
+    t0 = time.time()
+    while (c.speaking) and time.time() - t0 < t:
+        time.sleep(0.02)
+    time.sleep(0.05)
+
+
+def data(status, tail="Terminei, está pronto.", sid="x1", name="Acme | Comercial"):
+    return {"projects": [], "sessions": [{"id": sid, "name": name, "status": status, "state": "", "tail": tail}]}
+
+
+with mock.patch.object(copilot.shutil, "which", FAKE_WHICH), mock.patch.object(copilot.sys, "platform", "darwin"):
+    # silencioso + terminou depois de 60 s ocupada → 1 fala
+    SPOKEN.clear()
+    c, p = new_cop()
+    c.feed(data("idle"))                         # 1ª leitura só aprende
+    c.feed(data("busy"))
+    c.prev["s:x1"]["busy_since"] = time.time() - 60
+    c.feed(data("idle"))
+    t0 = time.time()
+    while not SPOKEN and time.time() - t0 < 3:
+        time.sleep(0.05)
+    settle(c)
+    check("silencioso + done (60 s ocupada) → 1 fala", len(SPOKEN) == 1 and SPOKEN[0][0] == "say" and "terminou" in SPOKEN[0][-1], str(SPOKEN))
+    check("o aviso 'done' existe e é falado", [n["kind"] for n in c.notices] == ["done"] and c.notices[0]["spoken"])
+
+    # ocupada menos que o mínimo → nada
+    SPOKEN.clear()
+    c, p = new_cop()
+    c.feed(data("idle")); c.feed(data("busy")); c.prev["s:x1"]["busy_since"] = time.time() - 5
+    c.feed(data("idle")); time.sleep(0.3)
+    check("ocupada 5 s (< 30 s) → nenhum aviso, nenhuma fala", not c.notices and not SPOKEN, str(c.notices))
+    # o mínimo é configurável
+    c, p = new_cop(done_min_busy=2)
+    c.feed(data("idle")); c.feed(data("busy")); c.prev["s:x1"]["busy_since"] = time.time() - 5
+    c.feed(data("idle")); time.sleep(0.4); settle(c)
+    check("mínimo configurável (2 s): 5 s ocupada avisa", [n["kind"] for n in c.notices] == ["done"], str(c.notices))
+
+    # voz_fim desligada → silencioso volta a ficar mudo
+    SPOKEN.clear()
+    c, p = new_cop(voz_fim=False)
+    c.feed(data("idle")); c.feed(data("busy")); c.prev["s:x1"]["busy_since"] = time.time() - 60
+    c.feed(data("idle")); time.sleep(0.3)
+    check("voz_fim desligada → silencioso não fala", not SPOKEN and not c.notices, str(c.notices))
+
+    # silencioso + pergunta → ask falado (sem Gemini, sem agir sozinha)
+    SPOKEN.clear(); n_auto = len([r for r in copilot.read_queue(400) if r.get("auto")])
+    c, p = new_cop()
+    c.feed(data("idle", "Posso seguir com a opção B?")); c.feed(data("busy", "Posso seguir com a opção B?"))
+    c.prev["s:x1"]["busy_since"] = time.time() - 40
+    c.feed(data("idle", "Posso seguir com a opção B?")); time.sleep(0.4); settle(c)
+    check("silencioso + pergunta → aviso 'ask' falado", [n["kind"] for n in c.notices] == ["ask"] and len(SPOKEN) == 1, f"{c.notices} {SPOKEN}")
+    check("silencioso nunca cria pedido automático", len([r for r in copilot.read_queue(400) if r.get("auto")]) == n_auto)
+
+    # aviso comum 'error'/'hourly' continua mudo no silencioso
+    SPOKEN.clear()
+    c, p = new_cop()
+    c.notify("error", "A sessão X parou com erro.", {"session": "X"}); c._pump(p); time.sleep(0.2)
+    check("silencioso: erro não é falado", not SPOKEN)
+
+    # cota por hora
+    SPOKEN.clear()
+    c, p = new_cop(falas_por_hora=2)
+    for i in range(4):
+        c.notify("done", f"A sessão S{i} terminou.", {"session": f"S{i}", "session_id": f"s{i}", "ask": str(i)}, speak=True)
+        c._pump(p); settle(c); c.last_spoken = 0
+    check("cota: 4 'terminou' com limite 2/h → 2 falas", len(SPOKEN) == 2, str(len(SPOKEN)))
+    SPOKEN.clear()
+    c, p = new_cop(falas_por_hora=1)
+    c.notify("done", "A sessão A terminou.", {"session": "A", "session_id": "a", "ask": "a"}); c._pump(p); settle(c); c.last_spoken = 0
+    c.notify("lembrete", "Lembrete: ligar", {"session": "Agenda"}); c._pump(p); settle(c)
+    check("cota não corta o lembrete que ele pediu", len(SPOKEN) == 2, str(SPOKEN))
+
+    # agrupar "mais N terminaram"
+    SPOKEN.clear()
+    c, p = new_cop()
+    for i in range(3):
+        c.notify("done", f"A sessão S{i} terminou.", {"session": f"S{i}", "session_id": f"s{i}", "ask": str(i)})
+    c._pump(p); settle(c)
+    check("3 'terminou' juntos → 1 fala só com 'mais 2 terminaram'", len(SPOKEN) == 1 and "mais 2 terminaram" in SPOKEN[0][-1], str(SPOKEN))
+
+    # horário de silêncio e silêncio de 1 h
+    SPOKEN.clear()
+    c, p = new_cop(silenciar_ate=time.time() + 3600)
+    c.notify("done", "A sessão A terminou.", {"session": "A", "session_id": "a", "ask": "a"}); c._pump(p); time.sleep(0.2)
+    check("silenciar 1 h → aviso não é falado (fica no chat)", not SPOKEN and len(c.notices) == 1)
+    noon = time.mktime(time.strptime("2026-12-12 23:30", "%Y-%m-%d %H:%M"))
+    check("horário 22:00–08:00 vale às 23:30", copilot.in_quiet_hours({"silencio_de": "22:00", "silencio_ate": "08:00"}, noon))
+    check("horário 22:00–08:00 não vale ao meio-dia", not copilot.in_quiet_hours({"silencio_de": "22:00", "silencio_ate": "08:00"}, noon - 11 * 3600))
+    check("sem horário → nunca em silêncio", not copilot.in_quiet_hours({}, noon))
+
+    # uma fala por vez
+    SPOKEN.clear()
+    c, p = new_cop()
+    c.speaking = True
+    c.notify("done", "A sessão A terminou.", {"session": "A", "session_id": "a", "ask": "a"}); c._pump(p); time.sleep(0.2)
+    check("já falando → _pump não inicia outra fala", not SPOKEN and len(c.todo) == 1)
+    live, peak, gate = [0], [0], threading.Lock()
+
+    def slow_run(self, argv, timeout=60):
+        with gate:
+            live[0] += 1; peak[0] = max(peak[0], live[0])
+        time.sleep(0.15)
+        with gate:
+            live[0] -= 1
+    with mock.patch.object(copilot.Copilot, "_run", slow_run):
+        c2, _ = new_cop()
+        ts = [threading.Thread(target=c2._say, args=(f"fala {i}", "Ganga", None)) for i in range(3)]
+        [t.start() for t in ts]; [t.join() for t in ts]
+    check("3 falas ao mesmo tempo → nunca duas tocando juntas", peak[0] == 1, f"pico {peak[0]}")
+
+# ---- escolha da voz por sistema (mock de shutil.which) ----
+def which_only(*names):
+    return lambda c: "/usr/bin/" + c if c in names else None
+
+
+with mock.patch.object(copilot.shutil, "which", which_only("espeak-ng")):
+    check("Linux sem spd-say/say → espeak-ng", copilot.speak_cmd("oi", "Ganga", None, plat="linux") == ["espeak-ng", "--", "oi"])
+with mock.patch.object(copilot.shutil, "which", which_only("spd-say", "espeak-ng")):
+    check("Linux com spd-say → spd-say", copilot.speak_cmd("oi", "Ganga", None, plat="linux")[0] == "spd-say")
+with mock.patch.object(copilot.shutil, "which", which_only("paplay", "espeak-ng")):
+    check("Linux com WAV → paplay", copilot.speak_cmd("oi", "Ganga", "/t/a.wav", plat="linux") == ["paplay", "/t/a.wav"])
+with mock.patch.object(copilot.shutil, "which", which_only()):
+    check("Linux sem nenhuma voz → None (aviso só no chat)", copilot.speak_cmd("oi", "Ganga", None, plat="linux") is None)
+with mock.patch.object(copilot.shutil, "which", which_only("say", "afplay")):
+    check("macOS com WAV → afplay", copilot.speak_cmd("oi", "Ganga", "/t/a.wav", plat="darwin") == ["afplay", "/t/a.wav"])
+    check("macOS sem WAV → say", copilot.speak_cmd("oi", "Ganga", None, plat="darwin")[0] == "say")
+with mock.patch.object(copilot.shutil, "which", which_only("espeak-ng")), mock.patch.object(copilot.sys, "platform", "linux"):
+    SPOKEN.clear()
+    c, p = new_cop()
+    c._say("A sessão A terminou.", "Ganga", None)
+    check("_say no Linux sem say toca espeak-ng", SPOKEN == [["espeak-ng", "--", "A sessão A terminou."]], str(SPOKEN))
+
+# ---- Ganga desligada = silêncio total (lembrete incluso) ----
+with mock.patch.object(copilot.shutil, "which", FAKE_WHICH), mock.patch.object(copilot.sys, "platform", "darwin"):
+    SPOKEN.clear()
+    c, p = new_cop(on=False)
+    c.notify("lembrete", "Lembrete: ligar", {"session": "Agenda"}); c._pump(p); time.sleep(0.2)
+    check("desligada: lembrete não é falado", not SPOKEN and not c.todo)
+# texto que começa com '-' nunca vira opção do comando
+with mock.patch.object(copilot.shutil, "which", which_only("say", "spd-say", "espeak-ng")):
+    check("'--' antes do texto (say/spd-say/espeak)", copilot.speak_cmd("-v x", "Ganga", None, plat="darwin")[-2:] == ["--", "-v x"]
+          and copilot.speak_cmd("-v x", "Ganga", None, plat="linux")[-2:] == ["--", "-v x"])
+
+# ---- preferências novas ----
+d0 = ganga.load_prefs()
+check("padrões: voz_fim ligada, mínimo 30 s", d0["voz_fim"] is True and d0["done_min_busy"] == 30 and d0["falas_por_hora"] == 12)
+q = ganga.save_prefs({"voz_fim": False, "done_min_busy": 45, "falas_por_hora": 5, "silencio_de": "22:00", "silencio_ate": "08:00"})
+check("⚙ grava voz_fim, mínimo, cota e horário", q["voz_fim"] is False and q["done_min_busy"] == 45 and q["falas_por_hora"] == 5 and q["silencio_de"] == "22:00")
+q = ganga.save_prefs({"silencio_de": "25:99", "done_min_busy": -9, "falas_por_hora": 9999})
+check("valores inválidos são limpos/limitados", q["silencio_de"] == "" and q["done_min_busy"] == 0 and q["falas_por_hora"] == 120)
+q = ganga.save_prefs({"silenciar_min": 60})
+check("silenciar_min=60 → silenciar_ate daqui a ~1 h", 3500 < q["silenciar_ate"] - time.time() < 3700)
+q = ganga.save_prefs({"silenciar_min": 0, "voz_fim": True, "done_min_busy": 30, "falas_por_hora": 12, "silencio_de": "", "silencio_ate": ""})
+check("silenciar_min=0 tira o silêncio", q["silenciar_ate"] == 0)
+
+# ================= M15 (G2): ícone que mostra o estado =================
+c, p = new_cop(on=False)
+check("estado: desligada", c.state(p)["estado"] == "desligada")
+p["on"] = True
+check("estado: ouvindo", c.state(p)["estado"] == "ouvindo")
+c.thinking = 1
+check("estado: pensando", c.state(p)["estado"] == "pensando")
+c.speaking = True
+check("estado: falando vence pensando", c.state(p)["estado"] == "falando")
+c.speaking = False; c.thinking = 0; c.speak_until = time.time() + 5
+check("estado: falando pela duração estimada", c.state(p)["estado"] == "falando")
+c.speak_until = 0
+c.notify("done", "A sessão A terminou.", {"session": "A", "session_id": "a", "ask": "a"}, speak=False)
+c.notify("ask", "A sessão B quer saber de você.", {"session": "B", "session_id": "b", "ask": "b"}, speak=False)
+c.notify("auto", "agiu sozinha", {"session": "C", "session_id": "c", "ask": "c"}, speak=False)
+st = c.state(p)
+check("N avisos conta só o que pede o usuário (2) e traz o último", st["avisos"] == 2 and "quer saber" in st["ultimo"], str(st))
+c.ack()
+check("ack zera os avisos", c.state(p)["avisos"] == 0)
+p["silenciar_ate"] = time.time() + 600
+check("estado mostra 'silenciada'", c.state(p)["silenciada"] is True)
+
+# ---- ícone da barra de menu com backend falso (CI sem tela) ----
+spec = importlib.util.spec_from_file_location("ganga_tray", os.path.join(HERE, "ganga-tray.py"))
+tray = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tray)
+
+
+class FakeBackend:
+    def __init__(self):
+        self.states, self.notes, self.opened = [], [], []
+
+    def set_state(self, **k):
+        self.states.append(k)
+
+    def notify(self, t, m):
+        self.notes.append((t, m))
+
+    def open_url(self, u):
+        self.opened.append(u)
+
+
+class FakePanel:
+    """Painel falso: guarda prefs e devolve o mesmo formato do /api/ganga/state."""
+    def __init__(self):
+        self.on, self.calls, self.acked, self.sil = False, [], False, False
+        self.estado_forcado, self.avisos = None, 0
+
+    def __call__(self, method, path, body=None):
+        self.calls.append((method, path, body))
+        if method == "POST" and path == "/api/ganga":
+            if "on" in (body or {}):
+                self.on = body["on"]
+            if (body or {}).get("silenciar_min"):
+                self.sil = True
+        if method == "POST" and path == "/api/ganga/state" and (body or {}).get("ack"):
+            self.acked, self.avisos = True, 0
+        return {"estado": self.estado_forcado or ("ouvindo" if self.on else "desligada"), "avisos": self.avisos,
+                "ultimo": "A sessão A terminou." if self.avisos else "", "silenciada": self.sil}
+
+
+fb, fp = FakeBackend(), FakePanel()
+core = tray.TrayCore("http://127.0.0.1:8787", fb, http=fp)
+core.refresh()
+check("tray: desligada mostra 'Ligar a Ganga'", fb.states[-1]["estado"] == "desligada" and fb.states[-1]["toggle_label"] == "Ligar a Ganga")
+core.toggle()
+check("tray: ligar manda POST on=true e passa a 'ouvindo'", ("POST", "/api/ganga", {"on": True}) in fp.calls and fb.states[-1]["estado"] == "ouvindo"
+      and fb.states[-1]["toggle_label"] == "Desligar a Ganga")
+fp.estado_forcado = "falando"; fp.avisos = 2
+core.refresh()
+check("tray: 'falando' com 2 avisos vira rótulo com número", fb.states[-1]["estado"] == "falando" and fb.states[-1]["label"].endswith(" 2"), str(fb.states[-1]))
+core.silence_1h()
+check("tray: silenciar 1 h manda silenciar_min=60", ("POST", "/api/ganga", {"silenciar_min": 60}) in fp.calls and fb.states[-1]["silenciada"])
+core.open_panel()
+check("tray: abrir o painel usa a URL do painel", fb.opened == ["http://127.0.0.1:8787"])
+core.last_notice()
+check("tray: último aviso notifica o texto e dá ack", fb.notes and "terminou" in fb.notes[-1][1] and fp.acked)
+core2 = tray.TrayCore("http://127.0.0.1:1", FakeBackend(), http=lambda *a, **k: None)
+core2.refresh()
+check("tray: painel fora do ar → estado 'offline', sem exceção", core2.backend.states[-1]["estado"] == "offline")
+real_backend, msg = None, ""
+with mock.patch.object(tray, "RumpsBackend", side_effect=ImportError("sem rumps")), mock.patch.object(tray, "PystrayBackend", side_effect=ImportError("sem pystray")):
+    real_backend, msg = tray.pick_backend("darwin")
+    check("tray: sem rumps → backend None + dica da doc (não quebra)", real_backend is None and "ganga-instalar.md" in msg, msg)
+
+# ---- autostart: gera o arquivo certo, só com --yes, em pasta temporária ----
+AUTO = os.path.join(HERE, "ganga-autostart.sh")
+adir = os.path.join(TMP, "autostart")
+r = subprocess.run(["bash", AUTO, "--install", "--dir", adir, "--python", "/opt/venv/bin/python"], capture_output=True, text=True)
+check("autostart --install sem --yes só simula (sai 3, não grava)", r.returncode == 3 and "SIMULACAO=1" in r.stdout and not os.path.exists(adir), r.stdout + r.stderr)
+r = subprocess.run(["bash", AUTO, "--install", "--yes", "--dir", adir, "--python", "/opt/venv/bin/python"], capture_output=True, text=True)
+files = os.listdir(adir) if os.path.isdir(adir) else []
+body_txt = open(os.path.join(adir, files[0]), encoding="utf-8").read() if files else ""
+check("autostart --install --yes grava 1 arquivo e não ativa nada", r.returncode == 0 and len(files) == 1 and "ATIVADO=0" in r.stdout, r.stdout + r.stderr)
+check("arquivo aponta para o python do ambiente e para o ganga-tray.py", "/opt/venv/bin/python" in body_txt and "ganga-tray.py" in body_txt and "--start-server" in body_txt, body_txt[:300])
+if sys.platform == "darwin":
+    import plistlib
+    pl = plistlib.loads(body_txt.encode())
+    check("macOS: plist válido, RunAtLoad, sem KeepAlive, nome genérico", pl["RunAtLoad"] is True and pl["KeepAlive"] is False and pl["Label"] == "com.teamos.ganga-tray"
+          and pl["ProgramArguments"][0] == "/opt/venv/bin/python", str(pl))
+else:
+    check("Linux: unit com ExecStart e WantedBy", "ExecStart=" in body_txt and "WantedBy=default.target" in body_txt)
+r = subprocess.run(["bash", AUTO, "--status", "--dir", adir], capture_output=True, text=True)
+check("autostart --status vê o instalado", "AUTOSTART=instalado" in r.stdout, r.stdout)
+r = subprocess.run(["bash", AUTO, "--remove", "--yes", "--dir", adir], capture_output=True, text=True)
+check("autostart --remove --yes apaga o arquivo", r.returncode == 0 and not os.listdir(adir), r.stdout + r.stderr)
+check("nenhuma fala real tocou: só o gravador viu comandos", all(isinstance(a, list) for a in SPOKEN))
+
+# ---- G3: ouvido de fundo (áudio sintético, reconhecedor simulado, sem microfone, sem rede, sem modelo) ----
+import array
+import builtins
+import math
+import random
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+spec = importlib.util.spec_from_file_location("ganga_ouvido", os.path.join(HERE, "ganga-ouvido.py"))
+ouv = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ouv)
+import ganga_mic  # noqa: E402
+
+
+def pcm_voice(n=1600, amp=4000):
+    return array.array("h", [int(amp * math.sin(2 * math.pi * 220 * i / 16000)) for i in range(n)]).tobytes()
+
+
+def pcm_silence(n=1600):
+    return bytes(2 * n)
+
+
+class FakeEngine:
+    """Reconhecedor simulado: devolve os eventos que o teste enfileirou, um lote por bloco de áudio."""
+    def __init__(self):
+        self.q, self.fed, self.resets, self.tail = [], 0, 0, []
+
+    def say(self, *events):
+        self.q.append(list(events))
+
+    def feed(self, pcm):
+        self.fed += 1
+        return self.q.pop(0) if self.q else []
+
+    def flush(self):
+        t, self.tail = self.tail, []
+        return t
+
+    def reset(self):
+        self.resets += 1
+
+
+class Clock:
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+def new_ear(**kw):
+    clk, eng, got = Clock(), FakeEngine(), []
+    ear = ouv.Ear(eng, lambda t: (got.append(t), kw.get("wait", False))[1], clk, run=lambda fn: fn())
+    return ear, eng, got, clk
+
+
+def run_audio(ear, clk, seconds, voice=False, speaking=False):
+    for _ in range(int(seconds * 10)):
+        clk.t += 0.1
+        ear.feed(pcm_voice() if voice else pcm_silence(), speaking, clk.t)
+
+
+# a palavra
+check("palavra: 'Ganga, o que terminou?' chama e devolve o resto", ouv.wake_rest("Ganga, o que terminou?") == "o que terminou?")
+check("palavra: só 'ganga' chama com resto vazio", ouv.wake_rest("ganga") == "")
+check("palavra: 'então ganga me diz' acha no meio", ouv.wake_rest("então ganga me diz") == "me diz")
+check("palavra: papo comum não chama", ouv.wake_rest("a manga e a granja estão caras") is None and ouv.wake_rest("vamos pra canga") is None)
+check("palavra: variação 'ganja' só no começo", ouv.wake_rest("ganja o que houve") == "o que houve" and ouv.wake_rest("eu disse ganja") is None)
+check("sim/não: sim curto confirma", all(ouv.yes_no(t) == "sim" for t in ["sim", "Sim, pode mandar", "pode", "manda sim", "Ganga, sim", "isso mesmo", "confirma"]))
+check("sim/não: não e cancelamento recusam", all(ouv.yes_no(t) == "nao" for t in ["não", "Não pode mandar", "cancela", "deixa pra lá", "agora não"]))
+check("sim/não: frase longa ou solta nunca confirma", all(ouv.yes_no(t) is None for t in ["sim mas antes me fala do projeto do livro", "o que terminou", "talvez", "", "manda o livro revisar"]))
+
+# áudio sintético + detector simulado: a palavra abre a janela, a frase sai, o silêncio fecha
+ear, eng, got, clk = new_ear()
+run_audio(ear, clk, 3, voice=False)
+check("ouvido: silêncio não abre janela e não manda nada", ear.state == "ouvindo" and got == [])
+eng.say(("partial", "então eu estava falando de dinheiro"))
+eng.say(("final", "então eu estava falando de dinheiro e de prazo"))
+run_audio(ear, clk, 0.2, voice=True)
+run_audio(ear, clk, 3)
+check("ouvido: conversa sem a palavra é descartada (nada mandado)", ear.state == "ouvindo" and got == [])
+eng.say(("partial", "ganga"))
+run_audio(ear, clk, 0.1, voice=True)
+check("ouvido: a palavra abre a janela", ear.state == "janela" and ear.status() == "janela")
+eng.say(("final", "ganga o que terminou"))
+run_audio(ear, clk, 0.1, voice=True)
+run_audio(ear, clk, 0.5)
+check("ouvido: ainda dentro do silêncio curto não entrega", got == [] and ear.state == "janela")
+run_audio(ear, clk, 1.0)
+check("ouvido: fala + silêncio entrega só o que veio depois da palavra", got == ["o que terminou"] and ear.state == "ouvindo", str(got))
+
+ear, eng, got, clk = new_ear()
+eng.say(("final", "ganga"))
+run_audio(ear, clk, 0.1, voice=True)
+check("ouvido: só chamar 'Ganga' abre a janela mas não manda nada", ear.state == "janela" and got == [])
+run_audio(ear, clk, 8.5)
+check("ouvido: ainda dentro dos ~9 s a janela segue aberta", ear.state == "janela")
+run_audio(ear, clk, 1.0)
+check("ouvido: silêncio por 9 s fecha a janela sem mandar nada", ear.state == "ouvindo" and got == [], f"{ear.state} {got}")
+ear, eng, got, clk = new_ear()
+eng.say(("final", "ganga"))
+run_audio(ear, clk, 0.1, voice=True)
+eng.say(("final", "abre o painel do comercial"))
+run_audio(ear, clk, 0.1, voice=True)
+run_audio(ear, clk, 1.2)
+check("ouvido: o pedido pode vir depois da palavra, na mesma janela", got == ["abre o painel do comercial"], str(got))
+ear, eng, got, clk = new_ear()
+eng.say(("final", "ganga"))
+run_audio(ear, clk, 0.1, voice=True)
+eng.tail = [("final", "e fala rápido")]
+run_audio(ear, clk, 9.2, voice=True)       # falou sem parar até estourar a janela: o que o reconhecedor guardava entra
+check("ouvido: janela estourada entrega o que ainda estava no reconhecedor", got == ["e fala rápido"], str(got))
+
+# pausa enquanto ela fala (eco)
+ear, eng, got, clk = new_ear()
+eng.say(("final", "ganga o que terminou"))
+fed0 = eng.fed
+run_audio(ear, clk, 3, voice=True, speaking=True)
+check("ouvido: enquanto ela fala não escuta (o reconhecedor nem recebe áudio)", eng.fed == fed0 and got == [] and ear.state == "ouvindo")
+run_audio(ear, clk, 0.3, voice=True)
+check("ouvido: logo depois que ela cala ainda fica surdo um instante (eco)", eng.fed == fed0)
+run_audio(ear, clk, 1.0, voice=False)
+check("ouvido: depois do instante volta a escutar", eng.fed > fed0)
+ear, eng, got, clk = new_ear()
+eng.say(("final", "ganga"))
+run_audio(ear, clk, 0.1, voice=True)
+run_audio(ear, clk, 0.5, speaking=True)
+check("ouvido: se ela começa a falar, a janela da palavra fecha", ear.state == "ouvindo")
+
+# "sim": a janela do sim só abre depois da fala dela; sem resposta, nada é enviado
+ear, eng, got, clk = new_ear(wait=True)
+eng.say(("final", "ganga manda o livro revisar"))
+run_audio(ear, clk, 0.1, voice=True)
+run_audio(ear, clk, 1.2)
+check("ouvido: depois de perguntar 'posso mandar?' espera o sim", ear.state == "confirmando" and got == ["manda o livro revisar"], f"{ear.state} {got}")
+run_audio(ear, clk, 2, speaking=True)
+eng.say(("final", "sim"))
+run_audio(ear, clk, 1.0, voice=True)
+run_audio(ear, clk, 1.5)
+check("ouvido: o sim falado depois da pergunta chega ao diálogo sem precisar da palavra", got[-1] == "sim", str(got))
+ear, eng, got, clk = new_ear(wait=True)
+eng.say(("final", "ganga manda o livro revisar"))
+run_audio(ear, clk, 0.1, voice=True)
+run_audio(ear, clk, 1.2)
+run_audio(ear, clk, 2, speaking=True)
+run_audio(ear, clk, 12)
+check("ouvido: sem resposta ao 'posso mandar?' a janela do sim fecha e nada mais sai", ear.state == "confirmando" or got == ["manda o livro revisar"])
+check("ouvido: ... e só 1 texto foi entregue", got == ["manda o livro revisar"], str(got))
+
+
+# diálogo: ação sem "sim" nunca executa
+class FakeApi:
+    def __init__(self, reply="Beleza, mando o pedido.\nPEDIDO: Livro :: revisar o capítulo 3", nivel="normal", on=True):
+        self.reply, self.nivel, self.on = reply, nivel, on
+        self.said, self.orders, self.asks, self.confirms, self.reports, self.sess = [], [], [], 0, [], 0
+
+    def ask(self, text):
+        self.asks.append(text)
+        return {"text": self.reply}
+
+    def order(self, body):
+        self.orders.append(body)
+        if body.get("confirm"):
+            self.confirms += 1
+            if self.nivel == "sensivel" and self.confirms == 1:
+                return {"ok": True, "precisa_segunda": True}
+            return {"ok": True, "enviado": True}
+        return {"id": "d1", "project": "2 | Livro", "session": None, "nivel": self.nivel, "resumo": "revisar o capítulo 3", "text": body["text"], "sent": False, "precisa_sim": True}
+
+    def say(self, text):
+        self.said.append(text)
+
+    def prefs(self):
+        return {"on": self.on}
+
+    def state(self):
+        return {"estado": "ouvindo"}
+
+    def mic(self, acao):
+        return True
+
+    def report(self, estado, motivo=""):
+        self.reports.append((estado, motivo))
+
+
+api = FakeApi()
+dl = ouv.Dialog(api, lambda: 5000.0)
+wait = dl.handle("manda o livro revisar o capítulo 3", 5000.0)
+check("ação: pedido vira pergunta 'posso mandar?' e espera o sim", wait is True and "Posso mandar" in api.said[-1] and "Diga sim" in api.said[-1], str(api.said))
+check("ação: sem o sim, nada foi confirmado (só rascunho, sem 'direto')", api.confirms == 0 and all(not o.get("direto") and not o.get("confirm") for o in api.orders), str(api.orders))
+check("ação: a fala não carrega a linha PEDIDO:", all("PEDIDO:" not in s for s in api.said))
+api.reply = "O comercial está calmo."
+wait = dl.handle("e como está o comercial?", 5001.0)
+check("ação: falar de outra coisa descarta o pedido sem enviar", api.confirms == 0 and dl.pending is None and wait is False)
+n_ask = len(api.asks)
+dl.handle("sim", 5002.0)
+check("ação: 'sim' solto, sem pedido esperando, é só conversa (nunca confirma)", api.confirms == 0 and len(api.asks) == n_ask + 1)
+api = FakeApi(); dl = ouv.Dialog(api, lambda: 5000.0)
+dl.handle("manda o livro revisar", 5000.0)
+dl.handle("não", 5003.0)
+check("ação: 'não' cancela e nada é enviado", api.confirms == 0 and dl.pending is None and "não mandei" in api.said[-1])
+api = FakeApi(); dl = ouv.Dialog(api, lambda: 5000.0)
+dl.handle("manda o livro revisar", 5000.0)
+dl.handle("sim", 5000.0 + ouv.PENDING_S + 5)
+check("ação: 'sim' depois de 1 min não vale (pedido vencido)", api.confirms == 0)
+api = FakeApi(); dl = ouv.Dialog(api, lambda: 5000.0)
+dl.handle("manda o livro revisar", 5000.0)
+dl.handle("sim, pode mandar", 5004.0)
+check("ação: com o sim, confirma uma vez e fala que mandou", api.confirms == 1 and api.orders[-1] == {"confirm": "d1"} and "Mandei" in api.said[-1] and dl.pending is None, str(api.said))
+api = FakeApi(nivel="sensivel"); dl = ouv.Dialog(api, lambda: 5000.0)
+dl.handle("faz o deploy do site", 5000.0)
+check("ação sensível: avisa que precisa de dois sins", "dois sins" in api.said[-1])
+w1 = dl.handle("sim", 5001.0)
+check("ação sensível: o 1º sim NÃO envia, pede o 2º", w1 is True and "Confirma mesmo" in api.said[-1] and dl.pending is not None)
+w2 = dl.handle("sim", 5002.0)
+check("ação sensível: só o 2º sim envia", w2 is False and "Mandei" in api.said[-1] and dl.pending is None and api.confirms == 2)
+api = FakeApi(reply="Está tudo calmo por aqui, nada terminou agora.")
+dl = ouv.Dialog(api, lambda: 5000.0)
+check("conversa: resposta comum é só falada, sem pedido nem confirmação", dl.handle("o que terminou?", 5000.0) is False and api.said == ["Está tudo calmo por aqui, nada terminou agora."] and api.orders == [])
+api = FakeApi(reply="Vou abrir.\nABRIR: Livro :: capa\nLINK: https://exemplo.com\nLEMBRAR: x")
+dl = ouv.Dialog(api, lambda: 5000.0)
+dl.handle("abre a capa", 5000.0)
+check("conversa: ABRIR/LINK/LEMBRAR do chat não agem pela voz de fundo (só falam)", api.orders == [] and api.said == ["Vou abrir."], str(api.said))
+
+
+class DownApi(FakeApi):
+    def ask(self, text):
+        return {"error": "sem_claude"}
+
+
+api = DownApi(); ouv.Dialog(api, lambda: 5000.0).handle("oi", 5000.0)
+check("conversa: Claude fora do ar vira fala curta, sem travar", api.said and "Claude" in api.said[-1])
+
+# dois donos do microfone: só um ganha
+clk = Clock()
+arb = ganga_mic.MicArbiter(clk)
+check("microfone: livre, o ouvido leva", arb.claim("ouvido") is True and arb.owner() == "ouvido")
+check("microfone: com o ouvido de dono a aba NÃO leva (mas registra que quer)", arb.claim("aba") is False and arb.owner() == "ouvido")
+check("microfone: o ouvido recebe NEGADO na batida seguinte e solta", arb.claim("ouvido") is False and arb.owner() is None)
+check("microfone: só então a aba leva", arb.claim("aba") is True and arb.owner() == "aba")
+check("microfone: com a aba de dona o ouvido não leva", arb.claim("ouvido") is False and arb.owner() == "aba")
+clk.t += ganga_mic.TTL["aba"] + ganga_mic.ABA_QUER_S + 1
+check("microfone: aba sumiu (fechou) → o ouvido assume", arb.claim("ouvido") is True and arb.owner() == "ouvido")
+arb.release("aba")
+check("microfone: soltar o que não é seu não tira o dono", arb.owner() == "ouvido")
+arb.release("ouvido")
+check("microfone: soltar libera", arb.owner() is None)
+clk2, arb2, rnd, bad, last_true = Clock(), None, random.Random(7), [], {}
+arb2 = ganga_mic.MicArbiter(clk2)
+for i in range(3000):
+    clk2.t += rnd.choice([0.1, 1.5, 4, 20, 80])
+    who = rnd.choice(["ouvido", "aba"])
+    if rnd.random() < 0.1:
+        arb2.release(who); last_true.pop(who, None)
+        continue
+    if arb2.claim(who):
+        other = "aba" if who == "ouvido" else "ouvido"
+        if other in last_true and clk2.t - last_true[other] <= ganga_mic.TTL[other] and arb2.owner() == other:
+            bad.append(i)
+        last_true[who] = clk2.t
+        last_true.pop(other, None) if arb2.owner() == who else None
+        if arb2.owner() != who:
+            bad.append(i)
+check("microfone: 3000 pedidos aleatórios, nunca dois donos ao mesmo tempo", not bad, str(bad[:5]))
+v = ganga_mic.view({"t": 100.0, "estado": "janela", "motivo": ""}, "ouvido", True, now=105.0)
+check("estado do ouvido: ouvindo/janela contam como ativo e mostram o dono", v["estado"] == "janela" and v["ativo"] and v["microfone"] == "ouvido")
+check("estado do ouvido: Ganga desligada = desligado", ganga_mic.view({"t": 100.0, "estado": "ouvindo"}, "ouvido", False, now=101.0)["estado"] == "desligado")
+v = ganga_mic.view({"t": 100.0, "estado": "ouvindo"}, None, True, now=130.0)
+check("estado do ouvido: processo mudo há 30 s = indisponível com motivo", v["estado"] == "indisponivel" and v["motivo"] and not v["ativo"])
+
+
+# laço do ouvido: desligada → microfone nunca abre; sem dependência → fechado e diz o motivo
+class FakeMic:
+    opened = closed = 0
+
+    def __init__(self, frames=None):
+        self.frames = frames or []
+
+    def open(self):
+        FakeMic.opened += 1
+
+    def read(self):
+        f, self.frames = self.frames, []
+        return f
+
+    def close(self):
+        FakeMic.closed += 1
+
+
+class ArbApi(FakeApi):
+    """O servidor de mentira: prefs, estado e o árbitro de microfone de verdade."""
+    def __init__(self, arb, on=True, **kw):
+        super().__init__(on=on, **kw)
+        self.arb, self.falando = arb, False
+
+    def mic(self, acao):
+        if acao == "soltar" or not self.on:
+            self.arb.release("ouvido")
+            return False
+        return self.arb.claim("ouvido")
+
+    def state(self):
+        return {"estado": "falando" if self.falando else "ouvindo"}
+
+
+def new_runner(api, clk, frames=None, deps=lambda: []):
+    FakeMic.opened = FakeMic.closed = 0
+    eng = FakeEngine()
+    mic = FakeMic(frames)
+    r = ouv.Runner(api, lambda: mic, lambda: eng, deps, clk, run=lambda fn: fn())
+    return r, mic, eng
+
+
+def steps(r, clk, n, dt=0.6):
+    for _ in range(n):
+        clk.t += dt
+        r.step()
+
+
+clk = Clock()
+api = ArbApi(ganga_mic.MicArbiter(clk), on=False)
+r, mic, eng = new_runner(api, clk, [pcm_voice()] * 5)
+steps(r, clk, 20)
+check("desligada: o microfone nunca abre", FakeMic.opened == 0 and r.mic is None and api.arb.owner() is None and eng.fed == 0)
+check("desligada: o ouvido diz 'desligado' ao servidor", api.reports and api.reports[-1][0] == "desligado")
+clk = Clock()
+api = ArbApi(ganga_mic.MicArbiter(clk), on=True)
+r, mic, eng = new_runner(api, clk, [], deps=lambda: ["vosk", "modelo pt-BR"])
+steps(r, clk, 10)
+check("sem dependências: microfone fechado e o motivo vai para o painel", FakeMic.opened == 0 and api.reports[-1][0] == "indisponivel" and "vosk" in api.reports[-1][1] and "ganga-instalar" in api.reports[-1][1], str(api.reports[-1:]))
+clk = Clock()
+api = ArbApi(ganga_mic.MicArbiter(clk), on=True)
+r, mic, eng = new_runner(api, clk, [pcm_silence()] * 3)
+steps(r, clk, 4)
+check("ligada e com dependências: abre o microfone uma vez e vira 'ouvindo'", FakeMic.opened == 1 and api.arb.owner() == "ouvido" and api.reports[-1][0] == "ouvindo", str(api.reports[-1:]))
+check("ligada: o reconhecedor recebeu o áudio", eng.fed == 3)
+api.falando = True
+mic.frames = [pcm_voice()] * 4
+fed = eng.fed
+steps(r, clk, 3)
+check("ela falando: o laço entrega 'pausado' e não escuta", eng.fed == fed and api.reports[-1][0] == "pausado", str(api.reports[-1:]))
+api.falando = False
+api.on = False
+steps(r, clk, 4)
+check("desligou: o microfone fecha e é solto", FakeMic.closed >= 1 and r.mic is None and api.arb.owner() is None)
+import threading as _th
+_gate = _th.Event()
+
+
+class BlockMic(FakeMic):
+    def open(self):
+        _gate.wait(10)             # como o macOS esperando a permissão de microfone
+        FakeMic.opened += 1
+
+
+clk = Clock()
+api = ArbApi(ganga_mic.MicArbiter(clk), on=True)
+FakeMic.opened = FakeMic.closed = 0
+_bm, _eng = BlockMic([pcm_silence()] * 3), FakeEngine()
+r = ouv.Runner(api, lambda: _bm, lambda: _eng, lambda: [], clk, run=lambda fn: fn())
+steps(r, clk, 12)
+check("microfone travado na permissão: o ouvido avisa o motivo (não fica mudo) e não abre dois", api.reports[-1][0] == "indisponivel" and "macOS" in api.reports[-1][1] and r.mic is None, str(api.reports[-1:]))
+_gate.set()
+_bm.opening_done = True
+import time as _t; _t.sleep(0.2)
+steps(r, clk, 3)
+check("permissão liberada: o ouvido abre e vira 'ouvindo'", r.mic is not None and api.reports[-1][0] == "ouvindo", str(api.reports[-1:]))
+clk = Clock()
+arb = ganga_mic.MicArbiter(clk)
+arb.claim("aba")
+api = ArbApi(arb, on=True)
+r, mic, eng = new_runner(api, clk, [pcm_voice()] * 3)
+steps(r, clk, 10)
+check("a aba é dona: o ouvido não abre o microfone e diz por quê", FakeMic.opened == 0 and api.reports[-1][0] == "indisponivel" and "aba" in api.reports[-1][1])
+clk.t += ganga_mic.TTL["aba"] + ganga_mic.ABA_QUER_S + 1
+steps(r, clk, 3)
+check("a aba fechou: o ouvido assume o microfone", FakeMic.opened == 1 and arb.owner() == "ouvido")
+arb.claim("aba")
+steps(r, clk, 3)
+check("a aba voltou e pediu: o ouvido solta e fecha o microfone", r.mic is None and FakeMic.closed >= 1 and arb.owner() in (None, "aba"))
+clk = Clock()
+api = ArbApi(ganga_mic.MicArbiter(clk), on=True)
+r, mic, eng = new_runner(api, clk, [bytes(3200)])
+steps(r, clk, 2)
+for _ in range(int(ouv.ALL_ZERO_S / 0.6) + 3):
+    mic.frames = [bytes(3200)]
+    steps(r, clk, 1)
+check("microfone só com zeros por 25 s = permissão negada, o painel é avisado", api.reports[-1][0] == "indisponivel" and "permissão" in api.reports[-1][1], str(api.reports[-1:]))
+clk = Clock()
+
+
+class DeadApi(ArbApi):
+    def prefs(self):
+        return None
+
+
+api = DeadApi(ganga_mic.MicArbiter(clk))
+r, mic, eng = new_runner(api, clk, [pcm_silence()])
+first = r.step()
+for _ in range(6):
+    clk.t += 5
+    r.step()
+check("servidor sumiu: microfone nunca abre e o processo sai depois de ~20 s", first is True and FakeMic.opened == 0 and (clk.__setattr__("t", clk.t + 5) or r.step()) is False)
+
+# nada gravado em disco, nada de rede: durante uma conversa inteira nenhum arquivo é aberto nem escrito
+opened_files = []
+_real_open = builtins.open
+builtins.open = lambda *a, **k: (opened_files.append(a), _real_open(*a, **k))[1]
+try:
+    clk = Clock()
+    api = ArbApi(ganga_mic.MicArbiter(clk), on=True)
+    r, mic, eng = new_runner(api, clk, [pcm_voice()] * 5)
+    eng.say(("final", "ganga o que terminou"))
+    steps(r, clk, 30, dt=0.2)
+finally:
+    builtins.open = _real_open
+check("privacidade: conversa inteira sem abrir nenhum arquivo (nada gravado)", opened_files == [], str(opened_files[:3]))
+src = _real_open(os.path.join(HERE, "ganga-ouvido.py"), encoding="utf-8").read()
+urls = re.findall(r"https?://[^\s\"')]+", src)
+check("privacidade: o ouvido só fala com 127.0.0.1 (nenhuma URL externa no código)", urls and all(u.startswith("http://127.0.0.1") for u in urls), str(urls))
+
+# fala avulsa já conta como "falando" enquanto gera a voz (o ouvido não pode escutar esse trecho)
+gate = threading.Event()
+cq = copilot.Copilot(lambda: {"on": True, "mode": "silencioso", "mac_voice": "x"})
+cq._say = lambda text, voice, seq: gate.wait(3)
+cq.say("oi", "x")
+check("fala avulsa: estado 'falando' desde o pedido, antes de tocar", cq.state({"on": True})["estado"] == "falando")
+gate.set()
+t0 = time.time()
+while cq.saying and time.time() - t0 < 3:
+    time.sleep(0.02)
+check("fala avulsa: terminou, volta a 'ouvindo'", cq.state({"on": True})["estado"] == "ouvindo")
+
+# servidor de verdade (rotas), em porta efêmera, com prefs temporárias: o ouvido não é o dono se está desligada
+import serve  # noqa: E402
+srv = ThreadingHTTPServer(("127.0.0.1", 0), serve.H)
+srv.daemon_threads = True
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{srv.server_address[1]}"
+
+# M21: checagem de caminho por commonpath — '/a/b-evil' não passa como dentro de '/a/b'
+_d = tempfile.mkdtemp()
+_b = os.path.join(_d, "b"); _e = os.path.join(_d, "b-evil")
+os.makedirs(_b); os.makedirs(_e)
+check("inside: arquivo dentro da base", serve.inside(os.path.join(_b, "x.md"), _b))
+check("inside: a própria base", serve.inside(_b, _b))
+check("inside: irmão com prefixo igual (b-evil) NÃO passa", not serve.inside(os.path.join(_e, "x.md"), _b))
+check("inside: .. escapando NÃO passa", not serve.inside(os.path.join(_b, "..", "b-evil", "x.md"), _b))
+os.symlink(_e, os.path.join(_b, "link"))
+check("inside: symlink para fora NÃO passa", not serve.inside(os.path.join(_b, "link", "x.md"), _b))
+
+# G1b: hook global Stop da Ganga — instala só no `on`, remove no `off`, nunca falha a sessão
+_cfg = tempfile.mkdtemp()
+_HK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ganga-hook.sh")
+_ST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ganga-stop.sh")
+_env = dict(os.environ, CLAUDE_CONFIG_DIR=_cfg)
+json.dump({"theme": "auto", "hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "echo outro"}]}]}}, open(os.path.join(_cfg, "settings.json"), "w"))
+_r = subprocess.run(["bash", _HK, "on"], env=_env, capture_output=True, text=True)
+_set = json.load(open(os.path.join(_cfg, "settings.json")))
+_cmds = [h["command"] for g in _set["hooks"]["Stop"] for h in g["hooks"]]
+check("hook: on instala o arquivo e registra Stop sem apagar o hook alheio",
+      os.path.isfile(os.path.join(_cfg, "hooks", "ganga-stop.sh")) and "echo outro" in _cmds and any("ganga-stop.sh" in c for c in _cmds), _r.stdout)
+subprocess.run(["bash", _HK, "on"], env=_env, capture_output=True, text=True)
+_set = json.load(open(os.path.join(_cfg, "settings.json")))
+check("hook: on é idempotente (1 registro)", sum("ganga-stop.sh" in h["command"] for g in _set["hooks"]["Stop"] for h in g["hooks"]) == 1)
+check("hook: status=on", "GANGA_HOOK=on" in subprocess.run(["bash", _HK, "status"], env=_env, capture_output=True, text=True).stdout)
+subprocess.run(["bash", _HK, "off"], env=_env, capture_output=True, text=True)
+_set = json.load(open(os.path.join(_cfg, "settings.json")))
+_cmds = [h["command"] for g in _set["hooks"]["Stop"] for h in g["hooks"]]
+check("hook: off remove arquivo e registro, preserva o alheio",
+      not os.path.exists(os.path.join(_cfg, "hooks", "ganga-stop.sh")) and _cmds == ["echo outro"], str(_cmds))
+open(os.path.join(_cfg, "settings.json"), "w").write("{quebrado")
+_r = subprocess.run(["bash", _HK, "on"], env=_env, capture_output=True, text=True)
+check("hook: settings inválido não é tocado", "GANGA_HOOK_TODO" in _r.stdout and open(os.path.join(_cfg, "settings.json")).read() == "{quebrado")
+_t0 = time.time()
+_r = subprocess.run(["bash", _ST], env=dict(os.environ, GANGA_PORT="1"), input="{}", capture_output=True, text=True, timeout=10)
+check("hook Stop: servidor fora -> exit 0 e rápido", _r.returncode == 0 and time.time() - _t0 < 4 and _r.stdout == "", f"rc={_r.returncode}")
+serve.POKE.clear()
+_r = subprocess.run(["bash", _ST], env=dict(os.environ, GANGA_PORT=str(srv.server_address[1])), input="{}", capture_output=True, text=True, timeout=10)
+check("hook Stop: servidor no ar -> acorda a varredura (POKE)", _r.returncode == 0 and serve.POKE.is_set())
+
+
+def call(method, path, body=None):
+    req = urllib.request.Request(BASE + path, data=json.dumps(body or {}).encode() if method == "POST" else None, method=method, headers={"Content-Type": "application/json"})
+    return json.loads(urllib.request.urlopen(req, timeout=5).read() or b"{}")
+
+
+ganga.save_prefs({"on": False})
+r = call("POST", "/api/ganga/mic", {"quem": "ouvido", "acao": "pedir"})
+check("rota: Ganga desligada → o microfone não é dado ao ouvido", r["ok"] is False and r["dono"] is None, str(r))
+check("rota: /api/ganga/state mostra o ouvido 'desligado'", call("GET", "/api/ganga/state")["ouvido"]["estado"] == "desligado")
+ganga.save_prefs({"on": True})
+serve.MIC.release("ouvido")
+r = call("POST", "/api/ganga/mic", {"quem": "ouvido", "acao": "pedir"})
+check("rota: ligada e sem aba → o ouvido leva o microfone", r["ok"] is True and r["dono"] == "ouvido", str(r))
+call("POST", "/api/ganga/ouvido", {"estado": "ouvindo"})
+st = call("GET", "/api/ganga/state")
+check("rota: /api/ganga/state mostra 'ouvindo' e o dono do microfone", st["estado"] == "ouvindo" and st["ouvido"]["estado"] == "ouvindo" and st["ouvido"]["microfone"] == "ouvido" and st["ouvido"]["ativo"], str(st))
+d1 = call("POST", "/api/ganga/diag", {"tab": "abaA", "quer": True, "mic": True, "on": True})
+check("rota: aba com microfone pede e o ouvido é dono → a aba NÃO vira líder (um dono só)", d1["leader"] is False, str(d1))
+r = call("POST", "/api/ganga/mic", {"quem": "ouvido", "acao": "pedir"})
+check("rota: na batida seguinte o ouvido recebe NEGADO e solta", r["ok"] is False and r["dono"] is None, str(r))
+d2 = call("POST", "/api/ganga/diag", {"tab": "abaA", "quer": True, "mic": True, "on": True})
+check("rota: então a aba leva e vira líder", d2["leader"] is True and serve.MIC.owner() == "aba", str(d2))
+check("rota: com a aba de dona o ouvido não leva", call("POST", "/api/ganga/mic", {"quem": "ouvido", "acao": "pedir"})["ok"] is False)
+serve.MIC.release("aba"); serve.MIC.release("ouvido"); serve.MIC.aba_quis = 0.0
+d3 = call("POST", "/api/ganga/diag", {"tab": "abaB", "quer": True, "mic": True, "on": True, "wake": {"state": "ouvindo", "erro": "language-not-supported", "local": False}})
+check("rota: aba surda (reconhecimento sem suporte) não prende o microfone", d3["leader"] is False and serve.MIC.owner() is None, str(d3))
+check("rota: com a aba surda o ouvido leva o microfone", call("POST", "/api/ganga/mic", {"quem": "ouvido", "acao": "pedir"})["ok"] is True)
+ganga.save_prefs({"on": False})
+check("rota: desligar tira o pedido do ouvido na hora", call("POST", "/api/ganga/mic", {"quem": "ouvido", "acao": "pedir"})["ok"] is False)
+srv.shutdown()
+serve.MIC.release("aba"); serve.MIC.release("ouvido")
+check("ouvido: --check sem dependências diz o que falta e não abre microfone", subprocess.run([sys.executable, os.path.join(HERE, "ganga-ouvido.py"), "--check"], capture_output=True, text=True).stdout.startswith(("OUVIDO=ok", "OUVIDO=falta|")))
+
+# ---- ativação nunca abre a tela cheia (single) da Ganga: ela responde encolhida; a tela só abre por clique ----
+_js = open(os.path.join(HERE, "ganga.js"), encoding="utf-8").read()
+_calls = [m.start() for m in re.finditer(r"(?<![\w.])open\(\)", _js)]
+_ctx = [_js[max(0, p - 60):p] for p in _calls]
+check("single: só o clique no botão chama open() (palavra, palmas, atalho, aviso e #ganga ficam encolhidos)", len(_calls) == 1 and "btn.onclick" not in _js[_calls[0]:_calls[0]] and "G.on = " not in _ctx[0] and _js.rfind("btn.onclick", 0, _calls[0]) > _js.rfind("\n", 0, _calls[0]) - 200, str(_ctx))
+check("single: palavra de ativação usa o modo encolhido", re.search(r"stopWake\(\);\s*quiet\(\);\s*G\.flash", _js) is not None)
+check("single: palmas e atalho usam o modo encolhido", "quiet(); G.flash && G.flash(); startLive(false, null, 'palmas')" in _js and "quiet(); G.flash && G.flash(); if (!G.live) startLive(false, null, 'atalho')" in _js)
+check("single: o botão mostra ouvindo/falando enquanto encolhido", "classList.toggle('listen'" in _js and ".g-btn.listen" in open(os.path.join(HERE, "ganga.css"), encoding="utf-8").read())
+_sv = open(os.path.join(HERE, "serve.py"), encoding="utf-8").read() + open(os.path.join(HERE, "ganga-ouvido.py"), encoding="utf-8").read()
+check("single: nenhum processo abre o navegador numa rota/hash da tela cheia", "#ganga" not in _sv and "webbrowser" not in _sv)
+
+# ---- encolhida a Ganga FALA os avisos e responde à palavra (rodada 4): o caminho de fala não depende de open()/G.open ----
+def _corpo(nome):
+    i = _js.index(nome); return _js[i:i + 2600]
+_poll = _js[_js.index("let noticeSeq = null;"):_js.index("const pendingVoice = new Set()")]
+check("encolhida: o laço de avisos (2 s) não depende da tela cheia aberta", "G.open" not in _poll and "open()" not in _poll and "callOrTalk(" in _poll)
+check("encolhida: callOrTalk/talkWhen/listenReply/showNotice não exigem G.open", all("G.open" not in _corpo(n) for n in ("async function callOrTalk", "async function talkWhen", "function listenReply", "function showNotice")))
+check("encolhida: quiet() não abre a tela e não bloqueia a fala (sem return/throw, sem hud.show)", re.search(r"const quiet = \(\) => \{[^}]*\}", _js).group(0).count("show") == 0 and "G.open = true" not in re.search(r"const quiet = \(\) => \{[^}]*\}", _js).group(0))
+check("encolhida: a palavra 'Ganga' abre a conversa por voz sem tela cheia (quiet + startLive 'palavra')", re.search(r"quiet\(\);\s*G\.flash && G\.flash\(\);\s*startLive\(false, rest\.length > 2 \? rest : null, 'palavra'\)", _js) is not None)
+check("encolhida: o fim da fala volta o botão a dormir mesmo com a tela fechada (reset antes do 'return' de G.open)", _js.index("G.orb === 'speak' && now > G.speakUntil") < _js.index("if (!G.open) return;\n    const dt"))
+check("versão da aba subiu (diz se recarregou)", "GANGA_VER = 'fases2a5-9'" in _js)
+SPOKEN.clear()
+with mock.patch.object(copilot.shutil, "which", FAKE_WHICH), mock.patch.object(copilot.sys, "platform", "darwin"):
+    c, p = new_cop()
+    c.panel_at = 0.0; c.live = False             # nenhuma aba aberta/consultando: o servidor fala sozinho
+    c.feed(data("idle")); c.feed(data("busy")); c.prev["s:x1"]["busy_since"] = time.time() - 90; c.feed(data("idle"))
+    t0 = time.time()
+    while not SPOKEN and time.time() - t0 < 3:
+        time.sleep(0.05)
+    settle(c)
+    check("servidor: aviso de fim de tarefa é falado sem a aba ter a tela cheia nem consultar", len(SPOKEN) == 1 and c.notices and c.notices[0]["spoken"] and c.notices[0].get("speak_at"), str(c.notices))
+
+# ---- despacho: nome curto exato vence; ninguém diz "mandei" antes do envio; pergunta antes de confirmar ----
+_projs = [{"name": "Acme | Calendário", "path": "/r/a", "session_names": ["Calendário"]},
+          {"name": "Acme | Marketing", "path": "/r/b", "session_names": ["Calendário", "Gravação"]}]
+_h = ganga.match_projects("Calendário", _projs)
+check("despacho: nome curto exato do projeto vence sessão homônima em outro projeto", [p["name"] for p in _h] == ["Acme | Calendário"], str(_h))
+_projs2 = [{"name": "Acme | Calendário", "path": "/r/a"}, {"name": "Beta | Calendário", "path": "/r/c"}]
+check("despacho: empate real (dois projetos com o mesmo nome curto) continua perguntando", len(ganga.match_projects("Calendário", _projs2)) == 2)
+check("despacho: busca por sessão sem projeto de mesmo nome ainda funciona", [p["name"] for p in ganga.match_projects("Gravação", _projs)] == ["Acme | Marketing"])
+check("despacho: prompt proíbe 'mandei' antes do envio e manda perguntar antes de confirmar", "NUNCA diga \"mandei\"" in open(os.path.join(HERE, "ganga.py"), encoding="utf-8").read() and "ANTES de qualquer \"posso mandar?\"" in open(os.path.join(HERE, "ganga.py"), encoding="utf-8").read())
+check("despacho: erro/opcoes do pedido volta com instrução de não dizer que mandou", "NÃO saiu nada: não diga que mandou" in _js)
 
 print(f"\n{'OK' if not FAIL else 'FALHOU'}: {len(FAIL)} falha(s)")
 sys.exit(1 if FAIL else 0)

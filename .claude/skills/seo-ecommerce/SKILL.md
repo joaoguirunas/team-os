@@ -1,8 +1,8 @@
 ---
 name: seo-ecommerce
-description: "SEO de e-commerce — visibilidade no Google Shopping, inteligência de marketplace (Amazon), validação de schema de produto, preços de concorrentes e gaps de keywords de marketplace via DataForSEO Merchant API. Use ao pedir 'ecommerce SEO', 'product SEO', 'Google Shopping', 'product schema', 'Amazon SEO' ou 'shopping ads'."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "SEO de e-commerce. Use ao pedir 'ecommerce SEO', 'product SEO', 'Google Shopping', 'product schema', 'Amazon SEO' ou 'shopping ads'."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "<url or keyword>"
 license: MIT

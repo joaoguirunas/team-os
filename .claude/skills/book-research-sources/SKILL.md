@@ -1,8 +1,8 @@
 ---
 name: book-research-sources
-description: "Método de pesquisa de um livro — escolha e leitura de 5–8 comparáveis, hierarquia de fontes com fonte primária, banco de fatos F-NN com status, verificação, transcrição de entrevistas e áudios do autor com Whisper (máquina medida antes), citações e permissões pela Lei 9.610/98 e separação entre achado e recomendação. Use ao pesquisar, checar fato, transcrever ou citar terceiro."
-version: "1.1"
-updated: "2026-11-17"
+description: "Método de pesquisa de um livro. Use ao pesquisar, checar fato, transcrever ou citar terceiro."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Book Research & Sources — nada entra no livro sem origem

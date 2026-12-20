@@ -1,8 +1,8 @@
 ---
 name: startup-financial-modeling
-description: "Modelo financeiro de 3–5 anos para startups early-stage — projeção de receita, estrutura de custos, fluxo de caixa e cenários. Use ao criar projeções, calcular burn rate ou runway, modelar rodadas de captação ou preparar financials para investidor (seed, Series A)."
-version: "1.0.0"
-updated: "2026-09-25"
+description: "Modelo financeiro de 3–5 anos para startups early-stage. Use ao criar projeções, calcular burn rate ou runway, modelar rodadas de captação ou preparar financials para investidor (seed, Series A)."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Startup Financial Modeling

@@ -1,8 +1,8 @@
 ---
 name: pricing
-description: "Estratégia de preço, empacotamento e monetização — tiers, freemium, free trial, métrica de valor, aumento de preço, Van Westendorp, willingness to pay, anual vs mensal, preço por assento e auditoria de pricing page (para humanos e agentes de IA). Use quando a dúvida for quanto cobrar, como estruturar planos ou revisar a página de preços."
-version: "2.1.4"
-updated: "2026-10-20"
+description: "Estratégia de preço, empacotamento e monetização. Use quando a dúvida for quanto cobrar, como estruturar planos ou revisar a página de preços."
+version: "2.1.5"
+updated: "2026-12-12"
 source: "https://github.com/coreyhaines31/marketingskills"
 metadata:
   version: 2.1.4

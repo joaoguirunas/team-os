@@ -10,19 +10,21 @@
 #   1. exige o arquivo .team-os-maintainer na raiz (sem ele: recusa);
 #   2. recusa se a árvore git tiver alteração fora de VERSION, CHANGELOG.md,
 #      docs/agentes.html e pack-manifest.json (o que o próprio release mexe);
+#      docs/smart-memory/ e .team-os/ (privados, nunca publicados) são ignorados;
 #   3. recusa se não estiver na branch main, se a tag vX.Y.Z já existir ou se
 #      `## [Não lançado]` do CHANGELOG estiver vazio;
 #   4. grava VERSION, converte `## [Não lançado]` em `## [X.Y.Z] — AAAA-MM-DD`
 #      (recriando um `## [Não lançado]` vazio acima), regera docs/agentes.html e
 #      o pack-manifest.json;
 #   5. roda validate-agent.sh, validate-agent.sh --skills, test-hooks.sh,
-#      test-update.sh e test-propagate.sh sobre o resultado — se algo falhar,
+#      test-hook-paths.sh, test-teamos-scripts.sh, test-update.sh e test-propagate.sh sobre o resultado — se algo falhar,
 #      devolve os 4 arquivos ao estado de antes e sai com erro;
 #   6. cria o commit "release: vX.Y.Z" e a tag ANOTADA vX.Y.Z, LOCAIS;
-#   7. IMPRIME o comando `git push origin main vX.Y.Z` — quem executa é você.
-# Este script NUNCA dá push.
+#   7. IMPRIME como publicar: NÃO é `git push origin main` (o Git local tem arquivos
+#      privados). A publicação é pelo publish-public.sh, que monta o espelho limpo do
+#      repositório público e imprime o push. Este script NUNCA dá push.
 #
-# Saída KEY=value (RELEASE_VERSION, RELEASE_STEP=…, RELEASE_COMMIT, RELEASE_TAG, PUSH_COMMAND, ERROR).
+# Saída KEY=value (RELEASE_VERSION, RELEASE_STEP=…, RELEASE_COMMIT, RELEASE_TAG, PUBLISH_COMMAND, ERROR).
 # Exit: 0 ok · 1 erro/recusa. Bash 3.2-safe.
 
 set -u
@@ -72,7 +74,7 @@ sys.exit(0 if b >= a else 1)
 PY
 
 # 2. árvore suja fora do que o release altera
-DIRTY="$(git status --porcelain --untracked-files=all | sed 's/^...//' | grep -vE '^(VERSION|CHANGELOG\.md|docs/agentes\.html|pack-manifest\.json)$' || true)"
+DIRTY="$(git status --porcelain --untracked-files=all | sed 's/^...//' | grep -vE '^(VERSION|CHANGELOG\.md|docs/agentes\.html|pack-manifest\.json|docs/smart-memory/|\.team-os/)' || true)"
 if [ -n "$DIRTY" ]; then
   echo "$DIRTY" | while IFS= read -r l; do echo "DIRTY=$l"; done
   die "há alterações não commitadas fora de VERSION/CHANGELOG.md/docs/agentes.html/pack-manifest.json — commite ou descarte antes do release"
@@ -103,10 +105,10 @@ if [ "$DRY" = "1" ]; then
   step "converteria '## [Não lançado]' em '## [$VER] — $TODAY' e recriaria '## [Não lançado]' vazio"
   step "regeraria docs/agentes.html e pack-manifest.json"
   if [ "$SKIP_TESTS" != "1" ]; then
-    step "rodaria: validate-agent.sh · validate-agent.sh --skills · test-hooks.sh · test-update.sh · test-propagate.sh · test-migrate-social.sh"
+    step "rodaria: validate-agent.sh · validate-agent.sh --skills · test-hooks.sh · test-hook-paths.sh · test-teamos-scripts.sh · test-session-cost.sh · test-update.sh · test-propagate.sh · test-migrate-social.sh"
   fi
   step "criaria o commit 'release: v$VER' e a tag anotada v$VER (locais)"
-  echo "PUSH_COMMAND=git push origin main v$VER"
+  echo "PUBLISH_COMMAND=bash .claude/skills/team-os-creator/scripts/publish-public.sh <pasta-do-espelho> --tag v$VER --dry-run"
   echo "NOTE=dry-run: nada foi alterado. Este script nunca dá push."
   exit 0
 fi
@@ -153,6 +155,9 @@ if [ "$SKIP_TESTS" != "1" ]; then
   run_check "validate-agent.sh"            bash "$HERE/validate-agent.sh"
   run_check "validate-agent.sh --skills"   bash "$HERE/validate-agent.sh" --skills
   run_check "test-hooks.sh"                bash "$HERE/test-hooks.sh"
+  run_check "test-hook-paths.sh"           bash "$HERE/test-hook-paths.sh"
+  run_check "test-teamos-scripts.sh"       bash "$HERE/test-teamos-scripts.sh"
+  run_check "test-session-cost.sh"         bash "$HERE/test-session-cost.sh"
   run_check "test-update.sh"               bash "$HERE/test-update.sh"
   run_check "test-propagate.sh"            bash "$HERE/test-propagate.sh"
   run_check "test-migrate-social.sh"       bash "$HERE/test-migrate-social.sh"
@@ -170,6 +175,6 @@ rm -rf "$BK"
 
 echo "RELEASE_COMMIT=$(git rev-parse --short HEAD)"
 echo "RELEASE_TAG=v$VER"
-echo "PUSH_COMMAND=git push origin main v$VER"
-echo "NOTE=commit e tag criados só nesta máquina. O push é seu: rode o PUSH_COMMAND acima quando quiser publicar. Este script nunca dá push."
+echo "PUBLISH_COMMAND=bash .claude/skills/team-os-creator/scripts/publish-public.sh <pasta-do-espelho> --tag v$VER --dry-run"
+echo "NOTE=commit e tag criados só nesta máquina (o Git local tem arquivos privados: NÃO publique a main). Próximo passo: rode o PUBLISH_COMMAND acima (publish-public.sh) com a pasta do espelho do repositório público; ele recusa conteúdo privado e imprime o push. Este script nunca dá push."
 exit 0

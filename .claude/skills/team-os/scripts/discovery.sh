@@ -28,7 +28,18 @@
 # Pontos narrativos (domínio/propósito) ficam marcados com <!-- TODO --> para o agente enriquecer.
 
 # NB: sem `set -e` — o script usa muitos `teste && add ...` cujo lado esquerdo
-# falha de propósito quando um arquivo não existe (isso não é erro).
+# falha de propósito quando um arquivo não existe (isso não é erro). Em troca, cada passo que
+# ESCREVE (mkdir, gravação de arquivo, backup, migração) é checado à mão e chama fail(): mensagem
+# clara do passo + exit 1. Nunca sai 0 depois de falhar. `pipefail` evita que falha no meio de um
+# pipeline passe despercebida; caminho do projeto nunca entra em regex de sed/grep (aceita "|",
+# "[", "&" etc. no nome da pasta).
+set -o pipefail
+
+# fail <passo> — aborta com a causa à vista (stderr) e exit 1
+fail() {
+  echo "ERRO: o discovery falhou ao $1. Nada depois deste passo foi gerado; corrija a causa (permissão, disco cheio, arquivo no lugar de pasta) e rode de novo com --repair." >&2
+  exit 1
+}
 
 TARGET=""; FORCE=0; DRY=0; REPAIR=0; AREAS_OVERRIDE=""
 while [ $# -gt 0 ]; do
@@ -93,9 +104,9 @@ want() { # $1=path-absoluto-dentro-da-SM
       return 1
     fi
     if [ "$FORCE" -eq 1 ]; then
-      rel="${p#$SM/}"
-      mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
-      cp "$p" "$BACKUP_DIR/$rel"
+      rel="${p#"$SM"/}"   # aspas: "[" e "*" no caminho não viram glob
+      mkdir -p "$BACKUP_DIR/$(dirname "$rel")" || fail "criar a pasta de backup _archive/pre-force-$DATE/"
+      cp "$p" "$BACKUP_DIR/$rel" || fail "fazer o backup de $rel antes de sobrescrever"
       echo "  backup: $rel → _archive/pre-force-$DATE/$rel"
     fi
   fi
@@ -178,9 +189,9 @@ elif [ -d "$TARGET/.claude/agents" ]; then
       fi
     done
     # Fallback só para os agentes sem a linha: cobre a squad inteira pela tabela
-    if printf '%s' "$FALLBACK_AGENTS" | grep -qE "(^| )$sq-"; then
-      for a in $(squad_areas "$sq"); do add_area "$sq/$a"; done
-    fi
+    case " $FALLBACK_AGENTS" in
+      *" $sq-"*) for a in $(squad_areas "$sq"); do add_area "$sq/$a"; done ;;
+    esac
   done
 fi
 if [ -z "$AREAS" ]; then
@@ -279,8 +290,21 @@ FMT_TOOLS=""
   || hasf eslint.config.js || hasf eslint.config.mjs || hasf eslint.config.cjs || hasf eslint.config.ts \
   || pkg_has '"eslint"'; } && FMT_TOOLS="${FMT_TOOLS}${FMT_TOOLS:+, }ESLint"
 { hasf biome.json || hasf biome.jsonc || pkg_has '"@biomejs/biome"'; } && FMT_TOOLS="${FMT_TOOLS}${FMT_TOOLS:+, }Biome"
-ENV_FILES=$(find "$TARGET" -maxdepth 3 \( -name node_modules -o -name .git -o -name .venv -o -name vendor \) -prune \
-  -o -type f \( -name '.env' -o -name '.env.*' \) -print 2>/dev/null | sed "s|^$TARGET/||" | sort | head -5 | tr '\n' ' ' | sed 's/ *$//')
+# Caminho relativo por expansão de parâmetro (nunca `sed "s|^$TARGET/||"`: um "|" ou "[" no
+# caminho quebrava o sed em silêncio e ENV_FILES saía vazio).
+_env_raw="$(find "$TARGET" -maxdepth 3 \( -name node_modules -o -name .git -o -name .venv -o -name vendor \) -prune \
+  -o -type f \( -name '.env' -o -name '.env.*' \) -print 2>/dev/null)"
+_env_rc=$?
+[ "$_env_rc" -eq 0 ] || echo "AVISO: o find de arquivos .env terminou com erro ($_env_rc) — alguma subpasta ilegível; a lista pode estar incompleta." >&2
+_env_rel=""
+while IFS= read -r p; do
+  [ -n "$p" ] || continue
+  _env_rel="${_env_rel}${p#"$TARGET"/}
+"
+done <<EOF_ENV
+$_env_raw
+EOF_ENV
+ENV_FILES="$(printf '%s' "$_env_rel" | sort | head -5 | tr '\n' ' ' | sed 's/ *$//')"
 LOCKFILES=""
 for lf in package-lock.json pnpm-lock.yaml yarn.lock bun.lockb poetry.lock Cargo.lock; do
   hasf "$lf" && LOCKFILES="${LOCKFILES}${LOCKFILES:+, }$lf"
@@ -344,8 +368,9 @@ if [ "$REPAIR" -eq 1 ] && [ -d "$SM/agents" ]; then
       if [ -e "$dest" ]; then
         echo "  migração: agents/$ob/ NÃO movida — agents/$SQUADS_LIST/$ob/ já existe (resolva à mão)"
       else
-        mkdir -p "$SM/agents/$SQUADS_LIST"
-        mv "$old" "$dest" && echo "  migração: agents/$ob/ → agents/$SQUADS_LIST/$ob/"
+        mkdir -p "$SM/agents/$SQUADS_LIST" || fail "criar agents/$SQUADS_LIST/ (migração de layout antigo)"
+        mv "$old" "$dest" || fail "mover agents/$ob/ para agents/$SQUADS_LIST/$ob/ (migração de layout antigo)"
+        echo "  migração: agents/$ob/ → agents/$SQUADS_LIST/$ob/"
       fi
     else
       echo "  migração: agents/$ob/ sem squad — ambíguo com ${n_squads} squads instaladas ($SQUADS_LIST); mova à mão para agents/<squad>/$ob/"
@@ -355,14 +380,15 @@ fi
 if [ "$REPAIR" -eq 1 ] && [ -d "$SM/pm" ]; then
   case " $SQUADS_LIST " in
     *" pm "*)
-      mkdir -p "$SM/agents/pm"
+      mkdir -p "$SM/agents/pm" || fail "criar agents/pm/ (migração de layout antigo)"
       for f in "$SM/pm"/*.md; do
         [ -f "$f" ] || continue
         fb="$(basename "$f")"
         if [ -e "$SM/agents/pm/$fb" ]; then
           echo "  migração: pm/$fb NÃO movido — agents/pm/$fb já existe"
         else
-          mv "$f" "$SM/agents/pm/$fb" && echo "  migração: pm/$fb → agents/pm/$fb"
+          mv "$f" "$SM/agents/pm/$fb" || fail "mover pm/$fb para agents/pm/$fb (migração de layout antigo)"
+          echo "  migração: pm/$fb → agents/pm/$fb"
         fi
       done
       rmdir "$SM/pm" 2>/dev/null && echo "  migração: pm/ vazia removida (rmdir)" ;;
@@ -374,20 +400,20 @@ fi
 
 mkdir -p "$SM"/project "$SM"/decisions \
          "$SM"/stories/backlog "$SM"/stories/active "$SM"/stories/in-review "$SM"/stories/done \
-         "$SM"/_inbox "$SM"/_archive
+         "$SM"/_inbox "$SM"/_archive || fail "criar a estrutura de pastas em $SM"
 for area in $AREAS; do
-  mkdir -p "$SM/agents/$area"
+  mkdir -p "$SM/agents/$area" || fail "criar a pasta agents/$area/"
 done
 
 # _inbox/ — anotações baratas durante a sessão; consolidação em lote no *compact
-[ -e "$SM/_inbox/.gitkeep" ] || touch "$SM/_inbox/.gitkeep"
+[ -e "$SM/_inbox/.gitkeep" ] || touch "$SM/_inbox/.gitkeep" || fail "criar _inbox/.gitkeep"
 
 # DIGEST.md por área de agente — porta de entrada da leitura em camadas (L0).
 # Formato v3: fatos atômicos datados (Core / Contexto recente / Apontadores).
 for area in $AREAS; do
   DPATH="$SM/agents/$area/DIGEST.md"
   want "$DPATH" || continue
-  cat > "$DPATH" <<EOF
+  cat > "$DPATH" <<EOF || fail "gravar agents/$area/DIGEST.md"
 ---
 kind: digest
 area: $area
@@ -412,7 +438,7 @@ done
 
 # _archive/ — arquivo morto (fora do working set). Nunca lido no bootstrap nem pelos agentes.
 if want "$SM/_archive/README.md"; then
-cat > "$SM/_archive/README.md" <<EOF
+cat > "$SM/_archive/README.md" <<EOF || fail "gravar _archive/README.md"
 ---
 title: "Arquivo Morto (_archive)"
 type: readme
@@ -454,9 +480,40 @@ EOF
 [ -z "$ACTIVE_LINKS" ] && ACTIVE_LINKS="<!-- sem stories ativas — o architect move stories para cá e as lista aqui -->
 "
 
+# RETOMADA.md (molde — o `*handoff` do team-os o regenera; nunca sobrescrito em --repair)
+if want "$SM/RETOMADA.md"; then
+cat > "$SM/RETOMADA.md" <<EOF || fail "gravar RETOMADA.md"
+# RETOMADA — $PROJECT_NAME
+
+Atualizado: $DATE
+
+> Ponto de retomada: lido ANTES do INDEX. Até 60 linhas. Regenerado por \`/team-os *handoff\`; validado por \`check-retomada.sh\`.
+
+## Estado
+<!-- 2-4 linhas: onde o projeto está agora -->
+
+## Stories ativas
+<!-- uma linha por story: [[stories/active/<id>-<slug>]] — status -->
+
+## Decisões vigentes
+<!-- até 5 rulings da última rodada: decisão — porquê -->
+
+## Próximos 3 passos
+1. <!-- passo -->
+2. <!-- passo -->
+3. <!-- passo -->
+
+## Não reler
+<!-- o que já está pronto/arquivado e não precisa ser aberto de novo -->
+
+## Conta nova em 1 passo
+Abrir sessão no projeto e rodar \`/team-os *retomar\` (lê este arquivo + stories ativas e re-spawna só o necessário).
+EOF
+fi
+
 # INDEX.md (MOC raiz)
 if want "$SM/INDEX.md"; then
-cat > "$SM/INDEX.md" <<EOF
+cat > "$SM/INDEX.md" <<EOF || fail "gravar INDEX.md"
 ---
 title: "Smart-Memory — $PROJECT_NAME"
 type: index
@@ -488,6 +545,9 @@ tags: [index, smart-memory]
 $ACTIVE_LINKS
 ## DIGESTs por área — agents/<squad>/<área>/ (porta de entrada L0)
 $AGENT_LINKS
+## Decisões em vigor (≤15 linhas — o archivist mantém no \`*compact\`)
+<!-- - [[decisions/<nota>]] — decisão em 1 frase -->
+
 ## Inbox
 - \`_inbox/\` — anotações baratas da sessão; consolidadas em lote no \`*compact\` (archivist)
 EOF
@@ -495,7 +555,7 @@ fi
 
 # project/overview.md
 if want "$SM/project/overview.md"; then
-cat > "$SM/project/overview.md" <<EOF
+cat > "$SM/project/overview.md" <<EOF || fail "gravar project/overview.md"
 ---
 title: "Visão Geral — $PROJECT_NAME"
 type: overview
@@ -520,7 +580,7 @@ fi
 
 # project/tech-stack.md
 if want "$SM/project/tech-stack.md"; then
-cat > "$SM/project/tech-stack.md" <<EOF
+cat > "$SM/project/tech-stack.md" <<EOF || fail "gravar project/tech-stack.md"
 ---
 title: "Tech Stack — $PROJECT_NAME"
 type: overview
@@ -551,7 +611,7 @@ fi
 
 # project/conventions.md
 if want "$SM/project/conventions.md"; then
-cat > "$SM/project/conventions.md" <<EOF
+cat > "$SM/project/conventions.md" <<EOF || fail "gravar project/conventions.md"
 ---
 title: "Convenções — $PROJECT_NAME"
 type: overview
@@ -575,7 +635,7 @@ fi
 
 # project/architecture.md
 if want "$SM/project/architecture.md"; then
-cat > "$SM/project/architecture.md" <<EOF
+cat > "$SM/project/architecture.md" <<EOF || fail "gravar project/architecture.md"
 ---
 title: "Arquitetura — $PROJECT_NAME"
 type: overview
@@ -599,7 +659,7 @@ fi
 
 # project/modules.md (mapa de módulos + God Nodes — lido pelos implementers antes de codar)
 if want "$SM/project/modules.md"; then
-cat > "$SM/project/modules.md" <<EOF
+cat > "$SM/project/modules.md" <<EOF || fail "gravar project/modules.md"
 ---
 title: "Módulos — $PROJECT_NAME"
 type: overview
@@ -625,7 +685,7 @@ fi
 
 # stories/BACKLOG.md
 if want "$SM/stories/BACKLOG.md"; then
-cat > "$SM/stories/BACKLOG.md" <<EOF
+cat > "$SM/stories/BACKLOG.md" <<EOF || fail "gravar stories/BACKLOG.md"
 ---
 title: "Backlog — $PROJECT_NAME"
 type: backlog
@@ -654,3 +714,4 @@ echo "  áreas de agents/: $AREAS"
 echo "  módulos mapeados: ${MOD_COUNT:-0}"
 echo "  stack: ${FRAMEWORKS:-${LANGS:-—}}${DB:+ · $DB}"
 echo "PRÓXIMO: o agente enriquece os <!-- TODO --> (domínio, responsabilidades) e o architect cria stories."
+exit 0

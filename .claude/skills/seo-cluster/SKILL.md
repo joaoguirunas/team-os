@@ -1,8 +1,8 @@
 ---
 name: seo-cluster
-description: "Clustering semântico de tópicos baseado em SERP — agrupa keywords pela sobreposição real de resultados do Google (não por texto), desenha clusters hub-and-spoke com matriz de links internos e gera visualizações. Use ao pedir 'topic cluster', 'content cluster', 'pillar page', 'hub and spoke', 'arquitetura de conteúdo' ou 'keyword grouping'."
-version: "2.3.2"
-updated: "2026-10-20"
+description: "Clustering semântico de tópicos baseado em SERP. Use ao pedir 'topic cluster', 'content cluster', 'pillar page', 'hub and spoke', 'arquitetura de conteúdo' ou 'keyword grouping'."
+version: "2.3.3"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "<seed-keyword or url>"
 license: MIT

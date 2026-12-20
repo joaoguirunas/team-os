@@ -1,8 +1,8 @@
 ---
 name: robotics-power-battery
-description: "Energia e bateria na squad Robotics — orçamento de energia com pico e travamento, químicas (alcalina, NiMH, Li-ion 18650, LiPo, LiFePO4), Li-ion/LiPo com BMS e carregador certo, regulação LDO × buck × boost com conta de dissipação, picos de motor, triagem 'funciona no USB e não na bateria' e sono profundo real. Use ao escolher bateria e regulador, montar o power-budget ou investigar queda."
-version: "1.0"
-updated: "2026-11-14"
+description: "Energia e bateria na squad Robotics. Use ao escolher bateria e regulador, montar o power-budget ou investigar queda."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Robotics Power & Battery — o pico decide, não a média

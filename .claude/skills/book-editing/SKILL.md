@@ -1,8 +1,8 @@
 ---
 name: book-editing
-description: "Método de edição e revisão de livro — três níveis na ordem (estrutural, linha, revisão), carta editorial por capítulo, edição de linha que preserva a voz do autor, revisão pelo Acordo Ortográfico, folha de estilo e glossário como fonte única, citações e referências ABNT, continuidade em ficção e checklist do G2. Use ao editar, revisar ou aprovar um capítulo antes da diagramação."
-version: "1.0"
-updated: "2026-11-17"
+description: "Método de edição e revisão de livro. Use ao editar, revisar ou aprovar um capítulo antes da diagramação."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Book Editing — estrutura antes da vírgula

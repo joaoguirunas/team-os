@@ -102,6 +102,8 @@ check ".gitignore: linhas do usuário preservadas" sh -c "grep -qx 'node_modules
 check ".gitignore: .team-os/ acrescentado" grep -qx '.team-os/' "$P1/.gitignore"
 check "propagate não faz backup .claude.bak-*" sh -c "! ls -d '$P1'/.claude.bak-* >/dev/null 2>&1"
 check "hook com bit de execução" [ -x "$P1/.claude/hooks/block-git-push.sh" ]
+check "lib dos gates copiada (hooks/lib/progress-common.sh) e executável" [ -x "$P1/.claude/hooks/lib/progress-common.sh" ]
+check "installed.json: lib dos gates" [ "$(recorded "$P1" .claude/hooks/lib/progress-common.sh)" = "$(h "$CT/.claude/hooks/lib/progress-common.sh")" ]
 
 # ═══ 2. segunda propagação idempotente ═══════════════════════════════════════
 echo "── 2. segunda propagação: nada muda"
@@ -352,6 +354,46 @@ check "env-guard: registrado em Edit|Write|MultiEdit" python3 -c 'import json,sy
 inst "$T/14c.out" --source "$SRC2" --target "$P14" --match-target-squads
 check "env-guard: propagate sem a flag mantém o hook (ENV_GUARD_HOOK=kept)" [ "$(kv ENV_GUARD_HOOK "$T/14c.out")" = "kept" ]
 check "env-guard: propagate sem a flag não remove o registro" grep -q guard-env-files "$P14/.claude/settings.json"
+
+# ═══ 15. hooks de modelo/memória/mídia e --session-model ═════════════════════
+echo "── 15. hooks novos (guard-subagent-model, check-memory-write, guard-media-in-memory) e --session-model"
+for hk in guard-subagent-model.sh check-memory-write.sh guard-media-in-memory.sh context-watch.sh; do
+  check "hooks novos: $hk copiado no install" [ -x "$P14/.claude/hooks/$hk" ]
+  check "hooks novos: $hk registrado no settings" grep -q "$hk" "$P14/.claude/settings.json"
+done
+check "hooks novos: env.CLAUDE_CODE_SUBAGENT_MODEL=sonnet gravado" python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.exit(0 if s["env"].get("CLAUDE_CODE_SUBAGENT_MODEL")=="sonnet" else 1)' "$P14/.claude/settings.json"
+check "session-model: padrão keep não grava model" python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.exit(1 if "model" in s else 0)' "$P14/.claude/settings.json"
+P15="$T/proj15 | model"; mkdir -p "$P15"
+inst "$T/15a.out" --source "$SRC2" --target "$P15" --squads dev --session-model sonnet
+check "session-model: install --session-model sonnet rc=0" [ "$RC" = "0" ]
+check "session-model: grava model=sonnet quando ausente" python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.exit(0 if s.get("model")=="sonnet" else 1)' "$P15/.claude/settings.json"
+inst "$T/15b.out" --source "$SRC2" --target "$P15" --match-target-squads --session-model opusplan
+check "session-model: nunca sobrescreve model existente" python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.exit(0 if s.get("model")=="sonnet" else 1)' "$P15/.claude/settings.json"
+inst "$T/15c.out" --source "$SRC2" --target "$P15" --match-target-squads --session-model invalido
+check "session-model: valor inválido é recusado" [ "$RC" != "0" ]
+
+# ═══ 10b. session-title registrado no ~/.claude/settings.json (HOME falso) ═══════════
+P16="$T/proj16"; mkdir -p "$P16"
+st_n() { python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); print(sum(1 for g in s.get("hooks",{}).get("SessionStart",[]) for h in g.get("hooks",[]) if "team-os-session-title.sh" in h.get("command","")))' "$HOME/.claude/settings.json"; }
+rm -f "$HOME/.claude/settings.json"
+mkdir -p "$HOME/.claude"
+printf '{"theme":"dark","hooks":{"SessionStart":[{"matcher":"","hooks":[{"type":"command","command":"echo x"}]}],"Stop":[{"hooks":[{"type":"command","command":"echo s"}]}]}}\n' > "$HOME/.claude/settings.json"
+inst "$T/16a.out" --source "$SRC2" --target "$P16" --squads dev
+check "session-title: install rc=0" [ "$RC" = "0" ]
+check "session-title: sem SESSION_TITLE_REGISTER_TODO" sh -c "! grep -q SESSION_TITLE_REGISTER_TODO '$T/16a.out'"
+check "session-title: registrado exatamente 1 vez" [ "$(st_n)" = "1" ]
+check "session-title: JSON válido e preserva theme/Stop/hook existente" python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.exit(0 if s["theme"]=="dark" and "Stop" in s["hooks"] and len(s["hooks"]["SessionStart"])==2 else 1)' "$HOME/.claude/settings.json"
+check "session-title: backup do settings feito" [ -f "$HOME/.claude/settings.json.bak-session-title" ]
+check "session-title: backup tem o conteúdo antigo" sh -c "! grep -q team-os-session-title '$HOME/.claude/settings.json.bak-session-title'"
+inst "$T/16b.out" --source "$SRC2" --target "$P16" --match-target-squads
+check "session-title: 2ª rodada idempotente (continua 1)" [ "$(st_n)" = "1" ]
+rm -f "$HOME/.claude/settings.json"
+inst "$T/16c.out" --source "$SRC2" --target "$P16" --match-target-squads
+check "session-title: sem settings prévio, cria com 1 registro" [ "$(st_n)" = "1" ]
+echo '{ invalido' > "$HOME/.claude/settings.json"
+inst "$T/16d.out" --source "$SRC2" --target "$P16" --match-target-squads
+check "session-title: settings inválido não é tocado, avisa" sh -c "grep -q SESSION_TITLE_REGISTER_TODO '$T/16d.out' && [ \"\$(cat '$HOME/.claude/settings.json')\" = '{ invalido' ]"
+rm -f "$HOME/.claude/settings.json"
 
 # ═══ 11. nada fora da pasta temporária ═══════════════════════════════════════
 check "Lixeira usada é a do HOME falso/da pasta do teste" sh -c "case '$TRASH' in '$T'/*) exit 0;; esac; exit 1"

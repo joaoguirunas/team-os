@@ -1,8 +1,8 @@
 ---
 name: finance-bookkeeping
-description: "Método da escrituração gerencial — plano de contas com regras de classificação, categorização só com documento, conciliação bancária item a item, tratamento de diferenças, estorno documentado, DRE, fechamento mensal com `#id` por número e checklist ABERTO/FECHADO. Use ao classificar lançamentos, conciliar uma conta, revisar o plano de contas, produzir a DRE ou fechar o mês."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método da escrituração gerencial. Use ao classificar lançamentos, conciliar uma conta, revisar o plano de contas, produzir a DRE ou fechar o mês."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Finance Bookkeeping — nenhum número sem conciliação, nenhum ajuste sem motivo

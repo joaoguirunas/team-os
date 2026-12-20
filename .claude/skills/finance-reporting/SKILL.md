@@ -1,8 +1,8 @@
 ---
 name: finance-reporting
-description: "Método do relatório financeiro — relatório mensal para sócios (resumo, alertas, receita, custos, margem, caixa, runway, inadimplência, realizado vs plano), dicionário de indicadores com fórmula e `#id`, todo número com `#id` do fechamento FECHADO, sem 'aproximadamente'. Use ao escrever ou revisar o relatório mensal, definir indicador ou preparar relatório para investidor ou banco."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método do relatório financeiro. Use ao escrever ou revisar o relatório mensal, definir indicador ou preparar relatório para investidor ou banco."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Finance Reporting — cada número com `#id`, cada alerta no tamanho real

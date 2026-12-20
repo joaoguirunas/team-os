@@ -10,6 +10,29 @@
 
 ---
 
+## Comece em 5 minutos
+
+1. Tenha o Claude Code (app, aba **Code**, ou terminal), `git`, `bash` e `python3` — confira com `bash .claude/skills/team-os-creator/scripts/preflight.sh` depois do clone.
+2. Clone: `git clone https://github.com/joaoguirunas/team-os.git "0 | Centro de Treinamento"` (ao lado das pastas dos seus projetos).
+3. Abra o CT no Claude Code e rode `/team-os-creator *install`: escolha o projeto e as squads, confira o preview e dê o OK.
+4. Abra a pasta do **projeto** e rode `/team-os` (a 1ª vez pode pedir uma sessão nova para ativar o Agent Teams).
+5. Diga o objetivo em português; a `/team-os` propõe um time pequeno e só cria algo com o seu OK.
+6. No fim da rodada ela grava o `RETOMADA.md`; amanhã, `/team-os *retomar` continua de onde parou.
+7. Pouca energia hoje? `/team-os *tdah` deixa as respostas curtas e diretas (vale em todos os projetos).
+8. Quer ver tudo ao vivo? `/sala-de-controle` no CT abre o painel (`127.0.0.1:8787`). Detalhes: [Instalar e atualizar](#instalar-e-atualizar) · English: [README.en.md](./README.en.md).
+
+**Onde roda:**
+
+| Sistema | Pack (agentes, skills, hooks, `*install`) | Sala de Controle / Ganga |
+|---|---|---|
+| macOS | Completo | Completo (voz, palmas, ícone na barra de menus) |
+| Linux | Completo (CI em `ubuntu-latest`) | Parcial — painel e leitura das sessões; sem a voz/palmas da Ganga |
+| Windows (WSL) | Completo dentro do WSL (Ubuntu); sem WSL não há suporte | Parcial, como no Linux; o app fica no Windows e o pack no WSL |
+
+**Sala/Ganga: macOS completo, Linux parcial.** O CI roda os testes do pack em `ubuntu-latest` e `macos-latest`.
+
+---
+
 ## Como o pack se organiza
 
 Três skills fazem o pack funcionar. Uma vai para todo projeto; duas ficam só no CT.
@@ -52,7 +75,7 @@ Em volta dessas três peças, quatro mecanismos valem para todos os agentes:
 
 - **Native Teams Protocol** — o contrato que todo agente carrega, byte a byte igual: a smart-memory é a fonte da verdade, o trabalho passa pela TaskList nativa, os agentes conversam direto entre si (peer-to-peer), ninguém cria sub-time e ninguém trava o computador do usuário com processo pesado (mede antes com `/machine-resources`). → [§1](#1-conceitos-fundamentais) · [§8](#8-modelo-de-coordenação)
 - **Smart-memory** — `docs/smart-memory/` em cada projeto, no formato do Obsidian (frontmatter, wikilinks, tags). Leitura em camadas: cada agente lê o índice, o `DIGEST.md` da sua área e as stories ativas, nunca pastas inteiras; o frio vai para `_archive/` com `*compact`. → [§11](#11-estrutura-do-repositório)
-- **Hooks de qualidade e de economia de tokens** — 15 hooks: push só pelo devops, task vaga recusada, publicação/envio/pagamento só com PASS e confirmação do usuário, leitura de memória com orçamento, mensagem entre agentes curta, aviso de contexto grande e o modo TDAH (respostas curtas). → [§10](#10-hooks-de-qualidade)
+- **Hooks de qualidade e de economia de tokens** — 18 hooks: push só pelo devops, task vaga recusada, publicação/envio/pagamento só com PASS e confirmação do usuário, leitura de memória com orçamento, mensagem entre agentes curta, aviso de contexto grande e o modo TDAH (respostas curtas). → [§10](#10-hooks-de-qualidade)
 - **Política de modelos Econômica** — a sessão principal é para planejar: os 20 agentes de planejamento (arquitetos, planejadores, estrategistas) usam `inherit` e seguem o modelo dela (Fable/Opus só aqui); os 112 de execução e QA ficam fixos em `sonnet`; tarefa simples vai em `haiku` no spawn. → [§9](#9-política-de-modelos-econômica)
 
 ---
@@ -74,17 +97,19 @@ Times de IA superam uma sessão única quando o trabalho tem partes independente
 
 ## Índice
 
+- [Comece em 5 minutos](#comece-em-5-minutos) — 8 passos e a tabela macOS / Linux / Windows (WSL)
 - [Como o pack se organiza](#como-o-pack-se-organiza) — `/team-os`, `/team-os-creator`, `/sala-de-controle` e o diagrama
 - [Por que team-os?](#por-que-team-os)
+- [O que mudou na v2.9 e v2.10](#o-que-mudou-na-v29-e-v210)
 - [Squads](#squads) — as 17 squads, personas e como combinar
 - ⭐ [the team-os Method](#-the-team-os-method) — a metodologia
-- [Instalar e atualizar](#instalar-e-atualizar) — baixar, instalar, `*update`, onde ficam os meus agentes
+- [Instalar e atualizar](#instalar-e-atualizar) — baixar, instalar, [conta ou máquina nova](#conta-ou-máquina-nova), `*update`, onde ficam os meus agentes
 1. [Conceitos fundamentais](#1-conceitos-fundamentais)
 2. [Pré-requisitos e setup](#2-pré-requisitos-e-setup) — [Requisitos de máquina](#requisitos-de-máquina) · [MCPs por squad](#mcps-por-squad)
 3. [Skill principal: `/team-os`](#3-skill-principal-team-os)
 4. [Skill principal: `/team-os-creator`](#4-skill-principal-team-os-creator)
-5. [Os 132 agentes e suas skills](#5-os-132-agentes-e-suas-skills)
-6. [Catálogo completo de skills](#6-catálogo-completo-de-skills) — as 144, com para que serve e quem usa · [Sala de Controle](#sala-de-controle--sala-de-controle-mora-no-ct)
+5. [Os 132 agentes e suas skills](#5-os-132-agentes-e-suas-skills) — catálogo em [docs/catalogo-agentes.md](./docs/catalogo-agentes.md)
+6. [Catálogo completo de skills](#6-catálogo-completo-de-skills) — as 144, em [docs/catalogo-skills.md](./docs/catalogo-skills.md) · [Sala de Controle](#sala-de-controle--sala-de-controle-mora-no-ct)
 7. [Tutorial passo a passo](#7-tutorial-passo-a-passo)
 8. [Modelo de coordenação](#8-modelo-de-coordenação)
 9. [Política de modelos (Econômica)](#9-política-de-modelos-econômica)
@@ -93,6 +118,17 @@ Times de IA superam uma sessão única quando o trabalho tem partes independente
 12. [Troubleshooting](#12-troubleshooting)
 13. [Manutenção do CT](#13-manutenção-do-ct)
 - [Licença](#licença)
+
+---
+
+## O que mudou na v2.9 e v2.10
+
+- **Retomada:** `*handoff`, `*retomar` e `*planejar` gravam e leem o `docs/smart-memory/RETOMADA.md`; sessão ou conta nova continua pelo arquivo, sem depender do histórico da conversa (sessão longa custa caro: cada turno relê tudo).
+- **Custo:** `/team-os *custo` mostra o gasto por projeto e sessão (`session-cost.py`), avisa quando o modelo não tem preço conhecido; o fim de cada rodada traz 1 linha de custo.
+- **Saúde da memória:** `weigh-memory.sh` e `*compact` pesam a smart-memory, apontam DIGEST vazio, inbox velho e mídia, e movem (nunca apagam) o frio para `_archive/`.
+- **Travas:** os hooks voltam a funcionar em pastas com espaço ou `|` no nome; novos guards de modelo de subagente e de mídia na smart-memory; gates de task calibrados; contexto longo avisa antes de ficar caro ([§10](#10-hooks-de-qualidade)).
+- **Ganga:** fala quando uma tarefa termina, mostra o estado do trabalho sem a tela aberta e entra desligada até você ligar (`/sala-de-controle *ganga on`).
+- **Distribuição:** README em camadas (este começo + catálogos em `docs/`), `preflight.sh`, registro automático do título de sessão no `*install` e checagem de link morto no CI.
 
 ---
 
@@ -284,6 +320,17 @@ Abra uma sessão nova **no CT** (deixe-a dedicada à Sala; outras sessões no CT
 
 O `*propagate` não faz commit nos projetos: as mudanças ficam esperando o commit na sessão de cada projeto.
 
+### Conta ou máquina nova
+
+Trocou de conta do Claude ou de computador? Em 1 passo o time volta:
+
+1. **Instale de novo:** abra o CT (clone o repositório de novo, se for outra máquina) e rode `/team-os-creator *install` no projeto. Ele copia agentes, skills e hooks, mescla o `settings.json` do projeto sem apagar o que é seu e registra o título de sessão (`team-os-session-title.sh`) no `~/.claude/settings.json` da conta nova, com backup do arquivo antes (`.bak-session-title`) e sem duplicar se já estiver lá.
+2. **Modo TDAH (opcional):** `/team-os *tdah` — preferência da pessoa, não do projeto; precisa ser ligada de novo em conta nova.
+3. **Retome pelo arquivo, não pela conversa:** `docs/smart-memory/RETOMADA.md` fica no projeto e diz o que foi feito, o que falta e o próximo passo. Abra a pasta do projeto e rode `/team-os *retomar`: ele lê o `RETOMADA.md` e as stories ativas e re-spawna só os agentes necessários, com o seu OK.
+4. **Auto-memória da conta antiga (opcional):** `bash .claude/skills/team-os/scripts/export-auto-memory.sh` só **lista** o que há na auto-memória do Claude para o projeto e propõe quais notas virariam `docs/smart-memory/decisions/`. Nunca move nem apaga: você aprova item a item e copia o que quiser.
+
+Dependências faltando? `bash .claude/skills/team-os-creator/scripts/preflight.sh` diz o que instalar (python3, git, bash).
+
 ### Como atualizar o pack (`*update`)
 
 A cada versão nova, o pack ganha agentes, skills e correções. Para trazer isso para a sua pasta **sem perder nada que é seu**, abra o Claude Code na pasta do CT e rode:
@@ -354,7 +401,7 @@ Os agentes que você cria com `/team-os-creator *create` (ou `*squad`) nascem co
 
 ### Requisitos de máquina
 
-Os scripts do pack são **bash 3.2-safe** (rodam no bash padrão do macOS e no ubuntu do CI) e não dependem de `jq`.
+`bash .claude/skills/team-os-creator/scripts/preflight.sh` confere `python3`, `git` e `bash` e diz o que falta. Os scripts do pack são **bash 3.2-safe** (rodam no bash padrão do macOS e no ubuntu do CI) e não dependem de `jq`.
 
 | Ferramenta | Obrigatória? | Quem usa |
 |---|---|---|
@@ -465,8 +512,8 @@ Para quem tem TDAH ou só quer ler menos. Ligado, toda resposta ao usuário: com
 No CT também roda a **Sala de Controle** (ver [§6](#sala-de-controle--sala-de-controle-mora-no-ct)):
 
 ```
-/sala-de-controle                      → lê todas as sessões/projetos, panorama curto e abre o painel ao vivo (e liga a Ganga) dos agentes em produção (127.0.0.1:8787)
-/sala-de-controle *ganga off           → desliga a Ganga (*painel stop derruba o painel)
+/sala-de-controle                      → lê todas as sessões/projetos, panorama curto e abre o painel ao vivo dos agentes em produção, com a Ganga desligada (127.0.0.1:8787)
+/sala-de-controle *ganga on            → liga a Ganga (*ganga off desliga; *painel stop derruba o painel)
 /sala-de-controle *organizar           → árvore negócio → projeto → squads + proposta (só propõe)
 ```
 
@@ -505,527 +552,11 @@ No CT também roda a **Sala de Controle** (ver [§6](#sala-de-controle--sala-de-
 
 ## 5. Os 132 agentes e suas skills
 
-Spawne pelo nome do arquivo, ex.:
-`"Spawn um teammate usando o agente dev-architect para mapear a arquitetura de auth"`.
-
-A coluna **Skills relacionadas** é um mapa de skills **recomendadas/disponíveis por papel** — as skills de apoio que fazem sentido para cada agente acionar via `/nome-skill` conforme a necessidade. Ela **não** reflete linha a linha o que o body de cada agente lista (vários agentes citam só um subconjunto, ou nenhuma, no próprio arquivo); serve como guia de qual skill ativar para qual tipo de trabalho. O `/team-os` pode incluí-las no spawn prompt.
-
-> **Nota sobre veredictos QA:** todas as squads com QA dedicado (`dev`, `sites`, `traffic`, `sales`, `brand`, `finance`, `legal`, `seo`, `security`) usam PASS/CONCERNS/FAIL/WAIVED. As squads de plataforma (`instagram`, `tiktok`, `youtube`, `linkedin`) não têm QA dedicado: o `<plataforma>-strategist` acumula estratégia + gate editorial e emite PASS/CONCERNS/FAIL escrito, com timestamp. Exceção deliberada em contexto PT-BR — `pm-qa`: APROVADO/PENDÊNCIAS/REPROVADO.
-
-### Dev — Fullstack SaaS (12)
-
-> Sem teto de tamanho por squad — a dev inclui a camada completa de dados/BI (`dev-bi`, `dev-data-engineer`, `dev-data-performance`), chegando a 12.
-| Agente | Papel | Skills relacionadas |
-|---|---|---|
-| `dev-analyst` | Pesquisa técnica, libs, CVEs, feasibility | `/deep-research`, `/data-analytics-engineering` |
-| `dev-architect` | Arquitetura, ADRs, **criação/validação de stories** (exclusivo) | `/dev-api-design`, `/dev-technical-writing`, `/dev-database-patterns` |
-| `dev-bi` | Data architect & dashboards (SELECT-only) | `/data-analytics-engineering`, `/data-sql-optimization`, `/data-lake-platform` |
-| `dev-data-engineer` | Schema, migrations, RLS, otimização | `/dev-database-patterns`, `/data-sql-optimization`, `/dev-security-patterns` |
-| `dev-data-performance` | Insights, anomalias, forecasts | `/data-analytics-engineering`, `/ai-ml-data-science`, `/ai-ml-timeseries` |
-| `dev-ux` | UX research + design visual + a11y | `/ui-ux-pro-max`, `/accessibility`, `/web-design-guidelines`, `/ui-craft` |
-| `dev-dev-alpha` | Frontend (React, Next.js, Tailwind) | `/dev-typescript-patterns`, `/dev-testing-strategy`, `/dev-error-handling`, `/ui-craft` |
-| `dev-dev-beta` | Backend (APIs, serviços, lógica) | `/dev-api-design`, `/dev-error-handling`, `/dev-database-patterns`, `/dev-debugging` |
-| `dev-dev-gamma` | Fullstack / cross-layer | `/dev-typescript-patterns`, `/dev-database-patterns`, `/dev-error-handling` |
-| `dev-dev-delta` | Hardening e resiliência | `/dev-security-patterns`, `/dev-testing-strategy`, `/dev-error-handling`, `/dev-debugging`, `/core-web-vitals` |
-| `dev-qa` | Veredictos PASS/CONCERNS/FAIL/WAIVED (exclusivo) | `/dev-testing-strategy`, `/dev-security-patterns`, `/ui-craft`, `/dev-debugging` |
-| `dev-devops` | `git push`, PRs, CI/CD, releases (exclusivo) | `/dev-git-workflow` |
-
-### Sites — Sites e landing pages (10)
-
-> **Duas stacks, uma squad:** Next.js (App Router) ou Astro (Content Collections, Islands Architecture) — o `sites-architect` decide qual usar por projeto (ou um híbrido das duas), registrado como ADR. `/sites-frontend-stack` e `/sites-seo-technical` cobrem as duas stacks lado a lado, com a mesma profundidade. Astro é a recomendação padrão quando SEO/Core Web Vitals são a prioridade — HTML puro por padrão, JS só onde uma ilha pede explicitamente.
-
-| Agente | Papel | Skills relacionadas |
-|---|---|---|
-| `sites-analyst` | Keyword/competitor research, feasibility | `/deep-research`, `/sites-seo-keywords` |
-| `sites-architect` | Arquitetura de páginas, stories (exclusivo) | `/dev-api-design`, `/dev-technical-writing`, `/sites-seo-technical` |
-| `sites-data` | Schema, migrations, RLS (sites) | `/dev-database-patterns`, `/data-sql-optimization`, `/dev-security-patterns` |
-| `sites-ux` | UX research + design visual + a11y | `/sites-ux-interaction`, `/ui-ux-pro-max`, `/accessibility`, `/sites-frontend-stack`, `/ui-craft` |
-| `sites-dev-alpha` | Frontend / landing pages (shadcn) | `/sites-frontend-stack`, `/sites-scroll-motion`, `/ui-ux-pro-max`, `/nextjs-react-best-practices`, `/verify-before-done`, `/ui-craft` |
-| `sites-dev-beta` | Backend / CMS / integrações | `/dev-api-design`, `/dev-error-handling`, `/dev-database-patterns` |
-| `sites-dev-gamma` | CRO, SEO, analytics, fullstack | `/sites-page-cro`, `/sites-seo-technical`, `/dev-typescript-patterns` |
-| `sites-dev-delta` | Hardening, Core Web Vitals | `/dev-security-patterns`, `/dev-error-handling`, `/accessibility`, `/verify-before-done`, `/dev-debugging`, `/core-web-vitals` |
-| `sites-qa` | QA: a11y, SEO, copy, performance, segurança | `/dev-security-patterns`, `/dev-testing-strategy`, `/testing-playwright-e2e`, `/web-design-guidelines`, `/sites-seo-technical`, `/accessibility`, `/sites-copy`, `/verify-before-done`, `/ui-craft` |
-| `sites-devops` | Deploy Vercel/Netlify, CI/CD | `/dev-git-workflow`, `/sites-deployment` |
-
-### Social — Estúdio comum de produção (3)
-
-> **Estúdio compartilhado** pelas squads de plataforma (Instagram, TikTok, YouTube, LinkedIn) e pelo tráfego pago. Produz **só sob brief** de um `<plataforma>-strategist`/`<plataforma>-content` com pauta aprovada (ou do `traffic-strategist` para anúncio); **nunca aprova nem publica**. Sozinho não tem gate — o `*install` avisa se a `social` entrar sem nenhuma squad de plataforma.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `social-design` | AEON | Key Visuals, carrosséis, thumbs, templates e overlays (Stitch) | `/social-key-visual`, `/social-carousel-design`, `/social-stitch-workflow`, `/social-format-specs` |
-| `social-photo` | IRIS | Fotos com IA para capas, thumbs, carrosséis e fundos (Freepik) | `/social-freepik-generation`, `/social-cinematic-composition` |
-| `social-video` | FLUX | Vídeo vertical (Reels, Stories, TikTok, Shorts) e 16:9 (YouTube) com ffmpeg + avatar, image-to-video e dublagem (HeyGen) | `/social-video-editing`, `/social-heygen-avatar`, `/social-format-specs`, `/social-cinematic-composition` |
-
-> **Regras comuns às squads de plataforma:** pauta, roteiro e peça passam pelo `<plataforma>-strategist` (PASS/CONCERNS/FAIL escrito, com timestamp). Publicar = PASS **e** confirmação explícita do usuário — timeout nunca vira publicação; o hook `check-social-progress.sh` só fecha task de publicação com aprovação registrada. **Reaproveitamento é puxado:** a estrategista de origem marca a peça como "reaproveitável", a de destino decide e faz o gate da versão dela — aprovação não se transfere entre plataformas. Números orgânicos vêm do `<plataforma>-publisher`; pagos, do `traffic-bi`. Boost/gasto Meta é do `traffic-meta`, Spark Ads do `traffic-tiktok`, anúncio no YouTube do `traffic-google`. Marca: squad `brand` se instalada; senão `project/marketing-context.md`.
-
-### Instagram — Instagram, Facebook e Threads (3)
-
-> Publica via Meta MCP (`instagram-publisher`). Inclui fluxos de DM/ManyChat e triagem de comentários — a squad só escreve; quem configura o ManyChat é o humano.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `instagram-strategist` | VERA | Pilares, mix e pauta; **gate editorial** de pauta, roteiro, peça e fluxo de DM — nunca cria conteúdo | `/instagram-strategy`, `/instagram-dm-flows`, `/social-editorial-validation`, `/social-analytics` |
-| `instagram-content` | LYRIS | Pesquisa (Apify), legendas, roteiros, texto de carrossel, fluxos de DM e respostas a comentários | `/social-copywriting`, `/social-scriptwriting`, `/instagram-dm-flows`, `/social-apify-research`, `/social-carousel-design`, `/copy-humanize` |
-| `instagram-publisher` | PULSE | Agenda e publica (Meta) só com PASS da VERA + confirmação do usuário; fonte dos números orgânicos; nunca impulsiona | `/instagram-publishing`, `/social-analytics`, `/social-format-specs` |
-
-### TikTok — Orgânico (3)
-
-> Sem servidor de publicação: o `tiktok-publisher` monta o pacote de upload e quem sobe é o usuário. Sons em alta entram dentro da janela de ~48h decidida pela RIFF. Spark Ads e qualquer gasto são do `traffic-tiktok`.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `tiktok-strategist` | RIFF | Pilares, pauta e séries, janela de sons; **gate** de pauta, roteiro e peça | `/tiktok-marketing`, `/social-editorial-validation`, `/social-format-specs`, `/tiktok-publishing` |
-| `tiktok-content` | BEAT | Tendências e sons (Apify), roteiro nativo, gancho, texto de tela e legenda; brief ao estúdio | `/tiktok-marketing`, `/social-scriptwriting`, `/social-copywriting`, `/social-apify-research`, `/copy-humanize` |
-| `tiktok-publisher` | LOOP | Pacote de upload (arquivo, legenda, som, capa, rótulo de IA, horário) e leitura do export de métricas | `/tiktok-publishing`, `/tiktok-marketing`, `/social-analytics`, `/verify-before-done` |
-
-### YouTube — Canal (3)
-
-> v1 sem servidor de publicação: o `youtube-publisher` monta o pacote `private` + `publishAt` para o usuário subir no YouTube Studio. Gate da KAIROS cobre claims com fonte, direitos de mídia, divulgação de mídia sintética e valor original × repetitivo.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `youtube-strategist` | KAIROS | Linha do canal; **gate** de pauta, roteiro e pacote (título, thumb, descrição) | `/youtube-scriptwriting`, `/youtube-packaging`, `/youtube-analytics`, `/social-editorial-validation` |
-| `youtube-content` | ECHO | Pauta de 90 dias sem repetir tema, roteiro longo com retenção e claims com fonte, Shorts e pacote (título, texto de thumb, descrição, capítulos) | `/youtube-scriptwriting`, `/youtube-packaging`, `/social-scriptwriting`, `/deep-research`, `/copy-humanize` |
-| `youtube-publisher` | ORBIT | Pacote de upload, prontidão e leitura 24h/7d contra a mediana do canal — retenção por cena, A/B com z≥1,96, comentários como dado | `/youtube-publishing`, `/youtube-analytics`, `/youtube-packaging`, `/social-format-specs` |
-
-### LinkedIn — Perfil pessoal e página da empresa (3)
-
-> v1 sem servidor de publicação: o `linkedin-publisher` monta o pacote e quem publica é o usuário. Nunca automação de conexão, DM em massa ou engajamento automatizado. LinkedIn Ads fica com a squad Traffic.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `linkedin-strategist` | STRATA | Público B2B, tese, pilares, voz do perfil pessoal × página, cadência e formatos; **gate** de toda peça | `/linkedin-strategy`, `/linkedin-publishing`, `/social-editorial-validation`, `/social-copywriting` |
-| `linkedin-content` | QUILL | Posts, documento/carrossel PDF, artigos, newsletter, enquetes e comentários estratégicos | `/linkedin-strategy`, `/social-copywriting`, `/social-carousel-design`, `/social-format-specs`, `/copy-humanize` |
-| `linkedin-publisher` | RELAY | Pacote de publicação, agenda e leitura de métricas exportadas | `/linkedin-publishing`, `/social-analytics`, `/social-format-specs`, `/verify-before-done` |
-
-### Traffic — Tráfego pago (10)
-| Agente | Papel | Skills relacionadas |
-|---|---|---|
-| `traffic-analyst` | Audiências, concorrência, benchmarks | `/social-analytics`, `/traffic-google-ads-mcp`, `/traffic-ga4-mcp` |
-| `traffic-automation` | Bulk ops, APIs Google/Meta/TikTok | `/dev-api-design`, `/dev-error-handling`, `/traffic-google-ads-mcp`, `/traffic-analytics-tracking` |
-| `traffic-bi` | Atribuição, ROAS/LTV/CPA (fonte de verdade) | `/data-analytics-engineering`, `/data-sql-optimization`, `/traffic-ga4-mcp`, `/traffic-google-ads-mcp`, `/traffic-analytics-tracking` |
-| `traffic-copywriter` | Copy de anúncios, variantes A/B | `/social-copywriting`, `/tiktok-marketing`, `/traffic-paid-ads-optimization`, `/copy-humanize` |
-| `traffic-designer` | Criativos (banners, carrosséis, vídeos) | `/social-key-visual`, `/social-carousel-design`, `/ui-ux-pro-max` |
-| `traffic-google` | Google Ads (Search, PMax, Shopping, YT) | `/social-analytics`, `/traffic-google-ads-mcp`, `/traffic-ga4-mcp`, `/traffic-paid-ads-optimization` |
-| `traffic-meta` | Meta Ads (FB + IG, Advantage+) — boost de post orgânico também é dele | `/instagram-publishing`, `/social-analytics`, `/traffic-paid-ads-optimization` |
-| `traffic-qa` | Compliance pré-launch (UTMs, pixels) | `/dev-testing-strategy`, `/traffic-analytics-tracking`, `/traffic-ga4-mcp`, `/traffic-google-ads-mcp` |
-| `traffic-strategist` | Briefings + stories de campanha (exclusivo) | `/tiktok-marketing`, `/traffic-paid-ads-optimization`, `/traffic-ga4-mcp` |
-| `traffic-tiktok` | TikTok Ads (Spark, In-Feed, TopView) | `/traffic-paid-ads-optimization`, `/tiktok-marketing`, `/social-format-specs` |
-
-### PM — Gestão de projetos (10, personas Kaelthari)
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `pm-analyst` | Serak | Inteligência de portfólio (carga, risco) | `/data-analytics-engineering`, `/data-sql-optimization` |
-| `pm-client` | Eshara | Camada de cliente (acesso, churn) | `/dev-technical-writing` |
-| `pm-coach` | Aevon | Metodologias / Scrum Master | — |
-| `pm-data` | Nexar | Banco (único com Supabase CLI) | `/dev-database-patterns`, `/data-sql-optimization` |
-| `pm-demand` | Draketh | Intake de demandas | `/dev-technical-writing` |
-| `pm-engineer` | Faelor | Templates de processo / flows | `/dev-technical-writing` |
-| `pm-ops` | Varek | Operações diárias (status, subtasks) | — |
-| `pm-planner` | Zynath | Sprints, roadmap, capacidade | `/data-analytics-engineering` |
-| `pm-qa` | Thyron | Auditor formal de entregas | — |
-| `pm-reporter` | Lyrith | Meeting intelligence (dailies, retros) | `/dev-technical-writing` |
-
-### Sales — Propostas e apresentações (8, personas olímpicas)
-
-> Squad **genérica**: o método (intake → tese → planejamento → números → copy ∥ design → QA → envio) é do CT; o contexto da empresa — catálogo de ofertas e preços (`project/offer-catalog.md`), marca e design system (`project/brand.md`), convenção de pastas e versões (`project/conventions.md`) — vive na smart-memory do projeto e é preenchido com o usuário, nunca inventado. **Dois gates:** ATHENA aprova o *plano* (7 pontos) antes da produção; ARGUS aprova o *artefato* (12 pontos) antes do envio. Sem devops: enviar ao cliente é ato do usuário, e o hook `check-proposal-progress.sh` só fecha task de envio com PASS + confirmação explícita.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `sales-analyst` | ATLAS | Intake de reunião + pesquisa de cliente/setor/benchmarks, tudo com fonte | `/sales-discovery-intake`, `/deep-research`, `/dev-defuddle`, `/verify-before-done`, `/doc-to-markdown` |
-| `sales-strategist` | ATHENA | Tese do negócio, enquadramento, postura de negociação, **gate do planejamento** (exclusivo) | `/negotiation`, `/sales-pricing-payback`, `/pricing`, `/sales-enablement` |
-| `sales-planner` | DAEDALUS | Story da proposta + planejamento interno de 9 seções + estrutura página a página (exclusivo) | `/sales-proposal-planning`, `/sales-discovery-intake`, `/dev-technical-writing`, `/sales-enablement` |
-| `sales-finance` | LIBRA | **Fonte única dos números**: preço vs. tabela, desconto/breakeven, payback, permuta, BP, valuation | `/sales-pricing-payback`, `/startup-financial-modeling`, `/pricing`, `/verify-before-done` |
-| `sales-copywriter` | CALLIOPE | Texto página a página — voz declarativa, compromisso conjunto, número só com `#id` da ficha | `/sales-proposal-copy`, `/sales-enablement`, `/sites-copy`, `/sales-proposal-planning`, `/copy-humanize` |
-| `sales-designer` | HELIOS | PDF e deck no design system do projeto — HTML + print CSS → export headless → checagem | `/sales-deck-production` (com a variante deck), `/presentation-design`, `/ui-ux-pro-max`, `/verify-before-done` |
-| `sales-qa` | ARGUS | Veredictos PASS/CONCERNS/FAIL/WAIVED sobre o artefato — 12 pontos (exclusivo) | `/sales-proposal-copy`, `/sales-deck-production`, `/presentation-design`, `/verify-before-done` |
-| `sales-closer` | PEITHO | Brief de reunião, follow-up, ledger de propostas, envio só com PASS + confirmação do usuário | `/negotiation`, `/sales-enablement`, `/sales-proposal-copy`, `/verify-before-done` |
-
-### Brand — Reposicionamento de marca (8, personas estelares)
-
-> Squad **genérica**: o método (auditoria → plataforma → arquitetura e stories → voz ∥ visual → QA → baseline → rollout → leitura do depois) é do CT; o contexto da marca — histórico, ofertas, públicos, ativos, motivo do reposicionamento (`project/brand-context.md`) — vive na smart-memory do projeto e é preenchido com o usuário, nunca inventado. **Define e guarda a marca, não executa canal:** site, social, tráfego e propostas seguem com as squads deles, que recebem o kit de handoff em `project/brand.md`. **Dois gates:** POLARIS aprova a *plataforma* (7 pontos, com o usuário) e escolhe a *direção* entre ≥2 opções; RIGEL aprova cada *deliverable* (10 pontos) antes de virar lei para as outras squads. Sem devops: a virada externa exige PASS + baseline travada + confirmação explícita do usuário.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `brand-analyst` | SIRIUS | Auditoria da marca atual, mapa de concorrentes e territórios, públicos na linguagem deles — tudo com fonte | `/brand-research`, `/deep-research`, `/dev-defuddle`, `/verify-before-done` |
-| `brand-strategist` | POLARIS | Plataforma de marca, postura do reposicionamento, **gate da plataforma e escolha de direção** (exclusivo) | `/brand-platform`, `/brand-research`, `/pricing`, `/verify-before-done` |
-| `brand-architect` | ORION | Arquitetura de marca (marca-mãe, sub-marcas, marca pessoal, nomes), roadmap de migração, **stories** (exclusivo) | `/brand-platform`, `/dev-technical-writing`, `/brand-rollout`, `/verify-before-done` |
-| `brand-voice` | LYRA | Guia de voz, framework de mensagens, manifesto, tagline, glossário, nomes dentro do sistema — ≥2 opções de direção | `/brand-verbal-identity`, `/sites-copy`, `/brand-platform`, `/verify-before-done`, `/copy-humanize` |
-| `brand-designer` | AURORA | Direções visuais com opções, sistema de cor/tipo/grid/imagem, brandbook — via Claude Design | `/brand-visual-system`, `/ui-ux-pro-max`, `/web-design-guidelines`, `/social-key-visual`, `/verify-before-done` (plugin `design:*` opcional) |
-| `brand-insights` | VEGA | **Fonte única dos números da marca**: scorecard, baseline antes, leitura depois, ficha com `#id` | `/brand-tracking`, `/data-analytics-engineering`, `/social-analytics`, `/verify-before-done` |
-| `brand-rollout` | ALTAIR | Plano interno → externo, inventário e desligamentos, checklist por canal, kit de handoff — só com PASS + baseline + confirmação | `/brand-rollout`, `/brand-verbal-identity`, `/brand-visual-system`, `/verify-before-done` |
-| `brand-qa` | RIGEL | Veredictos PASS/CONCERNS/FAIL/WAIVED sobre cada deliverable — 10 pontos (exclusivo); auditoria de consistência pós-virada | `/brand-verbal-identity`, `/brand-visual-system`, `/brand-platform`, `/verify-before-done` |
-
-### Finance — Gestão financeira (8, personas fluviais)
-
-> Squad **genérica**: o método (coleta com documento → política e orçamento → plano de caixa e stories → lançamento e conciliação → contas a pagar/receber preparadas → fiscal preparado → relatório com `#id` → QA → execução pelo humano) é do CT; o contexto da empresa — entidades e contas por alias, regime tributário, contador, ciclo de fechamento, política (`project/finance-context.md`, `project/finance-policy.md`) — vive na smart-memory do projeto e é preenchido com o usuário. **A squad prepara, registra e confere; nunca move dinheiro nem declara ao fisco.** Dois gates: AMAZONAS aprova orçamento e plano de caixa (7 pontos); TIGRE aprova fechamento, lote, cobrança, apuração e relatório (12 pontos). O hook `check-finance-progress.sh` só fecha task de pagamento, cobrança, nota, guia ou relatório enviado com PASS + confirmação explícita do usuário. Dado sensível (conta, chave PIX, CPF/CNPJ de terceiro) nunca entra na smart-memory — só alias.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `finance-analyst` | NILO | Coleta e classificação de documentos do período, benchmarks, tarifas e índices — toda cifra com documento ou fonte datada | `/finance-bookkeeping`, `/deep-research`, `/dev-defuddle`, `/verify-before-done`, `/doc-to-markdown` |
-| `finance-strategist` | AMAZONAS | Política financeira (margem, reserva, alçadas, prioridade, distribuição), **gate do orçamento e do plano de caixa** (exclusivo) | `/finance-cash-flow`, `/finance-reporting`, `/startup-financial-modeling`, `/pricing`, `/verify-before-done` |
-| `finance-planner` | DANUBIO | Orçamento, plano de caixa 13 semanas, forecast com cenários, roadmap — **stories `F{N}`** (exclusivo) | `/finance-cash-flow`, `/finance-reporting`, `/startup-financial-modeling`, `/dev-technical-writing`, `/verify-before-done` |
-| `finance-controller` | GANGES | **Fonte única dos números**: plano de contas, conciliação item a item, DRE gerencial, fechamento com `#id` | `/finance-bookkeeping`, `/finance-cash-flow`, `/data-analytics-engineering`, `/verify-before-done` |
-| `finance-billing` | TEJO | Cobranças e régua de inadimplência, agenda e lotes de pagamento preparados — prepara, nunca executa | `/finance-receivables-payables`, `/finance-bookkeeping`, `/negotiation`, `/verify-before-done` |
-| `finance-tax` | RENO | Calendário de obrigações, apuração preparatória com regra e fonte, pacote para o contador — não declara nem recolhe | `/finance-tax-compliance`, `/finance-bookkeeping`, `/deep-research`, `/verify-before-done` |
-| `finance-reporter` | SENA | Relatório mensal para sócios, indicadores, relatório para investidor e banco — só com `#id` do fechamento FECHADO | `/finance-reporting`, `/finance-cash-flow`, `/dev-technical-writing`, `/verify-before-done` |
-| `finance-qa` | TIGRE | Veredictos PASS/CONCERNS/FAIL/WAIVED sobre fechamento, lote, cobrança, apuração e relatório — 12 pontos (exclusivo) | `/finance-bookkeeping`, `/finance-receivables-payables`, `/finance-reporting`, `/verify-before-done` |
-
-### Legal — Jurídico do dia a dia (8, personas latinas)
-
-> Squad **genérica**: o método (pesquisa com fonte primária → postura jurídica → arquitetura documental e stories → minuta com desvios marcados → registro de prazos e LGPD → conflitos preparados → QA → envio/assinatura pelo humano) é do CT; o contexto da empresa — tipo societário, jurisdição, advogado e contador por alias, apetite a risco, contratos vigentes (`project/legal-context.md`, `project/legal-posture.md`) — vive na smart-memory do projeto. **A squad prepara, organiza e confere; não substitui advogado** — parecer, assinatura de peça e protocolo são do advogado inscrito; envio e assinatura são do usuário. Dois gates: PRUDENTIA aprova a postura de cada minuta e notificação (7 pontos); IUSTITIA aprova o documento (12 pontos). O hook `check-legal-progress.sh` só fecha task de envio, assinatura, protocolo ou publicação com PASS + confirmação explícita do usuário.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `legal-analyst` | VERITAS | Lei, jurisprudência, doutrina e precedentes internos — fonte primária com artigo/acórdão e data; achado ≠ leitura ≠ parecer | `/legal-research`, `/deep-research`, `/dev-defuddle`, `/verify-before-done`, `/doc-to-markdown` |
-| `legal-strategist` | PRUDENTIA | Postura jurídica (apetite a risco, inegociáveis, negociáveis com piso/teto, foro, conflito), **gate de minuta e notificação** (exclusivo) | `/legal-contract-drafting`, `/legal-research`, `/negotiation`, `/verify-before-done` |
-| `legal-architect` | LEX | Arquitetura documental, sistema de modelos `M{N}` versionado, hierarquia contrato-mãe/anexos/aditivos — **stories `L{N}`** (exclusivo) | `/legal-clause-library`, `/legal-contract-lifecycle`, `/dev-technical-writing`, `/verify-before-done` |
-| `legal-drafter` | CONCORDIA | Contratos, aditivos, distratos, NDAs, termos e políticas a partir do modelo e da postura, com matriz de desvios — nunca envia | `/legal-contract-drafting`, `/legal-clause-library`, `/legal-research`, `/verify-before-done`, `/doc-to-markdown` |
-| `legal-compliance` | FIDES | **Fonte única de prazos e obrigações**: registro de contratos com `#id`, mapa de dados com base legal, consentimentos, incidentes | `/legal-compliance-lgpd`, `/legal-contract-lifecycle`, `/data-analytics-engineering`, `/verify-before-done` |
-| `legal-disputes` | CLEMENTIA | Notificação, cobrança extrajudicial, acordo, distrato e dossiê para o advogado — prepara, nunca envia nem ameaça | `/legal-contract-lifecycle`, `/legal-research`, `/negotiation`, `/verify-before-done` |
-| `legal-ops` | AEQUITAS | Versão travada, assinatura, arquivamento, registro, renovações — envio só com PASS + confirmação | `/legal-contract-lifecycle`, `/legal-clause-library`, `/dev-technical-writing`, `/verify-before-done` |
-| `legal-qa` | IUSTITIA | Veredictos PASS/CONCERNS/FAIL/WAIVED sobre minuta, notificação, política e dossiê — 12 pontos (exclusivo) | `/legal-contract-drafting`, `/legal-clause-library`, `/legal-compliance-lgpd`, `/verify-before-done` |
-
-### SEO — Auditoria e otimização de busca (15, personas egípcias)
-
-> Squad **genérica**: motor é o pacote [claude-seo](https://github.com/AgriciDaniel/claude-seo) v2.3.1 (MIT, AgriciDaniel) incorporado ao CT — 27 skills e o runtime Python em `.claude/skills/seo/` (`/seo setup` cria o ambiente isolado + Chromium na primeira vez; `/seo doctor` diagnostica). **Audita, prioriza e recomenda; nunca implementa o fix nem sobe deploy** — o handoff vai para a squad Sites via smart-memory. Dois gates: THOTH sequencia o roadmap com checklist de 5 pontos (achado rastreável · observação · dependência · critério de aceite · falseamento + indicador); MAAT aprova cada auditoria/relatório antes de virar story ou chegar ao cliente. SESHAT é fonte única dos números (GSC/PageSpeed/CrUX/GA4/Bing) — nenhum dado de campo ou estimativa entra sem `#id` dela; campo sempre vence laboratório, e FID (aposentado em 2024) nunca é citado — a métrica de interatividade é INP. Pressure-tested: 9/9 cenários limpos (THOTH, MAAT, SESHAT).
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `seo-architect` | THOTH | Roadmap e stories de SEO, checklist de 5 pontos (exclusivo) | `/seo-plan`, `/seo-audit`, `/seo-flow`, `/dev-technical-writing` |
-| `seo-technical` | PTAH | SEO técnico — 9 categorias (rastreabilidade, indexação, segurança, CWV, JS, IndexNow) | `/seo-technical`, `/seo-page`, `/sites-seo-technical` |
-| `seo-content` | NEITH | E-E-A-T, conteúdo raso, citabilidade por IA, briefs, limpeza de última milha | `/seo-content`, `/seo-content-brief`, `/seo-image-gen`, `/sites-copy` |
-| `seo-schema` | KHNUM | Detecção, validação e geração de Schema.org (JSON-LD) | `/seo-schema`, `/seo-technical` |
-| `seo-sitemap` | GEB | Sitemap XML, hreflang/i18n, SEO programático em escala | `/seo-sitemap`, `/seo-hreflang`, `/seo-programmatic` |
-| `seo-performance` | SHU | Core Web Vitals (LCP/INP/CLS), subpartes de LCP, renderização e visual | `/seo-technical`, `/seo-images`, `/nextjs-react-best-practices`, `/core-web-vitals` |
-| `seo-geo` | NUT | GEO/AI search — crawlers de IA, llms.txt, citabilidade por passagem | `/seo-geo`, `/seo-content` |
-| `seo-sxo` | HORUS | SERP ao contrário, user stories, páginas de comparação | `/seo-sxo`, `/seo-competitor-pages`, `/sites-page-cro` |
-| `seo-cluster` | HEKA | Clustering semântico por sobreposição real de SERP, hub-and-spoke | `/seo-cluster`, `/seo-content-brief`, `/sites-seo-keywords` |
-| `seo-local` | BASTET | GBP, NAP, citações, avaliações, multi-localidade, geo-grid | `/seo-local`, `/seo-maps` |
-| `seo-backlinks` | ANUBIS | Perfil de links multi-fonte com peso por confiança, verificação obrigatória | `/seo-backlinks`, `/seo-ahrefs`, `/seo-dataforseo` |
-| `seo-ecommerce` | HAPI | Schema de produto, Google Shopping, marketplace, catálogo | `/seo-ecommerce`, `/seo-schema`, `/seo-images` |
-| `seo-google` | SESHAT | **Fonte única dos números**: GSC, PageSpeed, CrUX, Indexing API, GA4 | `/seo-google`, `/seo-bing`, `/data-analytics-engineering` |
-| `seo-drift` | WADJET | Baseline e comparação — detecção de regressão pós-deploy | `/seo-drift`, `/seo-technical` |
-| `seo-qa` | MAAT | Veredictos PASS/CONCERNS/FAIL/WAIVED sobre auditoria/relatório (exclusivo) | `/seo-audit`, `/seo-technical`, `/seo-content` |
-
-### Security — Segurança de aplicação (7, personas nórdicas)
-
-> Squad **add-on** de projetos com código (`--squads sites,security` ou `dev,security`): audita, prioriza e especifica a correção — **nunca edita o código** (dev/sites corrige), **nunca rotaciona credencial nem executa contenção em produção** (usuário/devops) e **nunca testa contra terceiro** (teste ativo só em local/staging com escopo escrito). Régua comum em `/security-audit-method`: severidade, formato de achado `SEC-{NN}`, nunca expor valor de segredo, "resolvido" só com nova varredura, CRITICAL nunca aceito como risco. Método adaptado de [agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). O `detect-project-signals.sh` sugere a squad quando o projeto tem banco, auth, pagamento ou IA.
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `security-architect` | MIMIR | Modelos de ameaça, stories de segurança e ordem de correção (exclusivo) | `/security-threat-modeling`, `/security-audit-method`, `/dev-security-patterns` |
-| `security-appsec` | HEIMDALL | Autorização (IDOR), entrada, sessão, headers, dependências, webhooks | `/security-audit-method`, `/dev-security-patterns`, `/dev-api-design` |
-| `security-ai-code` | HUGIN | Código gerado por IA e apps com LLM — segredos (inclusive no histórico do git), RLS, injeção de prompt, tools sem confirmação | `/dev-security-patterns`, `/security-audit-method`, `/data-supabase-patterns` |
-| `security-secrets` | VÁR | **Fonte única do inventário de credenciais** e roteiros de rotação — nunca toca no valor | `/security-audit-method`, `/security-incident-response`, `/dev-security-patterns` |
-| `security-privacy` | FRIGG | **Fonte única do mapa técnico de dados pessoais** — onde mora, quem lê, retenção, exclusão | `/security-privacy-data-map`, `/security-audit-method`, `/data-supabase-patterns` |
-| `security-incident` | VIDAR | Registro e coordenação de incidente — SEV, linha do tempo, evidência, post-mortem | `/security-incident-response`, `/security-audit-method` |
-| `security-qa` | FORSETI | Veredictos PASS/CONCERNS/FAIL/WAIVED sobre auditorias e fechamento de achados (exclusivo) | `/security-audit-method`, `/dev-security-patterns`, `/verify-before-done` |
-
-### Robotics — Robótica, automação e IoT (10, pioneiros da robótica e da eletricidade)
-
-> Squad **base** de projeto físico com **qualquer placa** (Arduino, ESP32, Raspberry Pi Pico/RP2040, STM32, Raspberry Pi/Jetson): plano em etapas que se testam sozinhas, pinagem congelada (`PIN-NN`) que vira o `pins.h` do firmware, eletrônica com orçamento de energia, firmware não bloqueante com failsafe, controle de motores e sensores, ROS 2 quando o microcontrolador não basta, conectividade (Wi-Fi, painel no celular, MQTT, OTA, Home Assistant) e mecânica. **O agente não tem mãos:** quem compra, monta, mede, liga e grava é o usuário, guiado passo a passo com o resultado esperado. QA com quatro gates — **G1 compra · G2 energização · G3 gravação com atuador · G4 etapa pronta** — e piso de segurança que nunca vira WAIVED (bateria Li-ion sem proteção, 5V em pino 3.3V, motor pelo regulador da placa, atuador sem failsafe, rede 110/220V aberta). Sem devops: push é do usuário. Método adaptado de wedsamuel1230/embedded-engineering-skills, ezrover/ESP32-AI-Agent-Skill, johnkozaris/jko-claude-plugins (MIT), arpitg1304/robotics-agent-skills e dbwls99706/ros2-engineering-skills (Apache-2.0).
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `robotics-architect` | JAZARI | Plataforma (placa, framework), arquitetura, plano em etapas e stories (exclusivo); aprova mudança de pinagem congelada | `/robotics-project-planning`, `/robotics-component-research`, `/dev-technical-writing` |
-| `robotics-analyst` | HERON | Datasheets, comparação de componentes e bibliotecas, preço, prazo e falsificação — toda afirmação com fonte | `/robotics-component-research`, `/deep-research`, `/doc-to-markdown`, `/dev-defuddle` |
-| `robotics-electronics` | VOLTA | **Fonte única** da pinagem, do esquema de ligação, da BOM e do orçamento de energia | `/robotics-electrical-safety`, `/robotics-power-battery`, `/robotics-component-research`, `/robotics-project-planning` |
-| `robotics-firmware` | ADA | Firmware de qualquer MCU (Arduino/C++, PlatformIO, ESP-IDF, MicroPython) — não bloqueante, failsafe, compila antes de entregar | `/robotics-firmware-patterns`, `/robotics-electrical-safety`, `/dev-debugging`, `/dev-git-workflow` |
-| `robotics-control` | BROOKS | Motores, servos, steppers, encoders, PID, cinemática, sensores e comportamentos autônomos no MCU | `/robotics-motion-control`, `/robotics-firmware-patterns`, `/robotics-bringup-testing` |
-| `robotics-autonomy` | MORAVEC | Raspberry Pi/Jetson com ROS 2, ponte micro-ROS, visão, SLAM/Nav2 e simulação primeiro | `/robotics-ros2-autonomy`, `/robotics-motion-control`, `/robotics-bringup-testing` |
-| `robotics-connectivity` | MARCONI | Wi-Fi, painel web local, BLE, MQTT, OTA, ESPHome e Home Assistant — failsafe na queda e nenhum segredo no repositório | `/robotics-iot-connectivity`, `/robotics-firmware-patterns`, `/dev-security-patterns` |
-| `robotics-mechanics` | LEONARDO | Chassi, massa e centro de massa, torque, fixação, impressão 3D, umidade, cabos e guia de montagem | `/robotics-mechanical-build`, `/robotics-bringup-testing` |
-| `robotics-bench` | FARADAY | Roteiro de energização e teste, medições `MED-NN` pedidas ao usuário, análise de falha e nível de verificação L0–L6 alcançado | `/robotics-bringup-testing`, `/robotics-electrical-safety`, `/robotics-power-battery`, `/dev-debugging` |
-| `robotics-qa` | ASIMOV | Veredictos PASS/CONCERNS/FAIL/WAIVED nos gates G1–G4 (exclusivo); nunca WAIVED de risco elétrico ou de fogo | `/robotics-electrical-safety`, `/robotics-bringup-testing`, `/verify-before-done` |
-
-### Oficina do Livro — do mercado à loja (squad `book`, 11, mestres da narrativa, da edição, do design e do livro)
-
-> Squad **base** de projeto de livro — **não ficção** (negócio, método, mentoria, memórias profissionais) em primeiro lugar e **ficção** também. Pesquisa de mercado antes de escrever (demanda e concorrência por categoria na Amazon, palavras que o leitor busca, tendências e temas virais, mineração de avaliações, validação com o público — cada número com `M-NN`, data e confiança); conceito com leitor, promessa e comparáveis; sumário com `CAP-NN`; banco de fatos `F-NN` verificados na fonte primária; capítulos escritos **na voz do autor** a partir do material dele (áudios, aulas, posts) — **a voz é do autor**: nada de experiência, caso ou número inventado, o que falta vira `[PERGUNTA AO AUTOR]` e o autor aprova cada capítulo; edição estrutural e de linha com carta editorial; revisão com folha de estilo e ABNT; capa completa que funciona em miniatura, lombada pelo número real de páginas; ilustrações com registro `IMG-NN` de origem e licença; PDF de impressão e EPUB validado; ISBN pela CBL, ficha catalográfica, depósito legal e Amazon KDP. QA com quatro gates — **G1 conceito · G2 capítulo · G3 prova final · G4 publicação** — e piso que nunca vira WAIVED (plágio, fato sem fonte, imagem sem licença, difamação, texto sem aprovação do autor, publicar sem confirmação, omitir a divulgação de IA). O agente não paga, não cadastra e não publica: guia o usuário. Sem devops. Métodos adaptados de rhavekost/author-toolkit, robertguss/claude-code-toolkit, queelius/pub-pipeline e smerchek/claude-epub-skill (MIT).
-
-| Agente | Persona | Papel | Skills relacionadas |
-|---|---|---|---|
-| `book-architect` | CAMPBELL | Conceito (leitor, promessa, posicionamento, título), sumário com `CAP-NN` e stories (exclusivo); aprova mudança de estrutura | `/book-concept-outline`, `/book-market-research`, `/book-research-sources`, `/verify-before-done` |
-| `book-market` | CARNEGIE | Inteligência de mercado: comparáveis, demanda e concorrência por categoria, palavras do leitor, tendências, avaliações, validação; entrega 2–3 posições possíveis | `/book-market-research`, `/book-concept-outline`, `/deep-research`, `/dev-defuddle` |
-| `book-analyst` | HYPATIA | Banco de fatos `F-NN` na fonte primária, transcrição das entrevistas do autor, permissões de citação | `/book-research-sources`, `/deep-research`, `/doc-to-markdown`, `/dev-defuddle`, `/machine-resources` |
-| `book-writer` | MACHADO | Redator: escreve os capítulos na voz do autor a partir do material dele; perfil de voz; nunca inventa | `/book-author-voice`, `/copy-humanize`, `/book-editing` |
-| `book-editor` | PERKINS | Edição estrutural e de linha com carta editorial por capítulo — sugere, o autor decide | `/book-editing`, `/book-author-voice`, `/copy-humanize` |
-| `book-proofreader` | HOUAISS | **Fonte única da consistência**: folha de estilo, glossário, revisão pelo Acordo, citações e referências ABNT | `/book-editing`, `/book-research-sources` |
-| `book-designer` | MUNARI | Capa completa (frente, lombada, contracapa) testada em miniatura, identidade visual, especificação para gráfica e KDP | `/book-cover-design`, `/book-illustration`, `/brand-visual-system`, `/social-stitch-workflow` |
-| `book-illustrator` | ZIRALDO | Ilustrações, diagramas e infográficos num estilo só, legíveis em P&B; registro `IMG-NN` com origem e licença | `/book-illustration`, `/social-freepik-generation`, `/machine-resources` |
-| `book-typesetter` | GARAMOND | Markdown → PDF de impressão e EPUB, margens pela contagem de páginas, fontes embutidas, EPUBCheck, build registrado | `/book-production`, `/book-cover-design`, `/machine-resources` |
-| `book-publisher` | LOBATO | ISBN, ficha catalográfica, depósito legal, metadados e preço no KDP, impressão no Brasil, lançamento — prepara e guia, o usuário executa | `/book-publishing`, `/book-concept-outline`, `/copy-humanize` |
-| `book-qa` | BORGES | Veredictos PASS/CONCERNS/FAIL/WAIVED nos gates G1–G4 (exclusivo); nunca WAIVED de plágio, fato sem fonte ou imagem sem licença | `/book-editing`, `/book-production`, `/book-publishing`, `/verify-before-done` |
-
----
+A tabela completa — **132 agentes** em 17 squads, com persona, papel e skills relacionadas — está em **[docs/catalogo-agentes.md](./docs/catalogo-agentes.md)**. Versão navegável: [`docs/agentes.html`](./docs/agentes.html). Spawne pelo nome do arquivo, ex.: `"Spawn um teammate usando o agente dev-architect para mapear a arquitetura de auth"`.
 
 ## 6. Catálogo completo de skills
 
-As **144 skills** do pack, todas diretórios reais e versionados em `.claude/skills/` (repositório self-contained). Gerado a partir dos arquivos do pack: **para que serve** resume a `description` da skill; **usada por** são os agentes que a citam no próprio arquivo (o `*install` leva a um projeto exatamente as skills citadas pelos agentes instalados, mais a `team-os`).
-
-Índice rápido: Orquestração (3) · Transversais (16) · Dev (10) · Dados e IA (6) · Sites (9) · SEO (27) · Security (4) · Robotics (10) · Oficina do Livro (9) · Social (13) · Instagram (3) · TikTok (2) · YouTube (4) · LinkedIn (2) · Traffic (4) · Sales (6) · Brand (6) · Finance (5) · Legal (5) = **144**.
-
-#### Orquestração (CT) (3)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`team-os`** | Bootstrap e orquestração da sessão: Agent Teams, smart-memory (Discovery), proposta de time, `*grill`, `*compact`. Vai para todo projeto | `dev-architect`, `pm-data`, `sites-architect`, `traffic-strategist` |
-| **`team-os-creator`** | Factory do pack, só no CT: cria, audita, instala, propaga e atualiza agentes e skills; Command Center e mapa do pack (8788) | você, numa sessão no CT (nenhum agente) |
-| **`sala-de-controle`** | Sala de Controle, só no CT: lê todas as sessões e a etapa de cada projeto, despacha pedidos e abre o painel ao vivo (8787) | você, numa sessão no CT (nenhum agente) |
-
-#### Transversais (qualquer squad) (16)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`machine-resources`** | Mede a máquina (memória livre, núcleos, swap) antes de processo pesado — Whisper, IA local, vídeo, build — e diz quantos jobs cabem juntos sem travar o computador | todos os 121 agentes (regra 9 do Native Teams Protocol) e o lead do `/team-os` |
-| **`verify-before-done`** | Evidência antes de afirmação: verificação obrigatória antes de dizer que algo está pronto ou corrigido | 53 agentes de 12 squads — brand (todos, 8) · finance (todos, 8) · legal (todos, 8) · dev (5) · sales (5) · sites (5) · pm (4) · linkedin (todos, 3) · youtube (todos, 3) · tiktok (2) · security (1) · traffic (1) |
-| **`copy-humanize`** | Checklist para tirar a "cara de IA" de texto em pt-BR: tiques, clichês, painel de 5 sinais e ajuste por canal | 7 agentes de 7 squads — brand (1) · instagram (1) · linkedin (1) · sales (1) · tiktok (1) · traffic (1) · youtube (1) |
-| **`deep-research`** | Pesquisa multi-fonte com rastreio de citações, evidência persistida e relatório estruturado | 9 agentes de 8 squads — finance (2) · brand (1) · dev (1) · instagram (1) · legal (1) · sales (1) · sites (1) · youtube (1) |
-| **`doc-to-markdown`** | Converter PDF, DOCX, XLSX, PPTX, ODT, RTF e HTML em Markdown na própria máquina; nada sai dela | `finance-analyst`, `legal-analyst`, `legal-drafter`, `sales-analyst` |
-| **`ui-craft`** | Ofício de interface sem cara de IA: tokens, ~30 sinais a evitar, tipografia, movimento com propósito e gate visual | 6 agentes de 2 squads — dev (3) · sites (3) |
-| **`ui-ux-pro-max`** | Banco pesquisável de UI/UX: estilos, paletas, pares de fonte, regras de UX e guias por stack | 5 agentes de 5 squads — brand (1) · dev (1) · sales (1) · sites (1) · traffic (1) |
-| **`web-design-guidelines`** | Revisar UI contra as Vercel Web Interface Guidelines, com violações em formato arquivo:linha | `brand-designer`, `dev-ux`, `sites-qa`, `sites-ux` |
-| **`accessibility`** | Auditar e corrigir acessibilidade WCAG 2.2 com evidência (Lighthouse/axe, teclado, leitor de tela) | `dev-ux`, `sites-qa`, `sites-ux` |
-| **`core-web-vitals`** | Diagnosticar e corrigir LCP, INP e CLS com dado de campo × laboratório e correção por framework | `dev-dev-delta`, `seo-performance`, `sites-dev-delta` |
-| **`nextjs-react-best-practices`** | Performance em React e Next.js: waterfalls, bundle, Server Components, data fetching e re-renders | `dev-dev-alpha`, `seo-performance`, `sites-dev-alpha` |
-| **`testing-playwright-e2e`** | Testes E2E com Playwright: locators resilientes, fixtures, auth, mocking de rede e combate a flaky | `dev-qa`, `sites-qa` |
-| **`negotiation`** | Preparar e conduzir negociação: empatia tática, perguntas calibradas, BATNA e método Ackerman (Voss) | 5 agentes de 3 squads — legal (2) · sales (2) · finance (1) |
-| **`pricing`** | Estratégia de preço e empacotamento: tiers, freemium, métrica de valor, Van Westendorp e pricing page | `brand-strategist`, `finance-strategist`, `sales-finance`, `sales-strategist` |
-| **`presentation-design`** | Desenhar e avaliar apresentações que comunicam: estrutura, slides e revisão | `sales-designer`, `sales-qa` |
-| **`startup-financial-modeling`** | Modelo financeiro de 3–5 anos para startup: receita, custos, caixa, burn, runway e cenários | `finance-planner`, `finance-strategist`, `sales-finance` |
-
-#### Dev (10)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`dev-api-design`** | Design de APIs: REST, tRPC, contratos, versionamento e respostas de erro padronizadas | 7 agentes de 3 squads — dev (3) · sites (3) · security (1) |
-| **`dev-database-patterns`** | Padrões de banco: migrations seguras, índices, detecção de N+1, soft delete e pooling | `dev-data-engineer`, `sites-data` |
-| **`dev-debugging`** | Depuração pela causa raiz: reproduzir, localizar, reduzir, corrigir e proteger com teste de regressão | `dev-dev-beta`, `dev-dev-delta`, `dev-qa`, `sites-dev-delta` |
-| **`dev-defuddle`** | Extrair Markdown limpo de páginas web (Defuddle CLI), sem nav, anúncios e barras laterais | 7 agentes de 6 squads — dev (2) · brand (1) · finance (1) · legal (1) · sales (1) · sites (1) |
-| **`dev-error-handling`** | Resiliência: retry, circuit breaker, timeouts, error boundaries, logs estruturados e observabilidade | `dev-dev-delta`, `sites-dev-delta` |
-| **`dev-git-workflow`** | Fluxo git: estratégia de branch, conventional commits, templates de PR, merge e autoridade de push | `dev-devops`, `sites-devops` |
-| **`dev-security-patterns`** | Segurança de app: auth, autorização, RLS, OWASP top 10, segredos e armadilhas de código gerado por IA | 11 agentes de 3 squads — security (5) · dev (3) · sites (3) |
-| **`dev-technical-writing`** | Documentação técnica: ADRs, specs de módulo e decision logs em Markdown com Mermaid | 12 agentes de 8 squads — pm (3) · finance (2) · legal (2) · brand (1) · dev (1) · sales (1) · seo (1) · sites (1) |
-| **`dev-testing-strategy`** | Estratégia de testes: pirâmide, cobertura mínima, unit × integração × E2E e mocking | 6 agentes de 2 squads — dev (3) · sites (3) |
-| **`dev-typescript-patterns`** | TypeScript idiomático: types × interfaces, generics, discriminated unions e padrões de domínio | 6 agentes de 2 squads — dev (3) · sites (3) |
-
-#### Dados e IA (6)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`ai-ml-data-science`** | Ciência de dados e ML: EDA, feature engineering, modelagem, avaliação e handoff para produção | `dev-data-performance` |
-| **`ai-ml-timeseries`** | Previsão de séries temporais: LightGBM, Transformers, validação temporal e deploy | `dev-data-performance` |
-| **`data-analytics-engineering`** | Analytics engineering: modelos dbt, definição de métricas e camada semântica para BI | 7 agentes de 6 squads — pm (2) · brand (1) · dev (1) · finance (1) · legal (1) · seo (1) |
-| **`data-lake-platform`** | Data lake e lakehouse: ingestão, CDC, Iceberg/Delta/Hudi, Trino/DuckDB e governança | `dev-bi` |
-| **`data-sql-optimization`** | Otimização de SQL em OLTP: EXPLAIN, índices, schema, migrations e alta disponibilidade | `dev-bi`, `pm-data` |
-| **`data-supabase-patterns`** | Postgres e Supabase: índices, RLS performática, pooling, locking e diagnóstico com EXPLAIN | 5 agentes de 4 squads — security (2) · dev (1) · pm (1) · sites (1) |
-
-#### Sites (9)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`sites-canvas-design`** | Visual que CSS não resolve: Canvas HTML5 e SVG para gráficos, partículas e fundos custom | `sites-ux` |
-| **`sites-copy`** | Copy de site: estratégia de conteúdo, frameworks (AIDA, PAS, StoryBrand) e revisão editorial | 6 agentes de 4 squads — sites (3) · brand (1) · sales (1) · seo (1) |
-| **`sites-deployment`** | Deploy de Next.js ou Astro em Vercel, Netlify e Cloudflare Pages, com CI/CD e release | `sites-devops` |
-| **`sites-frontend-stack`** | Stack de site: Next.js App Router ou Astro, Tailwind v4, shadcn/ui e Motion | `sites-architect`, `sites-dev-alpha`, `sites-ux` |
-| **`sites-page-cro`** | Conversão de página: estrutura de landing, hierarquia, provas, CTAs e redução de fricção | `seo-sxo`, `sites-dev-gamma` |
-| **`sites-scroll-motion`** | Scroll cinematográfico, parallax, GSAP e 3D, sempre com prefers-reduced-motion | `sites-dev-alpha`, `sites-dev-gamma`, `sites-ux` |
-| **`sites-seo-keywords`** | Pesquisa de keywords: intenção de busca, clustering e mapeamento de termos por página | `seo-cluster`, `sites-analyst` |
-| **`sites-seo-technical`** | SEO técnico no código (Next.js ou Astro): meta tags, schema, sitemap, robots e Core Web Vitals | 6 agentes de 2 squads — sites (5) · seo (1) |
-| **`sites-ux-interaction`** | UX e interação de site: header sticky, nav mobile, micro-interações e animação de entrada | `sites-dev-alpha`, `sites-ux` |
-
-#### SEO (27)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`seo`** | Orquestradora da squad SEO e runtime Python (setup, doctor): auditoria, página, técnico, schema, conteúdo, GEO | squad `seo` inteira (15) |
-| **`seo-ahrefs`** | Dados Ahrefs via MCP: domínios de referência, backlinks, keywords orgânicas e Content Explorer | `seo-backlinks` |
-| **`seo-audit`** | Auditoria SEO completa: rastreia até 500 páginas, aciona até 14 especialistas e gera health score | `seo-architect`, `seo-qa` |
-| **`seo-backlinks`** | Perfil de backlinks: domínios de referência, âncoras, links tóxicos e gap contra concorrentes | `seo-backlinks` |
-| **`seo-bing`** | Bing Webmaster Tools e IndexNow: visibilidade no Bing (base do Copilot) e submissão de URLs | `seo-google` |
-| **`seo-cluster`** | Clusters semânticos pela sobreposição real de SERP, hub-and-spoke com matriz de links internos | `seo-cluster` |
-| **`seo-competitor-pages`** | Páginas de comparação e alternativas ("X vs Y") com matriz de features, schema e conversão | `seo-sxo` |
-| **`seo-content`** | Qualidade de conteúdo e E-E-A-T, prontidão para citação por IA e limpeza final do rascunho | `seo-content`, `seo-geo`, `seo-qa` |
-| **`seo-content-brief`** | Briefs de conteúdo competitivos: palavras por seção, scoring de concorrentes e templates por página | `seo-cluster`, `seo-content` |
-| **`seo-dataforseo`** | Dados de SEO ao vivo via MCP DataForSEO: SERP, keywords, backlinks, local e menções em LLMs | `seo-backlinks` |
-| **`seo-drift`** | "Git para SEO": baseline dos elementos críticos e detecção de regressão depois de deploy | `seo-drift` |
-| **`seo-ecommerce`** | SEO de e-commerce: Google Shopping, marketplace, schema de produto e preços de concorrentes | `seo-ecommerce` |
-| **`seo-flow`** | Framework FLOW (Find → Leverage → Optimize → Win): SEO guiado por evidência com prompts por estágio | `seo-architect` |
-| **`seo-geo`** | GEO: visibilidade em AI Overviews, ChatGPT e Perplexity — crawlers de IA, llms.txt e citabilidade | `seo-geo` |
-| **`seo-google`** | APIs Google: Search Console, PageSpeed, CrUX (25 semanas), Indexing API e GA4 orgânico | `seo-google` |
-| **`seo-hreflang`** | Hreflang e SEO internacional: auditoria, validação de idioma/região e implementação correta | `seo-sitemap` |
-| **`seo-image-gen`** | Imagens de IA para SEO (OG, hero, produto, infográfico) via Gemini/nanobanana — depende de MCP | `seo-content` |
-| **`seo-images`** | Imagens para SEO e performance: alt text, peso, formato, responsivas, lazy loading e CLS | `seo-ecommerce`, `seo-performance` |
-| **`seo-local`** | SEO local: Google Business Profile, NAP, citações, avaliações, schema local e multi-localidade | `seo-local` |
-| **`seo-maps`** | Inteligência de mapas: geo-grid de ranking, GBP via API, avaliações e raio de concorrentes | `seo-local` |
-| **`seo-page`** | Análise profunda de uma única URL: on-page, conteúdo, meta tags, schema, imagens e performance | `seo-technical` |
-| **`seo-plan`** | Plano estratégico de SEO: templates por setor, análise competitiva, conteúdo e roadmap | `seo-architect` |
-| **`seo-programmatic`** | SEO programático: páginas em escala a partir de dados, padrões de URL e proteção contra index bloat | `seo-sitemap` |
-| **`seo-schema`** | Detectar, validar e gerar Schema.org em JSON-LD | `seo-ecommerce`, `seo-schema` |
-| **`seo-sitemap`** | Analisar ou gerar sitemaps XML com templates por setor | `seo-sitemap` |
-| **`seo-sxo`** | Search Experience: lê a SERP ao contrário, acha descasamento de tipo de página e pontua por persona | `seo-sxo` |
-| **`seo-technical`** | SEO técnico em 9 categorias: rastreio, indexação, segurança, URL, mobile, CWV, schema, JS e IndexNow | 5 agentes — seo (5) |
-
-#### Security (4)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`security-audit-method`** | Régua comum da squad Security: escopo, severidade, achado SEC-{NN}, três estados e fechamento por nova varredura | squad `security` inteira (7) |
-| **`security-incident-response`** | Resposta a incidente: SEV1–SEV4, primeira hora, evidência, contenção planejada, rotação e post-mortem | `security-incident`, `security-secrets` |
-| **`security-privacy-data-map`** | Mapa técnico de dados pessoais: onde mora, quem lê, para onde vai, retenção e exclusão provada | `security-privacy` |
-| **`security-threat-modeling`** | Modelagem de ameaças leve: ativos, fronteiras, STRIDE por fronteira e requisitos testáveis | `security-architect` |
-
-#### Robotics (10)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`robotics-project-planning`** | Plano em etapas, resolução da placa, physical gate, convenções de ids e arquivos, checklist de 5 pontos da story, controle de mudança da pinagem | `robotics-architect`, `robotics-electronics` |
-| **`robotics-component-research`** | Ledger de afirmações com datasheet e página, limites elétricos, armadilhas de componentes de hobby, falsificação, maturidade de biblioteca, ficha de compra | `robotics-analyst`, `robotics-architect`, `robotics-electronics` |
-| **`robotics-electrical-safety`** | Contrato antes de energizar: níveis lógicos 3.3V/5V, pinos proibidos por placa, cargas e flyback, desacoplamento, proteção, multímetro, piso de segurança dos gates | `robotics-electronics`, `robotics-firmware`, `robotics-bench`, `robotics-qa` |
-| **`robotics-power-battery`** | Orçamento de energia com pico e stall, químicas, Li-ion/LiPo com BMS e carregador, regulação, "funciona no USB e não na bateria" | `robotics-electronics`, `robotics-bench` |
-| **`robotics-firmware-patterns`** | Build reproduzível por plataforma, `pins.h` gerado, loop não bloqueante e máquina de estados, ISR e tasks, failsafe por heartbeat, recursos com limite | `robotics-firmware`, `robotics-control`, `robotics-connectivity` |
-| **`robotics-motion-control`** | Interface única de movimento, drivers, sensores com leitura inválida = parar, PID com sintonia por log, cinemática diferencial, comportamentos em camadas, hierarquia de parada | `robotics-control`, `robotics-autonomy` |
-| **`robotics-iot-connectivity`** | Wi-Fi AP/STA, painel web com WebSocket, BLE, MQTT, OTA com rollback, ESPHome e Home Assistant, segurança do dispositivo | `robotics-connectivity` |
-| **`robotics-ros2-autonomy`** | Quando subir para ROS 2, ponte com o MCU, QoS, TF/URDF, SLAM e Nav2, visão, simulação primeiro, bringup com systemd, e-stop fora do ROS | `robotics-autonomy` |
-| **`robotics-mechanical-build`** | Massa e centro de massa, torque e roda, fixação, impressão 3D, umidade e poeira, cabos, guia de montagem passo a passo | `robotics-mechanics` |
-| **`robotics-bringup-testing`** | Escada de verificação L0–L6, roteiro de energização, medições `MED-NN`, teste suspenso, falhas provocadas com operador, resistência, análise de falha | `robotics-bench`, `robotics-qa`, `robotics-control`, `robotics-autonomy`, `robotics-mechanics` |
-
-#### Oficina do Livro (9)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`book-concept-outline`** | Leitor e problema, promessa em uma linha, tese do autor, posicionamento contra comparáveis, testes de título, sumário com `CAP-NN`, plano em stories, checklist do G1; em ficção, premissa e bíblia | `book-architect`, `book-publisher` |
-| **`book-market-research`** | Pesquisa de mercado editorial: demanda e concorrência por categoria com ranking da Amazon, palavras que o leitor busca, tendências e temas virais, coleta com Apify, mineração de avaliações, padrão de quem vende, posicionamento, validação e relatório com `M-NN` | `book-market`, `book-architect` |
-| **`book-research-sources`** | Hierarquia de fontes, banco de fatos `F-NN`, verificação, transcrição dos áudios do autor (máquina medida antes), citações e permissões pela Lei 9.610/98 | `book-analyst`, `book-architect`, `book-proofreader` |
-| **`book-author-voice`** | Perfil de voz a partir de amostras reais, material bruto em capítulo sem inventar (`[PERGUNTA AO AUTOR]`), anatomia do capítulo, aprovação do autor; em ficção, cena, diálogo e ponto de vista | `book-writer`, `book-editor` |
-| **`book-editing`** | Três níveis na ordem (estrutural, linha, revisão), carta editorial, edição de linha que preserva a voz, Acordo Ortográfico, folha de estilo, ABNT, continuidade, checklist do G2 | `book-editor`, `book-proofreader`, `book-writer`, `book-qa` |
-| **`book-cover-design`** | Brief, teste da miniatura em 160 px, hierarquia, capa completa com sangria, cálculo da lombada (KDP e gráfica), 300 dpi e CMYK, capa do e-book, contracapa e orelhas, checklist do G3 | `book-designer`, `book-typesetter` |
-| **`book-illustration`** | Guia de estilo único, quando usar foto, diagrama ou tabela, legível em P&B, IA com consistência, registro `IMG-NN`, direitos e divulgação de IA na KDP, 300 dpi | `book-illustrator`, `book-designer` |
-| **`book-production`** | Markdown → Pandoc → PDF de impressão (Typst ou LaTeX) e EPUB 3, formatos e margens oficiais, fontes embutidas, pré e pós-textuais, EPUBCheck e Kindle Previewer, `build-log.md` | `book-typesetter`, `book-qa` |
-| **`book-publishing`** | ISBN pela CBL por formato, código de barras, ficha catalográfica, depósito legal, direitos, metadados e royalty do KDP, impressão no Brasil, checklist do G4, lançamento | `book-publisher`, `book-qa` |
-
-#### Social — método comum (estúdio e plataformas) (13)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`social-analytics`** | Métricas sociais: outlier sobre a mediana da conta, retenção em 3 s, KPIs por objetivo e relatório | 12 agentes de 5 squads — traffic (6) · instagram (todos, 3) · brand (1) · linkedin (1) · tiktok (1) |
-| **`social-apify-research`** | Pesquisa de tendências e concorrentes via Apify, com referências escolhidas pelo múltiplo de outlier | `instagram-content`, `tiktok-content`, `traffic-analyst` |
-| **`social-carousel-design`** | Carrossel: capa de até 6 palavras, uma ideia por slide, CTA único e alt text, feito no Stitch | `instagram-content`, `linkedin-content`, `social-design`, `traffic-designer` |
-| **`social-cinematic-composition`** | Composição cinematográfica para foto e vídeo: enquadramento, color grading e linguagem visual | `social-photo`, `traffic-designer` |
-| **`social-copywriting`** | Copy social: linha antes do "mais", termos de busca, uma ação por post, CTA e hashtags enxutas | 7 agentes de 5 squads — linkedin (2) · traffic (2) · instagram (1) · tiktok (1) · youtube (1) |
-| **`social-editorial-validation`** | Gate editorial comum: qualidade, estratégia, compliance, valor original, mídia sintética e direitos | 7 agentes de 5 squads — traffic (3) · instagram (1) · linkedin (1) · tiktok (1) · youtube (1) |
-| **`social-format-specs`** | Specs técnicas por plataforma: dimensões, duração, peso, codecs e zonas seguras | 11 agentes de 6 squads — traffic (4) · linkedin (2) · tiktok (2) · instagram (1) · social (1) · youtube (1) |
-| **`social-freepik-generation`** | Fotos com IA via Freepik: prompts eficazes, estilos fotográficos e specs por formato | `social-photo`, `traffic-designer` |
-| **`social-heygen-avatar`** | Vídeo com avatar de IA via HeyGen: talking-head, image-to-video, dublagem e escolha de voz | `social-video` |
-| **`social-key-visual`** | Key Visual de campanha: paleta, tipografia e elemento central para todas as peças derivadas | `brand-designer`, `social-design`, `traffic-designer` |
-| **`social-scriptwriting`** | Roteiro de vídeo curto: 3 ganchos com nota, fala e texto de tela separados, loop final | 5 agentes de 4 squads — traffic (2) · instagram (1) · tiktok (1) · youtube (1) |
-| **`social-stitch-workflow`** | Fluxo de design no Google Stitch: projeto, design system, telas, variantes e exportação | `social-design` |
-| **`social-video-editing`** | Edição com ffmpeg: corte por fala e silêncio, legenda .srt, ducking/loudnorm e capítulos | `social-video` |
-
-#### Instagram (3)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`instagram-dm-flows`** | Fluxos de DM (ManyChat por palavra-chave) e triagem de comentários — a squad escreve, o humano configura | `instagram-content`, `instagram-strategist` |
-| **`instagram-publishing`** | Publicação orgânica via Meta (Instagram, Facebook, Threads) com PASS da VERA + confirmação; nunca impulsiona | `instagram-publisher`, `traffic-meta` |
-| **`instagram-strategy`** | Estratégia orgânica no Instagram: pilares, papel de cada formato, mix, cadência e pauta | `instagram-content`, `instagram-strategist` |
-
-#### TikTok (2)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`tiktok-marketing`** | TikTok orgânico: pilares, gancho nos 3 primeiros segundos, sons em alta (~48h), cadência e retenção | `tiktok-content`, `tiktok-publisher`, `tiktok-strategist`, `traffic-tiktok` |
-| **`tiktok-publishing`** | Pacote de upload do TikTok para o usuário subir (arquivo, legenda, som, capa, rótulo de IA) e leitura de métricas | `tiktok-publisher`, `tiktok-strategist` |
-
-#### YouTube (4)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`youtube-analytics`** | Leitura do canal em 24h/7d contra a mediana, retenção por cena e A/B de título/thumb com z ≥ 1,96 | `youtube-publisher`, `youtube-strategist` |
-| **`youtube-packaging`** | Pacote do vídeo: título, texto de thumb, descrição, capítulos, tags e 2–3 variantes | `youtube-content`, `youtube-publisher`, `youtube-strategist` |
-| **`youtube-publishing`** | Prontidão e pacote private + publishAt para o usuário subir no Studio (claims, direitos, mídia sintética) | `youtube-publisher`, `youtube-strategist` |
-| **`youtube-scriptwriting`** | Roteiro longo e Shorts: 5 estruturas, gancho de 0–5 s, pontos de retenção e claims com fonte | `youtube-content`, `youtube-strategist` |
-
-#### LinkedIn (2)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`linkedin-publishing`** | Pacote de publicação do LinkedIn sem automação: texto, PDF 1080×1350, alt text, destino e métricas exportadas | `linkedin-publisher`, `linkedin-strategist` |
-| **`linkedin-strategy`** | Estratégia B2B no LinkedIn: tese, pilares, perfil pessoal × página, cadência, formatos e social selling | `linkedin-content`, `linkedin-strategist` |
-
-#### Traffic (4)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`traffic-analytics-tracking`** | Analytics de campanha: GA4, GTM, plano de eventos, UTMs e atribuição multi-touch | `traffic-automation`, `traffic-bi`, `traffic-qa` |
-| **`traffic-ga4-mcp`** | MCP oficial do GA4: relatórios, validação realtime pré-launch, funis e dicionário de métricas | 5 agentes — traffic (5) |
-| **`traffic-google-ads-mcp`** | MCP oficial do Google Ads: GAQL, descoberta de contas, limites read-only e handoff para mutations | 5 agentes — traffic (5) |
-| **`traffic-paid-ads-optimization`** | Tráfego pago: brief, estrutura de conta, budget, retargeting por funil e escala para Google, Meta, LinkedIn, TikTok | 6 agentes — traffic (6) |
-
-#### Sales (6)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`sales-deck-production`** | Artefato final da proposta: HTML com print CSS → PDF headless, variante deck e checagem do PDF | `sales-designer`, `sales-qa` |
-| **`sales-discovery-intake`** | Reunião, transcrição ou e-mails viram ficha de intake: dores, stack, sinais de compra, decisor e pendências | `sales-analyst`, `sales-planner` |
-| **`sales-enablement`** | Materiais de vendas: sales deck, one-pager, doc de objeções, ROI por deal, demo script e playbook | `sales-closer`, `sales-copywriter`, `sales-planner`, `sales-strategist` |
-| **`sales-pricing-payback`** | Economia da proposta: preço × tabela, desconto, breakeven, payback do cliente e alternativas | `sales-finance`, `sales-strategist` |
-| **`sales-proposal-copy`** | Régua editorial de proposta: voz declarativa, objeção respondida pelo enquadramento, número só com origem | `sales-closer`, `sales-copywriter`, `sales-qa` |
-| **`sales-proposal-planning`** | Planejamento interno da proposta em 9 seções, do diagnóstico à estrutura do PDF | `sales-copywriter`, `sales-planner` |
-
-#### Brand (6)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`brand-platform`** | Plataforma e arquitetura de marca: propósito, promessa, posicionamento, provas e gate de 7 pontos | 7 agentes de 4 squads — brand (4) · linkedin (1) · tiktok (1) · youtube (1) |
-| **`brand-research`** | Pesquisa para reposicionamento: auditoria da marca atual, concorrentes, territórios e públicos com fonte | `brand-analyst`, `brand-strategist` |
-| **`brand-rollout`** | Implantação do reposicionamento: pré-condições, inventário de ativos, fases e kit de handoff | `brand-architect`, `brand-rollout` |
-| **`brand-tracking`** | Medição de marca: scorecard do funil, share of voice, sentimento, linha de base e leitura do depois | `brand-insights` |
-| **`brand-verbal-identity`** | Identidade verbal: tom em escala, dizemos/não dizemos, mensagens, manifesto, tagline e naming | `brand-qa`, `brand-rollout`, `brand-voice` |
-| **`brand-visual-system`** | Identidade visual: direções, cor com contraste medido, tipografia, grid, imagem e brandbook | `brand-designer`, `brand-qa`, `brand-rollout`, `sites-ux` |
-
-#### Finance (5)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`finance-bookkeeping`** | Escrituração gerencial: plano de contas, conciliação item a item, DRE e fechamento com `#id` | 5 agentes — finance (5) |
-| **`finance-cash-flow`** | Plano de caixa de 13 semanas: entradas, saídas, gap, cenários, reserva, runway e burn | `finance-controller`, `finance-planner`, `finance-reporter`, `finance-strategist` |
-| **`finance-receivables-payables`** | Contas a receber e a pagar: régua de cobrança, aging e lote de pagamento preparado (humano executa) | `finance-billing`, `finance-qa` |
-| **`finance-reporting`** | Relatório mensal para sócios e dicionário de indicadores, todo número com `#id` do fechamento | 5 agentes — finance (5) |
-| **`finance-tax-compliance`** | Obrigações fiscais: calendário, apuração preparatória com fonte e pacote para o contador | `finance-tax` |
-
-#### Legal (5)
-
-| Skill | Para que serve | Usada por |
-|---|---|---|
-| **`legal-clause-library`** | Biblioteca de modelos e cláusulas `M{N}.{c}` por relação, com variantes de piso e teto | `legal-architect`, `legal-drafter`, `legal-ops`, `legal-qa` |
-| **`legal-compliance-lgpd`** | LGPD: mapa de dados, bases legais, política e termos, direitos do titular e incidentes | `legal-compliance`, `legal-qa` |
-| **`legal-contract-drafting`** | Redação e revisão de contratos, aditivos e NDAs: 15 blocos, matriz de desvios e versionamento | `legal-drafter`, `legal-qa`, `legal-strategist` |
-| **`legal-contract-lifecycle`** | Ciclo de vida do contrato: registro, vigência, assinatura travada, envio, aditivo, notificação e dossiê | `legal-architect`, `legal-compliance`, `legal-disputes`, `legal-ops` |
-| **`legal-research`** | Pesquisa jurídica com fonte primária e data; separa achado, leitura e recomendação — não é parecer | `legal-analyst`, `legal-disputes`, `legal-drafter`, `legal-strategist` |
-
-> Regra de prefixo: método usado por 2+ plataformas = `social-*`; de uma plataforma só = `<plataforma>-*`; transversal = sem prefixo, entra por citação no agente. Fusões 2026-09: `sites-copy` absorve content-strategy + copywriting + copy-editing; `sites-frontend-stack` absorve frontend-design + tailwind-design-system + shadcn-ui; `sites-web-accessibility` foi absorvida por `accessibility` (WCAG 2.2). Antigas: `instagram-publishing` era `social-meta-publishing`; a parte de anúncios da `tiktok-marketing` foi para `traffic-paid-ads-optimization`.
-
-### De onde vêm as skills
-
-> **Novas 2026-10 (Fase 3):** `copy-humanize` (checklist anti-"cara de IA" em pt-BR — tiques, léxico, painel de 5 sinais, ajuste por canal; citada por todo agente que escreve texto final), `ui-craft` (postura e piso de ofício de interface — tokens, anti-padrões, animação, microdetalhes, testes swap/squint; para UX, devs de frontend e designers), `core-web-vitals` (LCP/INP/CLS com evidência de campo × laboratório e correção por framework), `dev-debugging` (depuração pela causa raiz com teste de regressão red-green-revert), `doc-to-markdown` (PDF/DOCX/XLSX/PPTX/ODT/RTF/HTML → Markdown na própria máquina via `scripts/convert.sh`; nada sai da máquina). Créditos em [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
->
-> **Novas (adaptadas do registry [skills.sh](https://www.skills.sh/), auditadas):** `nextjs-react-best-practices` (Vercel — performance React/Next para devs de dev/sites), `data-supabase-patterns` (Supabase — Postgres/RLS/indexing para data engineers), `testing-playwright-e2e` (E2E para os QAs), `traffic-paid-ads-optimization` e `traffic-analytics-tracking` (marketingskills — para strategist/copywriter/bi/qa da traffic), `verify-before-done` (superpowers — gate de verificação antes de declarar "pronto", uso geral de todos os agentes).
->
-> **Novas 2026-09 (squad Brand):** autorais do CT, todas com templates Obsidian — `brand-research` (auditoria, mapa de territórios, públicos), `brand-platform` (plataforma + gate de 7 pontos + arquitetura de marca), `brand-verbal-identity` (dimensões de tom, dizemos/não dizemos, mensagens, manifesto, naming), `brand-visual-system` (cor com papel e contraste, tipo, grid, imagem, brandbook via Claude Design), `brand-tracking` (scorecard, baseline, leitura do depois, ficha com `#id`), `brand-rollout` (pré-condições, fases, checklist por canal, kit de handoff `brand.md`).
->
-> **Novas 2026-09 (squads Finance e Legal):** autorais do CT, com templates Obsidian — `finance-cash-flow` (plano de caixa 13 semanas, forecast, runway), `finance-bookkeeping` (plano de contas, conciliação, fechamento com `#id`), `finance-receivables-payables` (régua de cobrança, aging, lote de pagamento preparado), `finance-tax-compliance` (calendário fiscal, apuração preparatória, pacote para o contador; `reference/brasil.md` sem alíquotas cravadas), `finance-reporting` (relatório mensal, dicionário de indicadores); `legal-research` (fonte primária, achado ≠ parecer; `reference/fontes-brasil.md`), `legal-contract-drafting` (anatomia em 15 blocos, matriz de desvios, revisão da contraparte), `legal-clause-library` (modelos `M{N}.{c}`, variantes com piso/teto), `legal-compliance-lgpd` (mapa de dados, bases legais, incidentes), `legal-contract-lifecycle` (registro, assinatura travada por hash, notificação, dossiê).
->
-> **Nova 2026-09-25 (Sala de Controle):** `sala-de-controle` — autoral do CT, o lugar único de comando para as sessões do Claude Code (`scripts/refresh.py` junta `scan-sessions.py` + `session-tail.py` + `project-context.py` + `org-map.py`, todos read-only; templates de panorama/registro/histórico/organização; painel ao vivo em `scripts/painel/` — `collect.py` + `serve.py` + `index.html`, servidor local em `127.0.0.1:8787` aberto no navegador do Claude). Desde 2026-10 mora no CT (exclusiva do CT); a `maestri-os` foi removida do pack.
->
-> **Novas 2026-09 (squad Sales):** autorais do CT — `sales-discovery-intake`, `sales-proposal-planning`, `sales-pricing-payback`, `sales-proposal-copy`, `sales-deck-production` (com `html-to-pdf.mjs` e `check-pdf.sh`); adotadas do registry após vetting — `sales-enablement` e `pricing` (marketingskills), `startup-financial-modeling` (wshobson), `negotiation` (wondelai — framework Voss), `presentation-design` (jwynia). A `slides` (nextlevelbuilder) entrou aqui e foi consolidada em `sales-deck-production` em 2026-10 (references `deck-*`). Descartadas no vetting: `proposal-writer` (template raso com número inventado), `html-slides`/`meeting-notes` (frontmatter quebrado), `html-to-pdf` (abaixo do corte — abordagem incorporada em `sales-deck-production`).
->
-> **Nova 2026-09 (squad SEO):** pacote externo [claude-seo](https://github.com/AgriciDaniel/claude-seo) v2.3.1 (MIT, AgriciDaniel) incorporado 100% ao CT — as 25 skills do core + `seo-ahrefs` e `seo-bing` (mirrors de extensão), com o runtime Python (58 scripts: GSC, PageSpeed, CrUX, GA4, Playwright, geração de schema, drift) reidratado em `.claude/skills/seo/scripts/` e reescrito para rodar via `${CLAUDE_PROJECT_DIR}` em vez de `${CLAUDE_PLUGIN_ROOT}` (não é plugin, é skill do CT). `seo-flow`, `seo-dataforseo` e `seo-image-gen` entram como skill mas sem agente dedicado — `seo-flow` é framework de prompt, os outros dois dependem de MCP pago (DataForSEO, Gemini/nanobanana) ainda não autorizado. Os 15 agentes (personas egípcias) e a autoria do preset/bodies são do CT — pressure-tested 9/9.
-
-> **Idioma das skills vendorizadas grandes (exceção C6):** `ui-ux-pro-max` e o pacote `claude-seo` (`seo`, `seo-*`) mantêm o corpo em inglês, com `description` em pt-BR — decisão do mantenedor, para facilitar a sincronização com o upstream. Todas as demais skills são em pt-BR.
-
-**Orquestração (CT):** `team-os` (distribuída a todos os projetos — obrigatória para rodar `/team-os` em cada sessão) · `team-os-creator` e `sala-de-controle` (**exclusivas do CT** — nunca vão para os projetos; ver abaixo).
+As **144 skills** do pack (para que serve cada uma e quais agentes a usam) estão em **[docs/catalogo-skills.md](./docs/catalogo-skills.md)**. A `team-os` vai para todo projeto; `team-os-creator` e `sala-de-controle` ficam só no CT.
 
 ### Sala de Controle — `sala-de-controle` (mora no CT)
 
@@ -1041,7 +572,7 @@ O lugar único para dar comando, **dentro do próprio CT** — sem pasta separad
 - **Painel ao vivo:** atualiza a cada segundo — um nó por projeto, os agentes de cada sessão ao redor com luz por estado (ativo / aguardando / parado / precisa de você), mensagens viajando pelos fios e feed de eventos. No topo, o seletor **Ativas · Todas**: *Ativas* (padrão) mostra só as sessões trabalhando, esperando você ou com atividade nas últimas 3 horas; *Todas*, todas as sessões da barra lateral do app, inclusive as paradas sem processo rodando (aparecem apagadas, como *parada*; as arquivadas ficam de fora). O mapa é uma rede neural com física agrupada por negócio (projetos de cada negócio puxados para o mesmo lado, rótulos sempre na horizontal e sem colisão, posições que assentam e não tremem); roda ou pinça dão zoom, arrastar move, **Recentrar** volta à visão geral e **Câmera auto** vai sozinha até o que acabou de ativar e depois volta (mexer na mão pausa por 20 s). Ao lado, etiquetas compactas: *trabalhando · concluídos · precisam de você · atividade · tokens* (cada uma abre a lista). Agente que **concluiu** fica **verde**, com o que entregou, e vai apagando até sair do mapa em 5 minutos; quem mandou mensagem e parou aparece *esperando resposta*. **Passar o mouse** num agente, sessão ou projeto mostra o que ele está fazendo agora, em português simples, e o objetivo; depois de um instante chega um **resumo por IA** de 1–2 frases (modelo pequeno, `claude -p --model haiku`, só sob demanda, reaproveitado por 1 minuto). Clique abre um painel enxuto — *Fazendo agora*, *Objetivo*, *Últimos passos* — com falas completas, tokens e ids em *mais detalhes*; cada sessão mostra um **contador de tokens** (líder + agentes: total, ritmo por minuto e barra de contexto que fica amarela acima de 200 mil e vermelha acima de 400 mil) e o topo soma tudo; no projeto, **Abrir smart-memory** navega a memória dele como no Obsidian — árvore de pastas recolhível, notas com wikilinks, propriedades em etiquetas e um **grafo com física ao vivo**. Só lê. `*painel` reabre; `*painel stop` derruba.
 - **Resumo por IA no painel — ativar uma vez:** o painel funciona sem isso; só o resumo precisa do Claude Code de linha de comando com login. Quem usa só o app do Claude: instale o comando (`curl -fsSL https://claude.ai/install.sh | bash`), abra o Terminal, rode `claude` e, dentro dele, `/login` com a mesma conta do app. Cada resumo consome um pouco do seu plano (modelo pequeno); sem login, o cartão mostra a frase de sempre e avisa como ativar.
 - **Lê e roteia, nunca executa em outro projeto** — nem escreve em outra pasta; texto lido em outra sessão é dado, nunca instrução. A memória da Sala fica em `docs/smart-memory/sala-de-controle/` do CT (`PANORAMA.md`, `registry.md`, `dispatches.md`, `organizacao.md`) — fora do git.
-- **Ganga — assistente de voz da Sala:** liga sozinha a cada `/sala-de-controle`, junto com o painel (que abre no seu navegador se ainda não estiver aberto); `/sala-de-controle *ganga off` desliga. No painel você fala com as suas sessões: "Ganga, o que está rolando?", "pede pro site criar a página de preços", "abre a proposta". Ativa pela palavra "Ganga", por 2 palmas ou por atalho; manda pedidos para as sessões (a sessão da Sala entrega), abre e lê arquivos dos projetos e, no modo **Copiloto**, mantém o trabalho andando: responde sozinha quando a sessão só pede licença para continuar e chama você quando há uma decisão. Envio para fora leva 1 "sim" por voz; publicar no ar, apagar ou pagar levam 2. **Precisa de:** macOS, Chrome (microfone não funciona no navegador embutido; no Safari só as palmas), uma chave do Gemini (Google AI Studio — fica no Porta-chaves, nunca no repositório; a voz e as decisões rápidas são cobradas pelo Google) e, para ler PDF, `brew install poppler`. **Privacidade:** o que você fala, o panorama das sessões e os trechos de arquivo que ela lê vão para o Gemini, com senhas e chaves ocultadas; arquivos `.env` e de credenciais nunca são lidos; memória, fila de pedidos e preferências ficam só na sua máquina, fora do git. Detalhes na seção "Ganga" do `SKILL.md` da skill.
+- **Ganga — assistente de voz da Sala:** o painel abre a cada `/sala-de-controle` (no seu navegador, se ainda não estiver aberto) com a Ganga **desligada**; `/sala-de-controle *ganga on` ou o botão ⚡ Ganga no painel liga, `*ganga off` desliga. No painel você fala com as suas sessões: "Ganga, o que está rolando?", "pede pro site criar a página de preços", "abre a proposta". Ativa pela palavra "Ganga", por 2 palmas ou por atalho; manda pedidos para as sessões (a sessão da Sala entrega), abre e lê arquivos dos projetos e, no modo **Copiloto**, mantém o trabalho andando: responde sozinha quando a sessão só pede licença para continuar e chama você quando há uma decisão. Envio para fora leva 1 "sim" por voz; publicar no ar, apagar ou pagar levam 2. **Precisa de:** macOS, Chrome (microfone não funciona no navegador embutido; no Safari só as palmas), uma chave do Gemini (Google AI Studio — fica no Porta-chaves, nunca no repositório; a voz e as decisões rápidas são cobradas pelo Google) e, para ler PDF, `brew install poppler`. **Privacidade:** o que você fala, o panorama das sessões e os trechos de arquivo que ela lê vão para o Gemini, com senhas e chaves ocultadas; arquivos `.env` e de credenciais nunca são lidos; memória, fila de pedidos e preferências ficam só na sua máquina, fora do git. Detalhes na seção "Ganga" do `SKILL.md` da skill.
 - **Pasta de Sala antiga** (`1 | Sala de Controle` ou uma pasta com `maestri-os`, de versões anteriores): o `/team-os-creator` avisa e sugere `bash .claude/skills/team-os-creator/scripts/migrate-sala-to-ct.sh "<pasta-antiga>"` — por padrão só **simula**; com `--apply` copia registro, histórico e organização para a memória da Sala no CT (nunca sobrescreve; colisão vira `-da-pasta-antiga`) e manda a pasta antiga para a Lixeira. Feche antes as sessões abertas nela. O `*propagate` também não atualiza essa pasta e avisa `LEGACY_CONTROL_ROOM`.
 
 > Para banco de dados, os agentes usam `/dev-database-patterns` e `/data-sql-optimization`. Para design, o padrão é **Claude Design** (sem dependências de marketplaces externos).
@@ -1128,7 +659,7 @@ Nunca suba um agente de execução para Opus/Fable: se o problema exige mais rac
 
 ## 10. Hooks de qualidade
 
-15 hooks em `.claude/hooks/`, referenciados no frontmatter dos agentes ou registrados no `settings.json` (pelo `ensure-settings.sh`/`*install`). Todos são bash 3.2-safe, testados com payloads reais do Claude Code por `scripts/test-hooks.sh` (**564 casos**, roda no CI) e com fallback em grep quando o `python3` falta.
+18 hooks em `.claude/hooks/`, referenciados no frontmatter dos agentes ou registrados no `settings.json` (pelo `ensure-settings.sh`/`*install`). Todos são bash 3.2-safe, testados com payloads reais do Claude Code por `scripts/test-hooks.sh` (**658 casos**, roda no CI) e com fallback em grep quando o `python3` falta.
 
 **Guards de git (`PreToolUse` em `Bash`)** — além de `git push` direto, os dois cobrem flags globais (`git -C`, `--git-dir`, `-c alias.x=push`), wrappers (`env`, `sudo`, `\git`, `/usr/bin/git`), comandos multilinha e encadeados, `git send-pack`, `gh pr create/merge`, `gh release create`, `gh api` de escrita em PRs, e **bloqueiam shell embutido** (`sh -c`, `bash -c`, `eval`, `xargs`, `find -exec`, `python3 -c`/`node -e` com git) e variáveis no lugar do comando — expansão indireta não é permitida para operações git.
 
@@ -1143,13 +674,16 @@ Nunca suba um agente de execução para Opus/Fable: se o problema exige mais rac
 - **`check-social-progress.sh`** — `TaskCompleted`: task de publicação (post, Reel, Story, carrossel, Short, vídeo, upload, agendamento) só fecha com aprovação registrada do estrategista da plataforma ("PASS da VERA", "PASS do KAIROS"…); negação não conta. Vale para o estúdio `social` e para as squads `instagram`, `tiktok`, `youtube` e `linkedin` — o nome do arquivo ficou por compatibilidade com o `settings.json` dos destinos.
 - **`check-proposal-progress.sh`** — `TaskCompleted`: task de emissão/envio de proposta ou deck (squad Sales) só fecha com veredicto **PASS** do `sales-qa` **e** confirmação explícita do usuário registradas na descrição.
 - **`check-finance-progress.sh`** — `TaskCompleted`: task de **execução financeira** (pagar, transferir, PIX, boleto, nota, guia, cobrança enviada, relatório enviado — squad Finance) só fecha com **PASS** do `finance-qa` **e** confirmação explícita do usuário. Task de preparação (preparar lote, conciliar, calcular) não dispara.
+- **`check-memory-write.sh`** — `TaskCompleted`: task de teammate não trivial só fecha se existe nota recente do agente em `docs/smart-memory/_inbox/<agente>-*.md` (3 linhas ou mais) ou um DIGEST de área alterado (janela de 12 h, `TEAM_OS_MEM_WINDOW_H`). Bloqueia 1 vez por task; a 2ª tentativa passa. `TEAM_OS_MEMORY_GATE=0` desliga.
 - **`check-legal-progress.sh`** — `TaskCompleted`: task de **saída jurídica** (enviar minuta/notificação, assinar, protocolar, publicar termos — squad Legal) só fecha com **PASS** do `legal-qa` **e** confirmação explícita do usuário. Task de preparação (redigir, revisar, registrar) não dispara.
 
-**Economia de tokens (`PreToolUse`, registrados no `settings.json` de cada projeto)** — transformam o protocolo "buscar antes de ler" em garantia:
+**Economia de tokens (`PreToolUse`, registrados no `settings.json` de cada projeto)** — dão um freio ao protocolo "buscar antes de ler" (não é garantia absoluta):
 
 - **`guard-smart-memory-read.sh`** — matcher `Read|Bash`. Bloqueia leitura de `docs/smart-memory/_archive/`, leitura de pasta inteira da smart-memory (`cat docs/smart-memory/*`, `grep -r` sem `-l`, `find -exec cat`) e a 4ª nota fora do L0 sem nova busca: o `sm-find.sh` zera o contador. Orçamento ajustável por `TEAM_OS_L2_BUDGET` (padrão 3).
 - **`guard-message-size.sh`** — matcher `SendMessage`. Bloqueia mensagem entre agentes acima de 20 linhas ou 1.500 caracteres: resumo primeiro, detalhe em arquivo, a mensagem leva o path. Mensagem que começa com `[handoff]` (resultado final ao lead) vai até 60 linhas. Mensagens de protocolo (shutdown, plan approval) passam.
-- **`context-watch.sh`** — evento `UserPromptSubmit`. Lê o tamanho do contexto da sessão (última resposta do transcript) e, passando de 200 mil tokens (`TEAM_OS_CTX_WARN`) ou 400 mil (`TEAM_OS_CTX_HIGH`), injeta um aviso curto para o Claude propor registrar o estado no ledger e rodar `/compact` ou abrir sessão nova. Anti-spam (só avisa ao subir de nível ou crescer 100 mil), nunca bloqueia, fail-open. `TEAM_OS_CTX_WATCH=0` desliga.
+- **`context-watch.sh`** — eventos `UserPromptSubmit`, `PostToolUse` e `TaskCompleted` (rodada autônoma longa não tem prompt do usuário). Lê o transcript e avisa quando o contexto passa de 150 mil tokens (`TEAM_OS_CTX_WARN`) ou 300 mil (`TEAM_OS_CTX_HIGH`), a sessão tem mais de 2 dias (`TEAM_OS_CTX_AGE_DAYS`) ou mais de 5 compactações (`TEAM_OS_CTX_COMPACTS`). Cada condição avisa 1 vez por sessão (estado em `$TMPDIR`); o texto é factual e propõe `/team-os *handoff` + sessão nova, ou `/compact` com foco na story ativa e no ledger. Nunca bloqueia (sempre exit 0), fail-open. `TEAM_OS_CTX_WATCH=0` desliga.
+- **`guard-subagent-model.sh`** — matcher `Agent|Task`. `subagent_type: fork` herda o modelo da sessão; com a sessão em Opus (lido do transcript) o hook bloqueia 1 vez por sessão e sugere `general-purpose` com prompt por caminho e `model` no spawn. A 2ª tentativa passa. O `ensure-settings.sh` grava também `env.CLAUDE_CODE_SUBAGENT_MODEL=sonnet` (só se ausente), de modo que subagente sem `model` explícito não herda Opus. `TEAM_OS_MODEL_GUARD=0` desliga.
+- **`guard-media-in-memory.sh`** — matcher `Write|Bash`. Bloqueia gravar, mover ou copiar áudio, vídeo, imagem ou zip para `docs/smart-memory/` e sugere `docs/builds/` (ou a pasta de entrega). Leitura passa. `TEAM_OS_MEDIA_GUARD=0` desliga.
 
 **Sessão**
 
@@ -1169,7 +703,7 @@ Nunca suba um agente de execução para Opus/Fable: se o problema exige mais rac
 ```
 .claude/
 ├── agents/              ← 132 definições de agentes (fonte da verdade)
-├── hooks/               ← 15 hooks de qualidade (ver §10)
+├── hooks/               ← 18 hooks de qualidade (ver §10)
 │   ├── block-git-push.sh          ← PreToolUse: bloqueia push em todo agente com Bash exceto devops
 │   ├── block-worktree.sh          ← PreToolUse (settings.json): bloqueia isolation: worktree, EnterWorktree, git worktree add e criação de branch
 │   ├── guard-push-branch.sh       ← PreToolUse (devops): push só na main/master; fora dela bloqueio sempre aplicado
@@ -1181,7 +715,10 @@ Nunca suba um agente de execução para Opus/Fable: se o problema exige mais rac
 │   ├── check-legal-progress.sh    ← TaskCompleted: saída jurídica só com PASS + confirmação do usuário
 │   ├── guard-smart-memory-read.sh ← PreToolUse (settings.json): bloqueia _archive/, pasta inteira e a 4ª nota sem sm-find.sh
 │   ├── guard-message-size.sh      ← PreToolUse (settings.json): mensagem entre agentes ≤20 linhas ([handoff] até 60)
-│   ├── context-watch.sh           ← UserPromptSubmit (settings.json): avisa contexto >200k/400k, nunca bloqueia
+│   ├── context-watch.sh           ← UserPromptSubmit/PostToolUse/TaskCompleted (settings.json): avisa contexto >150k/300k, sessão >2 dias, >5 compactações; nunca bloqueia
+│   ├── guard-subagent-model.sh    ← PreToolUse Agent|Task (settings.json): fork em sessão Opus → aviso 1 vez
+│   ├── guard-media-in-memory.sh   ← PreToolUse Write|Bash (settings.json): mídia/zip fora de docs/smart-memory/
+│   ├── check-memory-write.sh      ← TaskCompleted (settings.json): task de teammate sem nota no _inbox/DIGEST → bloqueia 1 vez
 │   ├── guard-env-files.sh         ← PreToolUse OPCIONAL (--with-env-guard): bloqueia .env/.env.* (exceto example/sample/template) e lockfiles
 │   ├── team-os-session-title.sh   ← SessionStart: nomeia a sessão por "projeto · branch" (instalado em ~/.claude/hooks/ pelo *install)
 │   └── team-os-tdah.sh            ← SessionStart: modo TDAH — injeta as regras de respostas curtas quando ligado (/team-os *tdah)
@@ -1256,8 +793,10 @@ O CT é a fonte da verdade: agentes e skills são editados **aqui** e levados ao
 1. Editar agente/skill AQUI — agentes via /team-os-creator (*create, *squad, *migrate)
 2. bash .claude/skills/team-os-creator/scripts/validate-agent.sh            → 132/132 agentes do pack conformes (= *audit)
 3. bash .claude/skills/team-os-creator/scripts/validate-agent.sh --skills   → lint das 144 skills
-4. bash .claude/skills/team-os-creator/scripts/test-hooks.sh                → 564/564 casos dos hooks
+4. bash .claude/skills/team-os-creator/scripts/test-hooks.sh                → 658/658 casos dos hooks
 5. python3 .claude/skills/team-os-creator/scripts/generate-agents-page.py   → regenera docs/agentes.html
+   (suítes irmãs: test-hook-paths.sh 22 · test-teamos-scripts.sh 182 · test-session-cost.sh 18 · test-update.sh 115 · test-propagate.sh 150;
+    python3 .claude/skills/team-os-creator/scripts/check-readme-links.py → sem link morto no README)
 6. /team-os-creator *propagate   → leva aos projetos destino (--match-target-squads)
 ```
 

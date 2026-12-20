@@ -1,8 +1,8 @@
 ---
 name: legal-contract-drafting
-description: "Método de redação e revisão de contratos, aditivos, distratos, termos e NDAs a partir de modelo da biblioteca e postura aprovada — anatomia em 15 blocos, linguagem clara, matriz de desvios, revisão de minuta da contraparte e versionamento com changelog. Use ao redigir, revisar ou versionar qualquer minuta que uma contraparte vá ler ou assinar."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método de redação e revisão de contratos, aditivos, distratos, termos e NDAs a partir de modelo da biblioteca e postura aprovada. Use ao redigir, revisar."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Legal Contract Drafting — nenhuma cláusula sem origem

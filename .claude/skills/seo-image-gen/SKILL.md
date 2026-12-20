@@ -1,8 +1,8 @@
 ---
 name: seo-image-gen
-description: "Geração de imagens AI para assets de SEO — OG/social preview, hero de blog, imagem de schema, foto de produto e infográficos via Gemini (MCP nanobanana). Use ao pedir 'generate image', 'OG image', 'hero image', 'product photo', 'infographic', 'favicon', 'banner' ou 'thumbnail'."
-version: "2.3.1"
-updated: "2026-09-25"
+description: "Geração de imagens AI para assets de SEO. Use ao pedir 'generate image', 'OG image', 'hero image', 'product photo', 'infographic', 'favicon', 'banner' ou 'thumbnail'."
+version: "2.3.2"
+updated: "2026-12-12"
 argument-hint: "[og|hero|product|infographic|custom|batch] <description>"
 user-invocable: true
 license: MIT

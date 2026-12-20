@@ -1,8 +1,8 @@
 ---
 name: seo-content-brief
-description: "Gerar briefs de conteúdo SEO competitivos — contagem de palavras por seção, scoring de concorrentes, densidade de keywords e templates por tipo de página; para página nova ou melhoria de página existente. Use ao pedir 'content brief', 'outline', 'brief de blog', 'brief de página de serviço' ou 'plano de conteúdo'."
-version: "1.0.0"
-updated: "2026-09-25"
+description: "Gerar briefs de conteúdo SEO competitivos. Use ao pedir 'content brief', 'outline', 'brief de blog', 'brief de página de serviço' ou 'plano de conteúdo'."
+version: "1.0.1"
+updated: "2026-12-12"
 user-invocable: true
 argument-hint: "[url-or-keyword] [page-type]"
 license: MIT

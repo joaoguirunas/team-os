@@ -1,8 +1,8 @@
 ---
 name: security-privacy-data-map
-description: "Privacidade no código — mapa técnico de dados pessoais (campo → onde mora → quem lê → para onde vai → retenção → caminho de exclusão), varredura de logs, analytics e terceiros, minimização na coleta, consentimento aplicado no ponto de escrita e exclusão provada em todos os lugares. Use ao criar formulário, tabela ou integração com dado pessoal e ao atender pedido de exclusão."
-version: "1.0"
-updated: "2026-10-07"
+description: "Privacidade no código. Use ao criar formulário, tabela ou integração com dado pessoal e ao atender pedido de exclusão."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Mapa técnico de dados pessoais

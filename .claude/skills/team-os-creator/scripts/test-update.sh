@@ -314,6 +314,82 @@ bash "$SRC_SCRIPTS/trash.sh" "$T/tt/x.txt" > "$T/tr2.out"
 check "trash: dois x.txt na Lixeira" [ "$(ls "$TRASH" | grep -c '^x.txt')" = "2" ]
 check "trash: inexistente falha" sh -c "! bash '$SRC_SCRIPTS/trash.sh' '$T/tt/nao-existe' >/dev/null"
 
+# ═══ 11b. publicação limpa via espelho (publish-public.sh) ══════════════════
+echo "── 11b. publish-public.sh (espelho limpo, recusa de arquivo privado, tag → --check)"
+MIR="$T/mirror"
+git clone -q "$UP" "$MIR" 2>/dev/null
+gitq -C "$MIR" config user.name teste; gitq -C "$MIR" config user.email teste@example.com
+PUB="$T/pubsrc"; cp -R "$T/build-1.2.0" "$PUB"
+cp "$SRC_SCRIPTS/publish-public.sh" "$PUB/$CR/scripts/publish-public.sh"
+printf '1.3.0\n' > "$PUB/VERSION"; : > "$PUB/.team-os-maintainer"
+printf '# CHANGELOG 1.3.0\n' >> "$PUB/CHANGELOG.md"
+mkdir -p "$PUB/docs/smart-memory/agents" "$PUB/.team-os"       # privados no CT: nunca no manifest
+printf 'memória privada\n' > "$PUB/docs/smart-memory/agents/segredo.md"; printf 'plano\n' > "$PUB/.team-os/plano.md"
+pubman() { bash "$1/$CR/scripts/pack-manifest.sh" --root "$1" --upstream "file://$MIR" > "$T/pm2.out" 2>&1; }
+pp() { bash "$PUB/$CR/scripts/publish-public.sh" "$@"; }
+
+# (a) fixture com caminho de máquina no conteúdo → recusa e não toca no espelho
+BADSRC="$T/pubbad"; cp -R "$PUB" "$BADSRC"
+REALU="$(id -un)"
+printf 'veja /Us''ers/%s/projeto/x\n' "$REALU" > "$BADSRC/.claude/skills/demo-skill/leak.md"
+pubman "$BADSRC"
+MB="$(treehash "$MIR")"
+bash "$BADSRC/$CR/scripts/publish-public.sh" "$MIR" > "$T/pp1.out" 2>&1; rc=$?
+check "publish: caminho de máquina recusado (rc=$rc)" sh -c "[ $rc -eq 1 ] && grep -q '^REFUSED=.*leak.md' '$T/pp1.out'"
+check "publish: recusa não altera o espelho" [ "$(treehash "$MIR")" = "$MB" ]
+check "publish: recusa não imprime push" sh -c "! grep -q '^PUSH_COMMAND=' '$T/pp1.out'"
+# (a2) exemplos genéricos de terceiros passam; Windows real, symlink e binário
+GENSRC="$T/pubgen"; cp -R "$PUB" "$GENSRC"
+printf 'ex: file:/Us''ers/me/Desktop/logo.png e /Us''ers/$USER/x e /Us''ers/<nome>/y e /home/ubuntu/ws\n' > "$GENSRC/.claude/skills/demo-skill/exemplo.md"
+pubman "$GENSRC"
+bash "$GENSRC/$CR/scripts/publish-public.sh" "$MIR" --dry-run > "$T/pp1g.out" 2>&1; rc=$?
+check "publish: exemplos genéricos (me, \$USER, <nome>, ubuntu) passam (rc=$rc)" [ $rc -eq 0 ]
+WINSRC="$T/pubwin"; cp -R "$PUB" "$WINSRC"
+printf 'C:\\Us''ers\\fulano\\Desktop\n' > "$WINSRC/.claude/skills/demo-skill/win.md"; pubman "$WINSRC"
+bash "$WINSRC/$CR/scripts/publish-public.sh" "$MIR" --dry-run > "$T/pp1w.out" 2>&1; rc=$?
+check "publish: caminho Windows com nome real recusado (rc=$rc)" sh -c "[ $rc -eq 1 ] && grep -q '^REFUSED=.*win.md' '$T/pp1w.out'"
+LNKSRC="$T/publnk"; cp -R "$PUB" "$LNKSRC"
+ln -s /etc/hosts "$LNKSRC/.claude/skills/demo-skill/link.md"; pubman "$LNKSRC"
+python3 - "$LNKSRC/pack-manifest.json" <<'PY'
+import hashlib, json, sys
+p = sys.argv[1]; m = json.load(open(p))
+m["files"][".claude/skills/demo-skill/link.md"] = hashlib.sha256(open("/etc/hosts", "rb").read()).hexdigest()
+json.dump(m, open(p, "w"), indent=1)
+PY
+bash "$LNKSRC/$CR/scripts/publish-public.sh" "$MIR" --dry-run > "$T/pp1l.out" 2>&1; rc=$?
+check "publish: symlink no manifest recusado (REFUSED ou manifest barrado) (rc=$rc)" sh -c "[ $rc -eq 1 ] && grep -q '^\(REFUSED=.*link.md\|ERROR=\)' '$T/pp1l.out'"
+BINSRC="$T/pubbin"; cp -R "$PUB" "$BINSRC"
+printf '\000\001\002/Us''ers/%s/x\000' "$REALU" > "$BINSRC/.claude/skills/demo-skill/img.bin"; pubman "$BINSRC"
+bash "$BINSRC/$CR/scripts/publish-public.sh" "$MIR" --dry-run > "$T/pp1b.out" 2>&1; rc=$?
+check "publish: binário pulado com aviso (rc=$rc)" sh -c "[ $rc -eq 0 ] && grep -q '^SKIPPED_BINARY=.*img.bin' '$T/pp1b.out'"
+# (b) arquivo privado listado no manifest → recusa
+PRIVSRC="$T/pubpriv"; cp -R "$PUB" "$PRIVSRC"; pubman "$PRIVSRC"
+python3 - "$PRIVSRC/pack-manifest.json" <<'PY'
+import hashlib, json, sys
+p = sys.argv[1]; m = json.load(open(p))
+for k in ("docs/smart-memory/agents/segredo.md", ".team-os/plano.md"):
+    m["files"][k] = hashlib.sha256(open(p.replace("pack-manifest.json", k), "rb").read()).hexdigest()
+json.dump(m, open(p, "w"), indent=1)
+PY
+bash "$PRIVSRC/$CR/scripts/publish-public.sh" "$MIR" > "$T/pp2.out" 2>&1; rc=$?
+check "publish: smart-memory/.team-os no manifest recusados (rc=$rc)" sh -c "[ $rc -eq 1 ] && grep -q '^ERROR=' '$T/pp2.out'"
+check "publish: espelho segue intacto" [ "$(treehash "$MIR")" = "$MB" ]
+# (c) espelho limpo: dry-run não altera; real cria commit+tag e só imprime o push
+pubman "$PUB"
+pp "$MIR" --dry-run > "$T/pp3.out" 2>&1; rc=$?
+check "publish: dry-run ok (rc=$rc)" sh -c "[ $rc -eq 0 ] && grep -qx 'DRY_RUN=1' '$T/pp3.out'"
+check "publish: dry-run não altera o espelho" [ "$(treehash "$MIR")" = "$MB" ]
+pp "$MIR" --tag v1.3.0 > "$T/pp4.out" 2>&1; rc=$?
+check "publish: espelho limpo publica (rc=$rc)" [ $rc -eq 0 ]
+check "publish: tag v1.3.0 criada no espelho" sh -c "git -C '$MIR' rev-parse -q --verify refs/tags/v1.3.0 >/dev/null"
+check "publish: PUSH_COMMAND impresso" grep -q '^PUSH_COMMAND=.*push origin' "$T/pp4.out"
+check "publish: push NÃO executado (upstream sem v1.3.0)" sh -c "! git -C '$UP' tag | grep -qx v1.3.0"
+check "publish: espelho sem smart-memory/.team-os/maintainer" sh -c "[ ! -e '$MIR/docs/smart-memory' ] && [ ! -e '$MIR/.team-os' ] && [ ! -e '$MIR/.team-os-maintainer' ]"
+check "publish: espelho tem VERSION 1.3.0" [ "$(cat "$MIR/VERSION")" = "1.3.0" ]
+UM="$T/user-mirror"; mk_user "$UM"
+up "$UM" --check --upstream "file://$MIR" > "$T/pp5.out" 2>&1; rc=$?
+check "--check enxerga a versão do espelho (rc=$rc)" sh -c "[ \"\$(grep -m1 '^LATEST_VERSION=' '$T/pp5.out' | cut -d= -f2-)\" = 1.3.0 ] && grep -qx 'UPDATE_AVAILABLE=1' '$T/pp5.out' && grep -qx 'VERIFY=ok' '$T/pp5.out'"
+
 # ═══ 12. o teste não tocou fora da pasta temporária ══════════════════════════
 check "Lixeira usada é a do HOME falso/da pasta do teste" sh -c "case '$TRASH' in '$T'/*) exit 0;; esac; exit 1"
 

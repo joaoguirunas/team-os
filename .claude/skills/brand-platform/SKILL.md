@@ -1,8 +1,8 @@
 ---
 name: brand-platform
-description: "Método da plataforma de marca e da arquitetura de marca — público prioritário, território, propósito/promessa/valores/personalidade, posicionamento e onliness, provas, postura, gate de 7 pontos e modelos de arquitetura (branded house, house of brands, endossada, híbrida). Use ao escrever ou aprovar uma plataforma de marca, escolher direção de identidade ou organizar um portfólio."
-version: "1.0"
-updated: "2026-09-25"
+description: "Método da plataforma de marca e da arquitetura de marca. Use ao escrever ou aprovar uma plataforma de marca, escolher direção de identidade ou organizar um portfólio."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Brand Platform — o norte antes da forma

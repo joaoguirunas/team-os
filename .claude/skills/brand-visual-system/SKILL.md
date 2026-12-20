@@ -1,8 +1,8 @@
 ---
 name: brand-visual-system
-description: "Método da identidade visual — direções com moodboard e racional, sistema de cor com papéis e contraste medido, tipografia com hierarquia, grid, iconografia, fotografia, movimento, hierarquia de logos, proibições, aplicações-chave e estrutura do brandbook, com Claude Design como ferramenta padrão. Use ao propor direções visuais, construir o sistema visual ou especificar o brandbook."
-version: "1.1"
-updated: "2026-10-20"
+description: "Método da identidade visual. Use ao propor direções visuais, construir o sistema visual ou especificar o brandbook."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # Brand Visual System — a plataforma que se vê

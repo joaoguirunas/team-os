@@ -12,26 +12,26 @@
   "hooks": {
     "PreToolUse": [
       { "matcher": "Agent|Task|EnterWorktree",
-        "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/block-worktree.sh" }] },
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-worktree.sh" }] },
       { "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/block-worktree.sh" }] },
-      { "matcher": "Read|Bash",
-        "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-smart-memory-read.sh" }] },
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-worktree.sh" }] },
+      { "matcher": "Read|Grep|Glob|Bash",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-smart-memory-read.sh" }] },
       { "matcher": "SendMessage",
-        "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-message-size.sh" }] }
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-message-size.sh" }] }
     ],
     "TaskCreated": [
       { "matcher": "",
-        "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/task-quality.sh" }] }
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/task-quality.sh" }] }
     ],
     "TaskCompleted": [
       { "matcher": "",
         "hooks": [
-          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-story-progress.sh" },
-          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-social-progress.sh" },
-          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-proposal-progress.sh" },
-          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-finance-progress.sh" },
-          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/check-legal-progress.sh" }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-story-progress.sh" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-social-progress.sh" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-proposal-progress.sh" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-finance-progress.sh" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-legal-progress.sh" }
         ] }
     ]
   }
@@ -42,7 +42,7 @@
 - `worktree.bgIsolation = "none"` + `block-worktree.sh` em dois matchers — trava anti-worktree (regra dura).
 - `subagentPromptCacheTtl = "1h"` — cache de prompt dos teammates.
 - Hooks de time: `TaskCreated` (task vaga) e os 5 gates de `TaskCompleted` — ver `reference/hooks-de-time.md`. `TeammateIdle` **não** é instalado por padrão.
-- Economia de tokens (PreToolUse): `guard-smart-memory-read.sh` (`Read|Bash` — `_archive/`, pasta inteira, orçamento L2) e `guard-message-size.sh` (`SendMessage` — ≤20 linhas / 1.500 caracteres; `[handoff]` até 60 / 4.000) — ver `reference/hooks-de-time.md`.
+- Economia de tokens (PreToolUse): `guard-smart-memory-read.sh` (`Read|Grep|Glob|Bash` — `_archive/`, pasta inteira, orçamento L2) e `guard-message-size.sh` (`SendMessage` — ≤20 linhas / 1.500 caracteres; `[handoff]` até 60 / 4.000) — ver `reference/hooks-de-time.md`.
 
 ### Knobs de economia (env — opcionais; no `env` do settings ou na sessão)
 

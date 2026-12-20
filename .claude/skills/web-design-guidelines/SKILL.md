@@ -1,8 +1,8 @@
 ---
 name: web-design-guidelines
-description: "Review de código UI contra as Vercel Web Interface Guidelines — carrega as guidelines do cache local fixado em commit e reporta violações em formato file:line. Use ao \"revisar minha UI\", \"audit design\", \"review UX\" ou checar o site contra as guidelines da Vercel. Para acessibilidade/WCAG, use a skill accessibility."
-version: "1.1"
-updated: "2026-10-20"
+description: "Review de UI contra as Vercel Web Interface Guidelines. Use ao \"revisar minha UI\", \"audit design\", \"review UX\". Para acessibilidade/WCAG, use a skill accessibility."
+version: "1.1.1"
+updated: "2026-12-12"
 source: "https://github.com/vercel-labs/web-interface-guidelines"
 license: MIT
 user-invocable: true

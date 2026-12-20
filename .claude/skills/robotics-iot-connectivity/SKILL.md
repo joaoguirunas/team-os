@@ -1,8 +1,8 @@
 ---
 name: robotics-iot-connectivity
-description: "Conectividade de robôs e dispositivos IoT — escolha do canal (Wi-Fi AP/STA, BLE, ESP-NOW, MQTT, LoRa), painel web local com WebSocket e botão de parada, failsafe quando a conexão cai, reconexão com backoff, MQTT com LWT, OTA com senha e rollback, ESPHome e Home Assistant, segurança do dispositivo. Use ao ligar robô ao celular, à casa ou à rede."
-version: "1.0"
-updated: "2026-11-14"
+description: "Conectividade de robôs e dispositivos IoT. Use ao ligar robô ao celular, à casa ou à rede."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Conectividade — perder o sinal é o caso normal

@@ -1,8 +1,8 @@
 ---
 name: youtube-scriptwriting
-description: "Método de roteiro para YouTube longo e Shorts — 5 estruturas (tutorial, explicativo, lista, review, história), gancho de 0–5 s que o vídeo paga, pontos de retenção marcados, CTA único e lista obrigatória de claims com texto, risco e fonte (proibido número sem fonte). Use ao escrever, revisar ou aprovar roteiro de vídeo para o canal."
-version: "1.1"
-updated: "2026-11-29"
+description: "Método de roteiro para YouTube longo e Shorts. Use ao escrever, revisar ou aprovar roteiro de vídeo para o canal."
+version: "1.1.1"
+updated: "2026-12-12"
 ---
 
 # YouTube Scriptwriting — roteiro que prende e se sustenta

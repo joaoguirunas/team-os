@@ -100,6 +100,15 @@
         <label class="g-chk"><input type="checkbox" data-n="hourly"> resumo a cada hora cheia</label>
         <div class="row" style="margin-top:8px"><select id="ggMacVoice"><option value="Ganga">Voz da Ganga (a mesma da conversa)</option><option>Luciana</option><option>Flo (Português (Brasil))</option><option>Shelley (Português (Brasil))</option><option>Sandy (Português (Brasil))</option></select><button class="g-b" id="ggSayTest">Ouvir</button></div>
         <small>Cada chamada usa um pouco do Gemini (decidir, escrever a fala e falar). Só no modo Copiloto; durante uma conversa por voz, ela espera a conversa acabar.</small></div>
+      <div class="g-f"><label>Avisar por voz quando uma tarefa termina</label>
+        <label class="g-chk"><input type="checkbox" id="ggVozFim"> Falar “terminou” e “quer saber de você” mesmo no modo Silencioso e com o painel fechado ou em segundo plano</label>
+        <div class="row" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <label>Só se ficou ocupada pelo menos <input id="ggDoneMin" type="number" min="0" max="3600" style="width:64px"> s</label>
+          <label>No máximo <input id="ggFalasHora" type="number" min="0" max="120" style="width:56px"> falas por hora (0 = sem limite)</label></div>
+        <div class="row" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <label>Silêncio de <input id="ggSilDe" type="time"></label><label>até <input id="ggSilAte" type="time"></label>
+          <button class="g-b" id="ggSil1h" title="Sem falas de aviso por 1 hora (lembretes que você pediu continuam)">Silenciar 1 h</button></div>
+        <small>Agrupa vários “terminou” numa fala só. Dentro do horário de silêncio o aviso fica só no chat. O ícone da barra de menu e o título da aba mostram o estado mesmo assim.</small></div>
       <div class="g-f"><label>Modo ao ligar</label><div class="row"><select id="ggModeSel"><option value="silencioso">Silencioso — só fala quando chamada</option><option value="copiloto">Copiloto — também avisa sozinha</option></select></div></div>
       <div class="row" style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="g-b" id="ggPowerOff" style="margin-right:auto" title="Para de ouvir a palavra e desliga tudo">Desligar a Ganga</button><button class="g-b" id="ggCfgX">Fechar</button><button class="g-b p" id="ggCfgOk">Salvar</button></div>
     </div></div>`;
@@ -109,6 +118,7 @@
   const SUBS = {sleep: 'toque no microfone ou escreva', think: 'consultando a Sala', speak: '', listen: 'pode falar', connect: 'abrindo a voz'};
   const setStatus = () => {
     $('#ggStatus').innerHTML = `${esc(WORDS[G.orb])} · ${esc(G.mode)}${G.key_hint ? '' : ' · <em>voz sem chave</em>'}${rec ? ' · escuta “Ganga”' : ''}`;
+    btn.classList.toggle('listen', G.orb === 'listen' || G.orb === 'connect'); btn.classList.toggle('speak', G.orb === 'speak' || G.orb === 'think');
     $('#ggState').innerHTML = `<b>${esc(WORDS[G.orb])}</b><span>${esc(SUBS[G.orb] || '')}</span>`;
   };
   const paint = () => {
@@ -126,6 +136,9 @@
   const setOrb = s => { G.orb = s; setStatus(); };
 
   const open = () => { G.open = true; hud.classList.add('show'); refresh(); loadOrders(); startFeed(); setTimeout(() => $('#ggInput').focus(), 60); };
+  // Ativação (palavra, palmas, atalho, aviso) NUNCA abre a tela cheia da Ganga: ela responde encolhida, só no botão (estado
+  // ouvindo/falando pelo setStatus) e no chat que segue sendo escrito em segundo plano. A tela cheia só abre por clique (btn.onclick).
+  const quiet = () => { if (!G.open) { refresh(); loadOrders(); } };
   const minimize = () => { G.open = false; hud.classList.remove('show'); $('#ggSide').classList.remove('show'); stopFeed(); };
 
   btn.onclick = async () => {
@@ -413,6 +426,9 @@
     $('#ggClap').checked = G.clap !== false; $('#ggMusic').checked = G.pause_music !== false;
     $('#ggAuto').checked = G.auto !== false; $('#ggAutoNext').checked = !!G.auto_next;
     $('#ggName').value = G.user_name || '';
+    $('#ggVozFim').checked = G.voz_fim !== false; $('#ggDoneMin').value = G.done_min_busy ?? 30; $('#ggFalasHora').value = G.falas_por_hora ?? 12;
+    $('#ggSilDe').value = G.silencio_de || ''; $('#ggSilAte').value = G.silencio_ate || '';
+    $('#ggSil1h').onclick = async () => { Object.assign(G, await api('/api/ganga', {silenciar_min: 60})); $('#ggSil1h').textContent = 'Silenciada por 1 h'; };
     hud.querySelectorAll('[data-n]').forEach(c => c.checked = (G.notify || {})[c.dataset.n] !== false);
     $('#ggMacVoice').value = G.mac_voice || 'Ganga';
     $('#ggSayTest').onclick = async () => { await api('/api/ganga', {mac_voice: $('#ggMacVoice').value}); api('/api/ganga/say', {text: 'Oi! Esta é a minha voz para os avisos.'}); };
@@ -451,7 +467,7 @@
     } catch { $('#ggMeter').parentElement.insertAdjacentHTML('afterend', '<small class="g-bad">Sem permissão de microfone. Libere no navegador.</small>'); }
   };
   $('#ggCfgOk').onclick = async () => {
-    Object.assign(G, await api('/api/ganga', {voice: $('#ggVoiceSel').value, mic: $('#ggMicSel').value, daily_minutes: +$('#ggLimit').value || 0, mode: $('#ggModeSel').value, wake: $('#ggWake').checked, clap: $('#ggClap').checked, pause_music: $('#ggMusic').checked, auto: $('#ggAuto').checked, auto_next: $('#ggAutoNext').checked, name: $('#ggName').value, mac_voice: $('#ggMacVoice').value, notify: Object.fromEntries([...hud.querySelectorAll('[data-n]')].map(c => [c.dataset.n, c.checked]))}));
+    Object.assign(G, await api('/api/ganga', {voice: $('#ggVoiceSel').value, mic: $('#ggMicSel').value, daily_minutes: +$('#ggLimit').value || 0, mode: $('#ggModeSel').value, wake: $('#ggWake').checked, clap: $('#ggClap').checked, pause_music: $('#ggMusic').checked, auto: $('#ggAuto').checked, auto_next: $('#ggAutoNext').checked, voz_fim: $('#ggVozFim').checked, done_min_busy: +$('#ggDoneMin').value || 0, falas_por_hora: +$('#ggFalasHora').value || 0, silencio_de: $('#ggSilDe').value, silencio_ate: $('#ggSilAte').value, name: $('#ggName').value, mac_voice: $('#ggMacVoice').value, notify: Object.fromEntries([...hud.querySelectorAll('[data-n]')].map(c => [c.dataset.n, c.checked]))}));
     await loadPrefs(); closeCfg();
   };
   async function loadPrefs() { try { Object.assign(G, await api('/api/ganga')); } catch {} paint(); }
@@ -530,7 +546,7 @@
     if (r.last < noticeSeq) { noticeSeq = 0; spokenSeen.clear(); pendingVoice.clear(); return; }
     for (const n of r.notices) {
       noticeSeq = Math.max(noticeSeq, n.seq);
-      if (G.mode !== 'copiloto' && n.kind !== 'hourly') continue;
+      if (G.mode !== 'copiloto' && n.kind !== 'hourly' && !(G.voz_fim !== false && (n.kind === 'done' || n.kind === 'ask'))) continue;
       if (n.kind === 'auto') {            // o que ela fez sozinha: aparece, não fala
         add('ga notice auto', '⚡ ' + n.text);
         toast({kind: 'dispatch', who: 'Ganga', what: n.text, where: n.text});
@@ -552,7 +568,7 @@
   // não entrava nunca); quando a frase final fica pronta, o texto é trocado no mesmo lugar
   function showNotice(n) {
     const txt = n.line || n.text; let el = noticeEl.get(n.seq);
-    if (!el) { if (!G.open) open(); el = add('ga notice ' + n.kind, txt); noticeEl.set(n.seq, el); if (noticeEl.size > 60) noticeEl.delete(noticeEl.keys().next().value); }
+    if (!el) { quiet(); el = add('ga notice ' + n.kind, txt); noticeEl.set(n.seq, el); if (noticeEl.size > 60) noticeEl.delete(noticeEl.keys().next().value); }
     else if (txt && el.textContent !== txt) el.textContent = txt;
     return el;
   }
@@ -568,7 +584,7 @@
     const n = r && r.notices.find(x => x.seq === seq);
     if (!n || !n.line) { if (tries < 120) setTimeout(() => callOrTalk(seq, tries + 1), 500); else if (n) showNotice(n); return; }
     const canSound = soundOK();
-    if (!G.open) open();                                     // o aviso aparece sempre no chat dela, com a Ganga aberta
+    quiet();                                     // o aviso aparece sempre no chat dela, com a Ganga aberta
     if (n.call && !G.live && canSound) {
       trace(seq, n.kind, 'abrindo a voz');
       showNotice(n);
@@ -601,7 +617,7 @@
     // aviso que espera resposta dele (pergunta, decisão, permissão, pedido, erro): escuta a resposta. "Terminou" não.
     const quer = ['ask', 'order', 'wait', 'error', 'resposta', 'pronto'].includes(n.kind);
     if (quer && G.leader && canSound)
-      setTimeout(() => { if (!G.live && !connecting) { if (!G.open) open(); listenReply(n, seq); } }, left + 250);
+      setTimeout(() => { if (!G.live && !connecting) { quiet(); listenReply(n, seq); } }, left + 250);
     const b = document.getElementById('gangaBtn'); if (left) { b.classList.add('talk'); setTimeout(() => b.classList.remove('talk'), left); }
   }
 
@@ -716,7 +732,7 @@
     ws.onerror = () => {};
   }
 
-  const GANGA_VER = 'fases2a5-6';   // aparece no diagnóstico: diz se a aba está com o código novo
+  const GANGA_VER = 'fases2a5-9';   // aparece no diagnóstico: diz se a aba está com o código novo
   const MIC_OPTS = () => ({audio: {deviceId: G.mic ? {exact: G.mic} : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
   const CAP_CODE = `class C extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('gg-cap',C)`;
   // liga o microfone da voz. No Chrome, logo depois de soltar o microfone da palavra/palmas, a captura às vezes
@@ -933,7 +949,7 @@
           const th = thinking(direto ? 'Mandando o pedido' : 'Montando o pedido com o Claude');
           const r = await api('/api/ganga/order', {project: a.projeto || '', sessao: a.sessao || '', text: a.pedido || '', transcript: convoLines(), direto}).finally(() => th.done());
           const dest = r.project ? shortName(r.project) + (r.session ? ' · ' + shortName(r.session).replace(/\bMkt\b/i, 'Marketing') : '') : '';
-          result = JSON.stringify(r.error ? r : {id: r.id, enviado: !!r.sent, precisa_sim: !r.sent, nivel: r.nivel, destino: dest || shortName(r.project || ''), sessao: r.session || 'nenhuma aberta — a Sala vai perguntar ao usuário se abre uma nova', resumo: r.resumo, ja_mandado: r.ja_mandado, sala_ouvindo: r.sala_ouvindo,
+          result = JSON.stringify(r.error ? {...r, instrucao: 'NÃO saiu nada: não diga que mandou. ' + (r.opcoes ? 'Pergunte qual destes, pelo nome curto, antes de qualquer confirmação: ' + r.opcoes.map(shortName).join(' ou ') + '.' : 'Diga que não conseguiu mandar e o motivo em 1 frase.')} : {id: r.id, enviado: !!r.sent, precisa_sim: !r.sent, nivel: r.nivel, destino: dest || shortName(r.project || ''), sessao: r.session || 'nenhuma aberta — a Sala vai perguntar ao usuário se abre uma nova', resumo: r.resumo, ja_mandado: r.ja_mandado, sala_ouvindo: r.sala_ouvindo,
             ...(r.sent ? {instrucao: 'Diga em 1 frase para quem foi. Está na fila da Sala; não diga que a sessão já está fazendo.'} : {instrucao: (r.ja_mandado ? `Antes, avise que já mandou um pedido para lá há ${r.ja_mandado.ha_min} min. ` : '') + (r.nivel === 'sensivel' ? 'Ação sensível: diga exatamente o que vai acontecer e pergunte "confirma?". Vai precisar de 2 sins.' : `Leia o destino (${dest}) e o resumo em 1–2 frases e pergunte "posso mandar?". O texto inteiro está no chat.`)})});
           if (r.sent) { add('ga', `Mandei para ${dest}: ${r.resumo || r.text}`); loadOrders(); }
           else if (r.id) { stage[r.id] = performance.now(); add('ga draft', `Rascunho para ${dest}${r.escrito_pelo_claude ? ' · escrito pelo Claude' : ''}\n\n${r.text}`); }
@@ -1113,7 +1129,7 @@ const WAKE_START = /^\s*(ganja|gangue|gangá)\b[\s,.!?:-]*(.*)$/i;
         }
         const rest = m[2].trim();
         stopWake();
-        if (!G.open) open();
+        quiet();
         G.flash && G.flash();
         startLive(false, rest.length > 2 ? rest : null, 'palavra');
         return;
@@ -1194,7 +1210,7 @@ const WAKE_START = /^\s*(ganja|gangue|gangá)\b[\s,.!?:-]*(.*)$/i;
       const node = new AudioWorkletNode(clapCtx, 'clap');
       clapCtx.createMediaStreamSource(clapStream).connect(node);
       node.port.onmessage = ev => { if (ev.data && ev.data.rej) { (CL.rej = CL.rej || []).push(ev.data.rej + ' · ' + new Date().toLocaleTimeString()); CL.rej = CL.rej.slice(-8); return; }
-        if (ev.data !== 'double') { CL.bg = +ev.data.bg.toFixed(4); CL.pico = +ev.data.mx.toFixed(3); CL.batida = performance.now(); if (ev.data.mx > 0) CL.somEm = CL.batida; return; } if (G.live || performance.now() - lastKeyAt < 1500) return; CL.ultima = new Date().toLocaleTimeString(); if (!G.open) open(); G.flash && G.flash(); startLive(false, null, 'palmas'); };
+        if (ev.data !== 'double') { CL.bg = +ev.data.bg.toFixed(4); CL.pico = +ev.data.mx.toFixed(3); CL.batida = performance.now(); if (ev.data.mx > 0) CL.somEm = CL.batida; return; } if (G.live || performance.now() - lastKeyAt < 1500) return; CL.ultima = new Date().toLocaleTimeString(); quiet(); G.flash && G.flash(); startLive(false, null, 'palmas'); };
       if (clapCtx.state === 'suspended') clapCtx.resume().catch(() => {});
       CL.state = 'ouvindo'; CL.ctx = clapCtx.state; CL.erro = ''; CL.batida = CL.somEm = performance.now();
     } catch (e) { CL.state = 'erro'; CL.erro = String(e && (e.name || e.message) || e).slice(0, 80); if (/NotAllowed|Security|NotFound/.test(CL.erro)) micBlocked = true; clapStream && clapStream.getTracks().forEach(t => t.stop()); clapCtx = clapStream = null; }
@@ -1218,12 +1234,12 @@ const WAKE_START = /^\s*(ganja|gangue|gangá)\b[\s,.!?:-]*(.*)$/i;
     try {
       const r = await api('/api/ganga/wake');
       if (wakeT === null) { wakeT = r.t; return; }
-      if (r.t > wakeT) { wakeT = r.t; if (!G.leader) return; await loadPrefs(); if (!G.open) open(); G.flash && G.flash(); if (!G.live) startLive(false, null, 'atalho'); }
+      if (r.t > wakeT) { wakeT = r.t; if (!G.leader) return; await loadPrefs(); quiet(); G.flash && G.flash(); if (!G.live) startLive(false, null, 'atalho'); }
     } catch {}
   }, 1500);
   if (location.hash === '#ganga') {
     history.replaceState(null, '', location.pathname);
-    setTimeout(async () => { await loadPrefs(); if (!G.on) Object.assign(G, await api('/api/ganga', {on: true})); open(); startLive(false, null, 'atalho'); }, 600);
+    setTimeout(async () => { await loadPrefs(); if (!G.on) Object.assign(G, await api('/api/ganga', {on: true})); quiet(); startLive(false, null, 'atalho'); }, 600);
   }
 
   // nível de áudio para a orb + dormir sozinha no silêncio
@@ -1262,9 +1278,11 @@ const WAKE_START = /^\s*(ganja|gangue|gangá)\b[\s,.!?:-]*(.*)$/i;
   }
   function frame(now) {
     requestAnimationFrame(frame);
+    // o fim da fala vale também com a tela cheia fechada (modo encolhido): antes o 'return' vinha primeiro e, sem a tela
+    // cheia aberta, o estado "falando" nunca voltava a "dormindo" (botão preso pulsando depois de cada aviso)
+    if (!G.live && G.orb === 'speak' && now > G.speakUntil) setOrb('sleep');
     if (!G.open) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!G.live && G.orb === 'speak' && now > G.speakUntil) setOrb('sleep');
     const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const c = cx2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -1351,6 +1369,30 @@ const WAKE_START = /^\s*(ganja|gangue|gangá)\b[\s,.!?:-]*(.*)$/i;
   G.flash = () => { flash = 1; };
   requestAnimationFrame(frame);
 
+  // ---------- ícone vivo: título da aba e favicon desenhado na hora (sem arquivo externo) ----------
+  // Mesmo estado que o ícone da barra de menu (GET /api/ganga/state): desligada · ouvindo · pensando · falando + N avisos.
+  const TITLE0 = document.title, ICON = {desligada: '#6b6f6a', ouvindo: '#4da3ff', pensando: '#f5c542', falando: '#5be08a'};
+  let iconLink = null;
+  function paintIcon(st) {
+    const cor = ICON[st.estado] || ICON.desligada, n = st.avisos || 0;
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = '#090A08'; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill();
+    x.fillStyle = cor; x.beginPath(); x.moveTo(37, 6); x.lineTo(14, 36); x.lineTo(29, 37); x.lineTo(21, 58); x.lineTo(50, 27); x.lineTo(35, 26); x.closePath(); x.fill();
+    if (n) { x.fillStyle = '#ff5a4d'; x.beginPath(); x.arc(50, 14, 12, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 16px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n > 9 ? '9+' : String(n), 50, 15); }
+    if (!iconLink) { iconLink = document.createElement('link'); iconLink.rel = 'icon'; document.head.appendChild(iconLink); }
+    iconLink.href = c.toDataURL('image/png');
+    const pre = {desligada: '', ouvindo: '⚡ ', pensando: '… ', falando: '🔊 '}[st.estado] ?? '';
+    document.title = (n ? `(${n}) ` : '') + pre + TITLE0;
+  }
+  let lastIcon = '';
+  async function pollState() {
+    try {
+      const st = await api('/api/ganga/state'), k = st.estado + '|' + st.avisos;
+      if (k !== lastIcon) { lastIcon = k; paintIcon(st); }
+      if (st.avisos && document.visibilityState === 'visible' && document.hasFocus()) api('/api/ganga/state', {ack: true}).catch(() => {});   // viu: zera o contador
+    } catch {}
+  }
+  setInterval(pollState, 3000); pollState();
   // ---------- estado inicial ----------
   G.ready = true;
   loadPrefs();

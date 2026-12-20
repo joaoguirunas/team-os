@@ -1,8 +1,8 @@
 ---
 name: book-illustration
-description: "Método das imagens do livro — guia de estilo único, quando usar foto, diagrama ou tabela, diagramas legíveis em preto e branco, geração com IA consistente, registro IMG-NN com origem e licença, direitos (foto de terceiro, banco, IA e divulgação na KDP, uso de imagem de pessoa) e especificação técnica (300 dpi, P&B ou cor, custo). Use ao planejar, gerar, registrar ou revisar imagens de um livro."
-version: "1.0"
-updated: "2026-11-17"
+description: "Método das imagens do livro. Use ao planejar, gerar, registrar ou revisar imagens de um livro."
+version: "1.0.1"
+updated: "2026-12-12"
 ---
 
 # Book Illustration — uma linguagem visual, toda imagem com origem

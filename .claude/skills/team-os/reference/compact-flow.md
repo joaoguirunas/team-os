@@ -89,6 +89,9 @@ Missão do archivist (substitua `{DIGEST_OVER_LIST}` pelo valor de `WEIGH_DIGEST
     Core fica só com o permanente; fato datado vai para "Contexto recente" com
     `expires:`; histórico sai para _archive/ via compact-memory.sh --archive-file
     (nota própria primeiro, se o DIGEST não puder ser arquivado).
+ 5b. DIGEST vazio (WEIGH_DIGEST_EMPTY_LIST): semeie com fatos inferidos e ponha
+    `status: draft` no frontmatter até o lead confirmar. Mantenha também a seção
+    "Decisões em vigor" do INDEX.md (≤15 linhas, 1 bullet por decisão).
  6. Produza o PLANO DE COMPACTAÇÃO: tabela [arquivo | veredicto quente/frio | razão].
     NÃO mova nada ainda. Escreva o plano em _inbox/archivist-plano.md e mande ao
     lead uma mensagem [handoff] curta com o path.

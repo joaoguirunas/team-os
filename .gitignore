@@ -11,8 +11,7 @@
 # Skills dependencies (like node_modules — restored via `npx skills install`)
 .agents/
 
-# Smart-memory — project-specific context, not for the public repo
-docs/smart-memory/
+# Smart-memory: versionada no Git local do CT. Mídia dela segue fora pelas regras abaixo.
 
 # Environment variables — never commit credentials
 .env
@@ -57,4 +56,52 @@ __pycache__/
 *.pyc
 
 # Estado local do *update (por máquina): installed.json, backups, removidos, relatório
-.team-os/
+# .team-os/ versionada no Git local (manifesto do pack e backups)
+
+# Mídia pesada fica só no Dropbox, nunca no Git
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.aif
+*.aiff
+*.psd
+*.ai
+*.heic
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.tif
+*.tiff
+*.exr
+*.aep
+*.prproj
+*.drp
+*.zip
+*.rar
+*.7z
+*.dmg
+renders/
+render/
+
+# Segredos — nunca versionar
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.mcp.json
+*.pem
+*.p12
+*.key
+id_rsa*
+credentials*.json
