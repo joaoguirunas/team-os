@@ -103,6 +103,10 @@ is_real_name() {  # is_real_name <nome> → 0 se for o usuário real desta máqu
   done
   return 1
 }
+TERMS_FILE="${PUBLISH_PRIVATE_TERMS_FILE:-$ROOT/.team-os/nomes-privados.txt}"
+if [ -f "$TERMS_FILE" ]; then   # tira comentários e linhas vazias para o grep -f
+  _t="$(mktemp)"; grep -v '^[[:space:]]*#' "$TERMS_FILE" | grep -v '^[[:space:]]*$' > "$_t"; TERMS_FILE="$_t"
+fi
 N=0
 while IFS= read -r f; do
   [ -n "$f" ] || continue
@@ -135,6 +139,12 @@ while IFS= read -r f; do
     printf '%s' "$nm" | grep -Eiq "$GENERIC" || bad="C:\\Users\\$nm"
   done
   [ -n "$bad" ] && refuse "caminho de máquina no conteúdo ($bad)" "$f"
+  # Nomes privados (negócios, clientes, pessoas): 1 por linha em .team-os/nomes-privados.txt
+  # (pasta privada, nunca publicada; linhas com # são comentário) ou PUBLISH_PRIVATE_TERMS_FILE.
+  if [ -f "$TERMS_FILE" ]; then
+    hit="$(grep -Fiof "$TERMS_FILE" "$ROOT/$f" 2>/dev/null | head -1)"
+    [ -n "$hit" ] && refuse "nome privado no conteúdo ($hit)" "$f"
+  fi
 done < "$LIST"
 if [ "$REFUSED" = "1" ]; then
   die "publicação RECUSADA: há conteúdo privado ou específico de máquina (veja REFUSED= acima). Nada foi copiado."

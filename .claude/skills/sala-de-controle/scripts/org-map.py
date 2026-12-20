@@ -111,8 +111,8 @@ containers = {}
 for top in children(ROOT):
     i = info(top)
     k = kind_of(i)
-    # GRUPO (ex.: "Outros/"): pasta da raiz que reúne negócios — "Outros/Sahaj/Sahaj | Marketing".
-    # Pode ter também projetos diretos com nome próprio ("Outros/Céu de Gaia | Site").
+    # GRUPO (ex.: "Outros/"): pasta da raiz que reúne negócios — "Outros/Acme/Acme | Marketing".
+    # Pode ter também projetos diretos com nome próprio ("Outros/Loja Exemplo | Site").
     if k == "pasta" and any(is_business_dir(info(s), s) for s in children(top)):
         i["kind"], i["level"], i["business"] = "grupo", 0, ""
         nodes.append(i)

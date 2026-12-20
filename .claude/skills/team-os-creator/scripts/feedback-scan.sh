@@ -66,7 +66,7 @@ if [ ! -s "$PROJECTS_FILE" ]; then
   [ -d "$ROOT" ] || { echo "ERROR=root_not_found|$ROOT" >&2; exit 1; }
   ROOT="$(cd "$ROOT" && pwd)"
   echo "ROOT=$ROOT"
-  # 3º nível: grupo → negócio → projeto (ex.: "Outros/Sahaj/Sahaj | Marketing")
+  # 3º nível: grupo → negócio → projeto (ex.: "Outros/Acme/Acme | Marketing")
   for d in "$ROOT"/*/ "$ROOT"/*/*/ "$ROOT"/*/*/*/; do
     [ -d "${d}docs/smart-memory" ] || continue
     d="${d%/}"

@@ -114,7 +114,7 @@ echo "---"
 # seus filhos diretos entram como projetos "Contêiner/Filho" — inclusive os vazios, para
 # aparecerem como "não instalado" no dashboard. Pasta de Sala de Controle (antiga) nunca é contêiner.
 CANDIDATES="$(mktemp "${TMPDIR:-/tmp}/scan-ct.XXXXXX")" || exit 1
-# Pasta "de negócio" dentro de outra (ex.: "Outros/Sahaj" com "Sahaj | Marketing"): sem .claude/
+# Pasta "de negócio" dentro de outra (ex.: "Outros/Acme" com "Acme | Marketing"): sem .claude/
 # nem .git próprios e com pelo menos um filho nomeado "<pasta> | …". Uma pasta da raiz que tem
 # filhos assim é um GRUPO (ex.: "Outros/"): seus negócios são lidos um nível abaixo.
 is_business_dir() {
@@ -147,7 +147,7 @@ for d in "$CT_ROOT"/*/; do
       sn=$(basename "$sub")
       case "$sn" in .*) continue ;; esac
       if [ $is_group -eq 1 ] && is_business_dir "$sub"; then
-        # Grupo → negócio → projeto (ex.: "Outros/Sahaj/Sahaj | Marketing")
+        # Grupo → negócio → projeto (ex.: "Outros/Acme/Acme | Marketing")
         for gsub in "$sub"*/; do
           [ -d "$gsub" ] || continue
           gn=$(basename "$gsub")
@@ -158,7 +158,7 @@ for d in "$CT_ROOT"/*/; do
         continue
       fi
       # Filho já nomeado "<Contêiner> | <escopo>" (convenção Maestri) → usa o nome do filho;
-      # num grupo, projeto direto com nome próprio ("Outros/Céu de Gaia | Site") também
+      # num grupo, projeto direto com nome próprio ("Outros/Loja Exemplo | Site") também
       case "$sn" in
         "$n |"*|"$n|"*) label="$sn" ;;
         *" | "*) if [ $is_group -eq 1 ]; then label="$sn"; else label="$n/$sn"; fi ;;

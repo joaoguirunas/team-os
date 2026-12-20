@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste repositório. Formato baseado em [Keep a Cha
 
 ## [Não lançado]
 
+## [2.10.1] — 2026-12-19
+
+### O que muda para você
+- Exemplos no código usam nomes genéricos (Acme, Loja Exemplo) no lugar de pastas reais.
+- Quem publica o pack pode listar nomes privados em `.team-os/nomes-privados.txt`: o `publish-public.sh` recusa publicar qualquer arquivo que contenha um deles.
+
+### Detalhe
+- `publish-public.sh`: nova barreira de nomes privados (`PUBLISH_PRIVATE_TERMS_FILE` para outro arquivo); linhas com `#` são comentário.
+- `org-map.py`, `feedback-scan.sh`, `scan-ct-projects.sh`, `README.md` e `docs/plano-melhoria-agency-agents.md`: exemplos genéricos.
+
 ## [2.10.0] — 2026-12-12
 
 ### O que muda para você
